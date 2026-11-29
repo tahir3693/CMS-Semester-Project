@@ -1,6 +1,7 @@
+from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import ForeignKey, Numeric, String
+from sqlalchemy import Boolean, DateTime, ForeignKey, Numeric, String, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -19,3 +20,9 @@ class Mark(Base):
     assessment_type: Mapped[str] = mapped_column(String(50), nullable=False)
     score: Mapped[Decimal] = mapped_column(Numeric(6, 2), nullable=False)
     max_score: Mapped[Decimal] = mapped_column(Numeric(6, 2), nullable=False)
+    is_published: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
+    published_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )

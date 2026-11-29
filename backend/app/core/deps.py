@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.core.security import decode_access_token
 from app.database import get_db
+from app.models.course import Course
+from app.models.faculty import Faculty
 from app.models.student import Student
 from app.models.user import User
 
@@ -78,3 +80,41 @@ def get_current_student(
             detail="Student profile not found",
         )
     return student
+
+
+def get_current_faculty(
+    user: User = Depends(require_role("faculty")),
+    db: Session = Depends(get_db),
+) -> Faculty:
+    """Load the Faculty row linked to the authenticated user (via user_id)."""
+    faculty = db.scalar(select(Faculty).where(Faculty.user_id == user.id))
+    if faculty is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Faculty profile not found",
+        )
+    return faculty
+
+
+def get_assigned_course(
+    course_id: int,
+    faculty: Faculty = Depends(get_current_faculty),
+    db: Session = Depends(get_db),
+) -> Course:
+    """Load a course the current faculty member teaches.
+
+    404 when the course does not exist (checked first), 403 when it is
+    assigned to a different faculty member.
+    """
+    course = db.get(Course, course_id)
+    if course is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Course not found",
+        )
+    if course.faculty_id != faculty.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Insufficient permissions",
+        )
+    return course

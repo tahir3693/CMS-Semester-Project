@@ -93,3 +93,58 @@ def test_second_active_allocation_on_bed_raises(conn):
     conn.execute(text(alloc), {"a": app_ids[0], "b": bed, "act": True})
     with pytest.raises(IntegrityError):
         conn.execute(text(alloc), {"a": app_ids[1], "b": bed, "act": True})
+
+
+# ---------------------------------------------------------------------------
+# Revision 0002: marks.is_published / marks.published_at /
+# hostel_applications.rejection_reason (Requirements 1.4, 1.5, 1.7, 18.10)
+# ---------------------------------------------------------------------------
+NEW_COLUMNS = {
+    "marks": {"is_published", "published_at"},
+    "hostel_applications": {"rejection_reason"},
+}
+
+
+def _columns(engine, table):
+    return {c["name"] for c in inspect(engine).get_columns(table)}
+
+
+def test_revision_0002_upgrade_and_downgrade(migrated_engine):
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+
+    # Upgrade (head) adds exactly the new columns.
+    before_marks = _columns(migrated_engine, "marks")
+    before_apps = _columns(migrated_engine, "hostel_applications")
+    for table, cols in NEW_COLUMNS.items():
+        assert cols <= _columns(migrated_engine, table)
+
+    try:
+        # Downgrade removes only those columns.
+        command.downgrade(cfg, "0001")
+        after_marks = _columns(migrated_engine, "marks")
+        after_apps = _columns(migrated_engine, "hostel_applications")
+        assert after_marks == before_marks - NEW_COLUMNS["marks"]
+        assert after_apps == before_apps - NEW_COLUMNS["hostel_applications"]
+        assert EXPECTED_TABLES <= set(inspect(migrated_engine).get_table_names())
+
+        # Existing rows created at 0001 get is_published = false on upgrade.
+        with migrated_engine.begin() as c:
+            student, course = _seed_base(c)
+            c.execute(
+                text("INSERT INTO marks (student_id, course_id, assessment_type, score, max_score) "
+                     "VALUES (:s, :c, 'quiz', 8, 10)"),
+                {"s": student, "c": course},
+            )
+        command.upgrade(cfg, "0002")
+        with migrated_engine.connect() as c:
+            row = c.execute(text("SELECT is_published, published_at FROM marks")).one()
+        assert row.is_published is False
+        assert row.published_at is None
+    finally:
+        command.upgrade(cfg, "head")
+        with migrated_engine.begin() as c:
+            c.execute(text("DELETE FROM marks"))
+            c.execute(text("DELETE FROM courses"))
+            c.execute(text("DELETE FROM students"))
+            c.execute(text("DELETE FROM faculty"))
+            c.execute(text("DELETE FROM users"))

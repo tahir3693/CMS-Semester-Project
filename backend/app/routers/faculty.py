@@ -2,11 +2,13 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.deps import require_role
+from app.core.deps import get_current_faculty, require_role
 from app.database import get_db
 from app.models.faculty import Faculty
 from app.models.user import User
 from app.schemas.auth import FacultyProfile
+from app.schemas.dashboards import FacultyDashboardOut
+from app.services.dashboards import build_faculty_dashboard
 
 router = APIRouter(prefix="/faculty", tags=["faculty"])
 
@@ -29,3 +31,11 @@ def get_my_profile(
         full_name=user.full_name,
         email=user.email,
     )
+
+
+@router.get("/me/dashboard", response_model=FacultyDashboardOut)
+def get_my_dashboard(
+    faculty: Faculty = Depends(get_current_faculty),
+    db: Session = Depends(get_db),
+) -> FacultyDashboardOut:
+    return build_faculty_dashboard(db, faculty)

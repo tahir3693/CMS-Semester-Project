@@ -5,7 +5,7 @@ Run from ``backend/`` with the venv active:  ``python seed.py``
 Users are upserted by email and other rows by their natural keys, so running
 the script repeatedly creates no duplicates. Everything runs in one transaction.
 """
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -45,7 +45,10 @@ COURSES = [  # (code, title, faculty index)
     ("CS201", "Data Structures", 0),
     ("CS301", "Database Systems", 1),
     ("CS401", "Artificial Intelligence", 1),
+    ("CS501", "Machine Learning", 1),
 ]
+NOT_ENROLLED_CODE = "CS501"  # the first demo student is deliberately not enrolled here
+BASE_TS = datetime(2026, 9, 1, 9, 0, tzinfo=timezone.utc)
 ROOMS = [("A-101", 2), ("A-102", 2), ("B-201", 3)]
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday"]
 
@@ -76,6 +79,10 @@ def _get_or_create(db: Session, model, lookup: dict, defaults: dict | None = Non
     return obj
 
 
+def _is_enrolled(student_index: int, course: Course) -> bool:
+    return not (student_index == 0 and course.code == NOT_ENROLLED_CODE)
+
+
 def seed(db: Session) -> None:
     """Populate ``db`` (flushes only; the caller commits)."""
     accounts = {}
@@ -100,37 +107,52 @@ def seed(db: Session) -> None:
         for code, title, f in COURSES
     ]
 
-    for s in students:
+    for si, s in enumerate(students):
         for c in courses:
-            _get_or_create(db, Enrollment, {"student_id": s.id, "course_id": c.id})
+            if _is_enrolled(si, c):
+                _get_or_create(db, Enrollment, {"student_id": s.id, "course_id": c.id})
 
     # Attendance: 10 class days per course; each student's pattern differs.
+    # The first course always has a present/absent/leave mix for every student.
     start = date(2026, 9, 1)
     for si, s in enumerate(students):
         for ci, c in enumerate(courses):
+            if not _is_enrolled(si, c):
+                continue
             for d in range(10):
-                if (d + si + ci) % (3 + si % 4) == 0:
+                if ci == 0:
+                    status = {1: "absent", 2: "leave"}.get(d, "present")
+                elif (d + si + ci) % (3 + si % 4) == 0:
                     status = "absent"
                 elif d == 9 and si % 5 == 0:
                     status = "leave"
                 else:
                     status = "present"
-                _get_or_create(
+                att = _get_or_create(
                     db, Attendance,
                     {"student_id": s.id, "course_id": c.id, "attendance_date": start + timedelta(days=d)},
                     {"status": status},
                 )
+                att.status = status
 
-    # Marks.
+    # Marks: quizzes and midterms are published with distinct published_at;
+    # assignments stay unpublished.
     for si, s in enumerate(students):
         for ci, c in enumerate(courses):
+            if not _is_enrolled(si, c):
+                continue
             for kind, mx, base in (("quiz", 10, 6), ("midterm", 30, 18), ("assignment", 10, 7)):
                 score = min(mx, base + (si * 3 + ci * 2) % (mx // 2 + 1))
-                _get_or_create(
+                mark = _get_or_create(
                     db, Mark,
                     {"student_id": s.id, "course_id": c.id, "assessment_type": kind},
                     {"score": score, "max_score": mx},
                 )
+                if kind == "assignment":
+                    mark.is_published, mark.published_at = False, None
+                else:
+                    mark.is_published = True
+                    mark.published_at = BASE_TS + timedelta(days=5 + ci * 2 + (kind == "midterm"))
 
     # Timetable.
     for ci, c in enumerate(courses):
@@ -148,13 +170,15 @@ def seed(db: Session) -> None:
         for b in range(1, cap + 1):
             beds.append(_get_or_create(db, HostelBed, {"room_id": room.id, "bed_label": f"Bed-{b}"}))
 
-    # Hostel applications: one approved and allocated, one pending, one rejected.
+    # Hostel applications: one approved and allocated, one pending, one rejected (with reason).
     for s, status in ((students[0], "approved"), (students[1], "pending"), (students[2], "rejected")):
         app = db.scalar(select(HostelApplication).where(HostelApplication.student_id == s.id))
         if app is None:
             app = HostelApplication(student_id=s.id, status=status)
             db.add(app)
             db.flush()
+        if status == "rejected":
+            app.rejection_reason = "Room capacity is full for the current semester."
         if status == "approved":
             _get_or_create(db, HostelAllocation, {"application_id": app.id}, {"bed_id": beds[0].id})
 
@@ -167,19 +191,21 @@ def seed(db: Session) -> None:
         {"status": "resolved"},
     )
 
-    # Announcements: one per course (by faculty) and one hostel notice.
-    for c in courses:
+    # Announcements: one per course (by faculty) and one hostel notice, distinct created_at.
+    for ci, c in enumerate(courses):
         owner = next(f for f in faculty if f.id == c.faculty_id)
-        _get_or_create(
+        ann = _get_or_create(
             db, Announcement,
             {"title": f"{c.code}: Welcome", "posted_by_user_id": owner.user_id},
             {"course_id": c.id, "body": f"Welcome to {c.title}. Please check the timetable."},
         )
-    _get_or_create(
+        ann.created_at = BASE_TS + timedelta(days=ci)
+    ann = _get_or_create(
         db, Announcement,
         {"title": "Hostel: Room allocation notice", "posted_by_user_id": accounts["hostel@cms.example.test"].id},
         {"course_id": None, "body": "Room allocations for the new semester are now open."},
     )
+    ann.created_at = BASE_TS + timedelta(days=len(courses))
 
 
 def main() -> None:

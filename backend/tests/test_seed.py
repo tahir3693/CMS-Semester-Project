@@ -8,7 +8,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import seed as seed_module  # noqa: E402
 from app.database import Base  # noqa: E402
-from app.models import User  # noqa: E402
+from app.models import (  # noqa: E402
+    Announcement, Attendance, Complaint, Course, Enrollment, HostelAllocation,
+    HostelApplication, HostelBed, Mark, Student, User,
+)
 
 
 def _counts(db):
@@ -24,7 +27,7 @@ def test_seed_twice_leaves_counts_unchanged(db_session):
     seed_module.seed(db_session)  # must not raise
     assert _counts(db_session) == first
     assert first["users"] == 14  # 1 admin + 2 faculty + 10 students + 1 hostel admin
-    assert first["students"] == 10 and first["faculty"] == 2 and first["courses"] == 4
+    assert first["students"] == 10 and first["faculty"] == 2 and first["courses"] == 5
 
 
 def test_one_demo_account_per_role_and_passwords_are_bcrypt(db_session):
@@ -47,3 +50,71 @@ def test_seeded_demo_accounts_can_log_in(db_session, client):
         json={"email": seed_module.student_email(1), "password": seed_module.STUDENT_PASSWORD},
     )
     assert resp.status_code == 200
+
+
+# --- Requirement 19 seeded facts -------------------------------------------
+
+def _first_student(db):
+    user = db.scalar(select(User).where(User.email == seed_module.student_email(1)))
+    return db.scalar(select(Student).where(Student.user_id == user.id))
+
+
+def test_first_student_marks_published_and_unpublished(db_session):
+    seed_module.seed(db_session)
+    s = _first_student(db_session)
+    marks = db_session.scalars(select(Mark).where(Mark.student_id == s.id)).all()
+    published = [m for m in marks if m.is_published]
+    assert len(published) >= 4
+    assert any(not m.is_published for m in marks)
+    stamps = [m.published_at for m in published]
+    assert all(t is not None for t in stamps)
+    assert len(set(stamps)) == len(stamps)
+
+
+def test_announcement_visibility_mix_with_distinct_created_at(db_session):
+    seed_module.seed(db_session)
+    s = _first_student(db_session)
+    enrolled_ids = set(db_session.scalars(select(Enrollment.course_id).where(Enrollment.student_id == s.id)))
+    anns = db_session.scalars(select(Announcement)).all()
+    assert len(anns) >= 4
+    assert len({a.created_at for a in anns}) == len(anns)
+    assert any(a.course_id in enrolled_ids for a in anns)
+    assert any(a.course_id is None for a in anns)
+    assert any(a.course_id is not None and a.course_id not in enrolled_ids for a in anns)
+    other = db_session.scalar(select(Course).where(Course.code == seed_module.NOT_ENROLLED_CODE))
+    assert other.id not in enrolled_ids
+
+
+def test_every_student_has_attendance_status_mix_in_a_course(db_session):
+    seed_module.seed(db_session)
+    for s in db_session.scalars(select(Student)).all():
+        by_course = {}
+        for a in db_session.scalars(select(Attendance).where(Attendance.student_id == s.id)):
+            by_course.setdefault(a.course_id, set()).add(a.status)
+        assert any(v == {"present", "absent", "leave"} for v in by_course.values()), s.id
+
+
+def test_hostel_application_status_mix_and_rejection_reason(db_session):
+    seed_module.seed(db_session)
+    apps = db_session.scalars(select(HostelApplication)).all()
+    assert {a.status for a in apps} >= {"pending", "approved", "rejected"}
+    for a in apps:
+        if a.status == "rejected":
+            assert a.rejection_reason and a.rejection_reason.strip()
+
+
+def test_bed_availability_mix_with_active_allocation(db_session):
+    seed_module.seed(db_session)
+    beds = db_session.scalars(select(HostelBed)).all()
+    assert beds
+    active_bed_ids = set(db_session.scalars(
+        select(HostelAllocation.bed_id).where(HostelAllocation.active.is_(True))
+    ))
+    assert active_bed_ids
+    assert any(b.id not in active_bed_ids for b in beds)
+
+
+def test_open_and_resolved_complaints(db_session):
+    seed_module.seed(db_session)
+    statuses = set(db_session.scalars(select(Complaint.status)))
+    assert {"open", "resolved"} <= statuses

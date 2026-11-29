@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.routers import auth, faculty, hostel, students
+from app.routers import auth, courses, faculty, hostel, students
 
 logger = logging.getLogger("app")
 
@@ -22,7 +22,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for _router in (auth.router, students.router, faculty.router, hostel.router):
+for _router in (auth.router, students.router, faculty.router, hostel.router, courses.router):
     app.include_router(_router, prefix=API_PREFIX)
 
 

@@ -75,7 +75,7 @@ This plan implements Spec 1 (`spec/db-auth`): the shared PostgreSQL schema with 
 - [x] 4. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Implement authentication, RBAC and API endpoints
+- [x] 5. Implement authentication, RBAC and API endpoints
   - [x] 5.1 Create Pydantic schemas in `backend/app/schemas/`
     - `LoginRequest` (email, password), `TokenResponse` (access_token, token_type, role), `StudentProfile`, and minimal faculty and hostel placeholder responses
     - No schema exposes `password_hash`
@@ -94,11 +94,11 @@ This plan implements Spec 1 (`spec/db-auth`): the shared PostgreSQL schema with 
     - Mount all routers under `/api/v1`; add CORS for the Vite dev origin; add global exception handlers that return generic 500 bodies without stack traces; ensure `password_hash` is never logged
     - _Requirements: 4.1, 4.2, 4.6, 4.7, 5.4, 5.5, 5.6, 5.7, 5.8_
 
-  - [ ] 5.4 Create test fixtures in `backend/tests/conftest.py`
+  - [x] 5.4 Create test fixtures in `backend/tests/conftest.py`
     - Test database session with per-test rollback, httpx `TestClient`, and fictional fixture users (two students, one faculty, one hostel_admin) with helper to obtain bearer tokens
     - _Requirements: 6.1, 6.6_
 
-  - [ ] 5.5 Write required access-control tests in `backend/tests/test_auth_rbac.py`
+  - [x] 5.5 Write required access-control tests in `backend/tests/test_auth_rbac.py`
     - No token on a protected endpoint returns 401
     - Student token on faculty and hostel_admin endpoints returns 403
     - Student A cannot read student B's records, including with B's id supplied in path, query or body
@@ -106,95 +106,95 @@ This plan implements Spec 1 (`spec/db-auth`): the shared PostgreSQL schema with 
     - `GET /api/v1/students/me` returns the caller's own profile; faculty and hostel placeholders reachable only by their roles
     - _Requirements: 5.6, 5.7, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6_
 
-  - [ ] 5.6 Write property test for login token role
+  - [x] 5.6 Write property test for login token role
     - **Property 3: Login issues a token whose role matches the user**
     - **Validates: Requirements 4.1**
 
-  - [ ] 5.7 Write property test for uniform invalid-login rejection
+  - [x] 5.7 Write property test for uniform invalid-login rejection
     - **Property 4: Invalid login is rejected uniformly**
     - **Validates: Requirements 4.2**
 
-  - [ ] 5.8 Write property test for password hash non-disclosure
+  - [x] 5.8 Write property test for password hash non-disclosure
     - **Property 7: Password hash never appears in output**
     - **Validates: Requirements 4.6**
 
-  - [ ] 5.9 Write property test for malformed login payloads
+  - [x] 5.9 Write property test for malformed login payloads
     - **Property 8: Malformed login payloads fail validation without leaking internals**
     - **Validates: Requirements 4.7**
 
-  - [ ] 5.10 Write property test for missing or invalid tokens
+  - [x] 5.10 Write property test for missing or invalid tokens
     - **Property 9: Missing or invalid tokens are rejected**
     - **Validates: Requirements 5.2**
 
-  - [ ] 5.11 Write property test for role guard
+  - [x] 5.11 Write property test for role guard
     - **Property 10: Role guard rejects mismatched roles**
     - **Validates: Requirements 5.3**
 
-  - [ ] 5.12 Write property test for student data ownership
+  - [x] 5.12 Write property test for student data ownership
     - **Property 11: Student data ownership is JWT-derived and leak-proof**
     - **Validates: Requirements 5.4, 5.5**
 
-- [ ] 6. Implement the seed script
-  - [ ] 6.1 Implement `backend/seed.py`
+- [x] 6. Implement the seed script
+  - [x] 6.1 Implement `backend/seed.py`
     - Load settings through `Settings_Loader`; run in a single transaction
     - Create 1 system_admin, 2 faculty, 10 students, 1 hostel_admin, 4 courses, enrollments, sample attendance, marks, timetable slots, hostel rooms with beds, and announcements, all fictional
     - Hash all passwords with bcrypt; upsert users by email so reruns create no duplicates and exit 0
     - Print the Demo_Account emails and passwords for each role
     - _Requirements: 2.3, 3.1, 3.2, 3.3, 3.4, 3.5_
 
-  - [ ] 6.2 Write seed script tests
+  - [x] 6.2 Write seed script tests
     - Running twice leaves row counts unchanged and does not error
     - One demo account exists per role, and every stored password is a bcrypt hash
     - _Requirements: 3.1, 3.2, 3.3, 3.4_
 
-- [ ] 7. Checkpoint - Ensure all tests pass
+- [x] 7. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 8. Implement the frontend authentication shell
-  - [ ] 8.1 Scaffold the Vite React app with Tailwind CSS
+- [x] 8. Implement the frontend authentication shell
+  - [x] 8.1 Scaffold the Vite React app with Tailwind CSS
     - Create `frontend/` with Vite (JavaScript), Tailwind config, React Router and Axios dependencies, and the `components/`, `pages/{auth,student,faculty,hostel}/`, `services/`, `context/` folders
     - Add a `VITE_API_BASE_URL` setting documented in a frontend env example
     - _Requirements: 8.4, 9.1_
 
-  - [ ] 8.2 Implement `services/api.js` and `context/AuthContext.jsx`
+  - [x] 8.2 Implement `services/api.js` and `context/AuthContext.jsx`
     - Axios instance with request interceptor attaching `Authorization: Bearer <token>` and a response interceptor that clears the token and redirects to `/login` on 401
     - `AuthContext` exposes `{ user, role, token, login, logout }` and persists the token across reloads
     - _Requirements: 7.2, 7.3, 7.5, 7.6_
 
-  - [ ] 8.3 Create shared components in `frontend/src/components/`
+  - [x] 8.3 Create shared components in `frontend/src/components/`
     - `Navbar` (shows role and logout control), `Sidebar`, `DashboardCard`, and `ProtectedRoute` (no token redirects to `/login`; disallowed role redirects to that role's own dashboard)
     - _Requirements: 7.8, 7.9, 8.2, 8.3, 8.4_
 
-  - [ ] 8.4 Implement the Login page at `frontend/src/pages/auth/Login.jsx`
+  - [x] 8.4 Implement the Login page at `frontend/src/pages/auth/Login.jsx`
     - Form posting through `AuthContext.login`, showing the backend error message on failure and redirecting to the role's dashboard on success
     - _Requirements: 7.1, 7.4, 7.7_
 
-  - [ ] 8.5 Create the dashboard shells
+  - [x] 8.5 Create the dashboard shells
     - `pages/student/Dashboard.jsx`, `pages/faculty/Dashboard.jsx`, `pages/hostel/Dashboard.jsx` with Navbar, Sidebar and placeholder DashboardCards and no business logic
     - _Requirements: 8.1, 8.2, 8.5_
 
-  - [ ] 8.6 Wire routing in `App.jsx` and `main.jsx`
+  - [x] 8.6 Wire routing in `App.jsx` and `main.jsx`
     - Routes `/login`, `/student/*`, `/faculty/*`, `/hostel/*`, each portal wrapped in `ProtectedRoute` with the right allowed role; `system_admin` sees a "no portal available for this role" message
     - Wrap the app in `AuthContext` provider and the router
     - _Requirements: 7.4, 7.8, 7.9, 7.10_
 
-  - [ ] 8.7 Write Vitest tests for the auth shell
+  - [x] 8.7 Write Vitest tests for the auth shell
     - `AuthContext.login` stores token and role and surfaces backend errors
     - `API_Client` attaches the Authorization header
     - `ProtectedRoute` redirects correctly for no token and wrong role; `system_admin` sees the no-portal message
     - _Requirements: 7.3, 7.7, 7.8, 7.9, 7.10_
 
-- [ ] 9. Documentation
-  - [ ] 9.1 Write the root `README.md`
+- [x] 9. Documentation
+  - [x] 9.1 Write the root `README.md`
     - Windows PowerShell steps: create venv, install requirements, copy `.env.example` to `.env`, note that database `university_cms` must exist, run `alembic upgrade head`, run `python seed.py`, start uvicorn, install frontend dependencies and start Vite, run pytest
     - Table of Demo_Account emails and passwords per role
     - _Requirements: 3.6, 9.3, 9.4, 9.5, 9.6_
 
-  - [ ] 9.2 Add the ER diagram to `docs/diagrams/er-diagram.md`
+  - [x] 9.2 Add the ER diagram to `docs/diagrams/er-diagram.md`
     - Mermaid ER diagram matching the schema in the design document
     - _Requirements: 9.1_
 
-- [ ] 10. Final checkpoint - Ensure all tests pass
+- [x] 10. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

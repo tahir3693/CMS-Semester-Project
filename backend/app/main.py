@@ -1,0 +1,53 @@
+import logging
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.routers import auth, faculty, hostel, students
+
+logger = logging.getLogger("app")
+
+API_PREFIX = "/api/v1"
+VITE_DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
+app = FastAPI(title="University CMS API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=VITE_DEV_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+for _router in (auth.router, students.router, faculty.router, hostel.router):
+    app.include_router(_router, prefix=API_PREFIX)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    # Drop the echoed "input"/"ctx" fields so submitted passwords are not reflected.
+    errors = [
+        {"loc": list(e.get("loc", ())), "msg": e.get("msg", ""), "type": e.get("type", "")}
+        for e in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": errors})
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    # Log only the exception type and route; never request bodies, which can
+    # contain passwords, and never user rows, which contain password_hash.
+    logger.error(
+        "Unhandled error on %s %s: %s",
+        request.method,
+        request.url.path,
+        type(exc).__name__,
+    )
+    return JSONResponse(
+        status_code=500, content={"detail": "Internal server error"}
+    )

@@ -2,8 +2,7 @@
 
 ## Stack
 - Frontend: React.js (Vite), JavaScript, Tailwind CSS, React Router, Axios
-- Backend: Python 3.11+, FastAPI, SQLAlchemy 2.x, Alembic (migrations), Pydantic v2
-- Database: PostgreSQL (one shared database for all portals)
+- Backend: Python 3.13 (NOT 3.14, some packages have no wheels yet), FastAPI, SQLAlchemy 2.x, Alembic (migrations), Pydantic v2- Database: PostgreSQL (one shared database for all portals)
 - Auth: JWT access tokens, bcrypt password hashing, role-based access control (RBAC)
 - AI: Google Gemini API called from the backend only
 - Tools: VS Code/Kiro, Postman, pgAdmin, Git + GitHub
@@ -20,6 +19,7 @@
 8. Use one consistent name per concept across DB, API and UI (see structure.md).
 9. Validate all input with Pydantic. Return clear errors without leaking stack traces.
 10. Seed script creates fictional data only.
+11. Always run backend commands inside backend/venv (Python 3.13). Activate it with .\venv\Scripts\activate before pip, alembic, pytest or uvicorn. Do not create additional virtual environments.
 
 ## Conventions
 - REST, JSON, prefix `/api/v1`.

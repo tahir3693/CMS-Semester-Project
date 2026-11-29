@@ -1,0 +1,470 @@
+{
+  "pbtResults": {
+    "3.3 Write property test for token expiry": {
+      "status": "passed",
+      "lastRunTimestamp": 1795934489802
+    },
+    "3.2 Write property test for password hashing round trip": {
+      "status": "passed",
+      "lastRunTimestamp": 1795934492063
+    },
+    "3.4 Write property test for token signature binding": {
+      "status": "passed",
+      "lastRunTimestamp": 1795934500855
+    }
+  },
+  "executionHistory": {
+    "1.1 Create the backend directory layout and dependency files": [
+      {
+        "executionId": "cf5f3a69-bafa-4367-a297-9a10f7f7fda7",
+        "chatSessionId": "sess_ca2d35f8-939a-4b1f-9077-2f719c3e978e",
+        "timestamp": 1795931619021
+      },
+      {
+        "executionId": "cf5f3a69-bafa-4367-a297-9a10f7f7fda7",
+        "chatSessionId": "sess_ca2d35f8-939a-4b1f-9077-2f719c3e978e",
+        "timestamp": 1795931684475
+      }
+    ],
+    "1.2 Implement `Settings_Loader` in `backend/app/core/config.py`": [
+      {
+        "executionId": "cf5f3a69-bafa-4367-a297-9a10f7f7fda7",
+        "chatSessionId": "sess_ca2d35f8-939a-4b1f-9077-2f719c3e978e",
+        "timestamp": 1795931685191
+      },
+      {
+        "executionId": "cf5f3a69-bafa-4367-a297-9a10f7f7fda7",
+        "chatSessionId": "sess_ca2d35f8-939a-4b1f-9077-2f719c3e978e",
+        "timestamp": 1795931929717
+      }
+    ],
+    "1. Set up backend project structure and configuration": [
+      {
+        "executionId": "cf5f3a69-bafa-4367-a297-9a10f7f7fda7",
+        "chatSessionId": "sess_ca2d35f8-939a-4b1f-9077-2f719c3e978e",
+        "timestamp": 1795931930002
+      }
+    ],
+    "2.1 Create `backend/app/database.py`": [
+      {
+        "executionId": "1f7092ff-73e6-4e04-b647-a39e1c04965d",
+        "chatSessionId": "sess_4655e572-c013-44b3-bdbc-0ec8137f86af",
+        "timestamp": 1795931966408
+      },
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795932923711
+      },
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795933085848
+      }
+    ],
+    "2.2 Create one SQLAlchemy 2 model file per table under `backend/app/models/`": [
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795933086573
+      },
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795933271946
+      }
+    ],
+    "2.3 Configure Alembic and create the initial migration": [
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795933272242
+      },
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795933455836
+      }
+    ],
+    "2.4 Write migration and constraint tests": [
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795933456150
+      },
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795933806193
+      }
+    ],
+    "2.5 Write property test for allowed-value columns": [
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795933806779
+      },
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795934113123
+      }
+    ],
+    "2. Implement database layer, models and migrations": [
+      {
+        "executionId": "778ba4fa-15d5-417f-88ee-d5aeb942d7b7",
+        "chatSessionId": "sess_b3cae9cb-9b9b-4339-b484-270ca3c750c5",
+        "timestamp": 1795934113243
+      }
+    ],
+    "1.3 Write unit tests for `Settings_Loader`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934162661
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934180104
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934309133
+      }
+    ],
+    "3.1 Implement `backend/app/core/security.py`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934162783
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934180984
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934309716
+      }
+    ],
+    "3.2 Write property test for password hashing round trip": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934162935
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934321218
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934514660
+      }
+    ],
+    "3.3 Write property test for token expiry": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934163022
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934321978
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934515427
+      }
+    ],
+    "3.4 Write property test for token signature binding": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934163106
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934322597
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934516058
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934163244
+      },
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934525917
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795935209075
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795935209200
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795935221688
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795935666735
+      }
+    ],
+    "5.1 Create Pydantic schemas in `backend/app/schemas/`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934163360
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795935674053
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795935857194
+      }
+    ],
+    "5.2 Implement `backend/app/core/deps.py`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934163432
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795935674696
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795935858094
+      }
+    ],
+    "5.3 Implement routers and wire `backend/app/main.py`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934163513
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795935874940
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795936014052
+      }
+    ],
+    "5.4 Create test fixtures in `backend/tests/conftest.py`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934163680
+      },
+      {
+        "executionId": "dfcc3c5c-aa49-4a75-bddc-b90b449c013a",
+        "chatSessionId": "sess_0163eebc-0507-4898-ae1f-44f2f9670082",
+        "timestamp": 1795936050860
+      },
+      {
+        "executionId": "03c5371c-683a-4727-a739-1cd21482f467",
+        "chatSessionId": "sess_64132407-2aad-4498-ae2e-ee25fbcc14a8",
+        "timestamp": 1795937509324
+      },
+      {
+        "executionId": "03c5371c-683a-4727-a739-1cd21482f467",
+        "chatSessionId": "sess_64132407-2aad-4498-ae2e-ee25fbcc14a8",
+        "timestamp": 1795937509560
+      },
+      {
+        "executionId": "03c5371c-683a-4727-a739-1cd21482f467",
+        "chatSessionId": "sess_64132407-2aad-4498-ae2e-ee25fbcc14a8",
+        "timestamp": 1795937521374
+      }
+    ],
+    "5.5 Write required access-control tests in `backend/tests/test_auth_rbac.py`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934163752
+      }
+    ],
+    "5.6 Write property test for login token role": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934163825
+      }
+    ],
+    "5.7 Write property test for uniform invalid-login rejection": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934163914
+      }
+    ],
+    "5.8 Write property test for password hash non-disclosure": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934164043
+      }
+    ],
+    "5.9 Write property test for malformed login payloads": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934164146
+      }
+    ],
+    "5.10 Write property test for missing or invalid tokens": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934164222
+      }
+    ],
+    "5.11 Write property test for role guard": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934164297
+      }
+    ],
+    "5.12 Write property test for student data ownership": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934164384
+      }
+    ],
+    "6.1 Implement `backend/seed.py`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934164537
+      }
+    ],
+    "6.2 Write seed script tests": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934164612
+      }
+    ],
+    "7. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934164688
+      }
+    ],
+    "8.1 Scaffold the Vite React app with Tailwind CSS": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934164766
+      }
+    ],
+    "8.2 Implement `services/api.js` and `context/AuthContext.jsx`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934164938
+      }
+    ],
+    "8.3 Create shared components in `frontend/src/components/`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934165016
+      }
+    ],
+    "8.4 Implement the Login page at `frontend/src/pages/auth/Login.jsx`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934165089
+      }
+    ],
+    "8.5 Create the dashboard shells": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934165174
+      }
+    ],
+    "8.6 Wire routing in `App.jsx` and `main.jsx`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934165290
+      }
+    ],
+    "8.7 Write Vitest tests for the auth shell": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934165412
+      }
+    ],
+    "9.1 Write the root `README.md`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934165496
+      }
+    ],
+    "9.2 Add the ER diagram to `docs/diagrams/er-diagram.md`": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934165568
+      }
+    ],
+    "10. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934165683
+      }
+    ],
+    "3. Implement security primitives": [
+      {
+        "executionId": "df6bb610-4817-4fef-9850-aec595585a3c",
+        "chatSessionId": "sess_f9255f1b-b5b5-416a-abe8-1e49b546d216",
+        "timestamp": 1795934516180
+      }
+    ]
+  }
+}

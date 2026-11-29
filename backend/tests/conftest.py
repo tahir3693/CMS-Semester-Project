@@ -1,0 +1,239 @@
+"""Shared test fixtures.
+
+``migrated_engine`` runs ``alembic upgrade head`` against a throw-away
+``university_cms_test`` database (created and dropped here). Set
+``TEST_DATABASE_URL`` to override the derived URL. Tests are skipped when
+PostgreSQL is unreachable.
+"""
+import os
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from dotenv import dotenv_values
+from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import OperationalError
+
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+ROOT_ENV = BACKEND_DIR.parent / ".env"
+TEST_DB_NAME = "university_cms_test"
+
+def _test_url():
+    explicit = os.environ.get("TEST_DATABASE_URL")
+    if explicit:
+        return make_url(explicit)
+    # Prefer the root .env: other test modules set placeholder DATABASE_URL values
+    # in os.environ at import time, which must not be used for real DB connections.
+    base = dotenv_values(ROOT_ENV).get("DATABASE_URL") or os.environ.get("DATABASE_URL")
+    if not base:
+        pytest.skip("No DATABASE_URL (or TEST_DATABASE_URL) configured for migration tests")
+    return make_url(base).set(database=TEST_DB_NAME)
+
+
+@pytest.fixture(scope="module")
+def migrated_engine():
+    url = _test_url()
+    if not url.database.endswith("_test"):
+        pytest.skip("Refusing to run migrations on a database not named *_test")
+    admin = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    try:
+        with admin.connect() as conn:
+            conn.execute(text(f'DROP DATABASE IF EXISTS "{url.database}" WITH (FORCE)'))
+            conn.execute(text(f'CREATE DATABASE "{url.database}"'))
+    except OperationalError as exc:
+        admin.dispose()
+        pytest.skip(f"PostgreSQL is unreachable or not permitted: {exc.orig}")
+
+    from app.core import config
+
+    saved = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url.render_as_string(hide_password=False)
+    config.get_settings.cache_clear()
+    engine = None
+    try:
+        cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+        command.upgrade(cfg, "head")
+        engine = create_engine(url)
+        yield engine
+    finally:
+        if engine is not None:
+            engine.dispose()
+        if saved is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = saved
+        config.get_settings.cache_clear()
+        try:
+            with admin.connect() as conn:
+                conn.execute(text(f'DROP DATABASE IF EXISTS "{url.database}" WITH (FORCE)'))
+        finally:
+            admin.dispose()
+
+
+# ---------------------------------------------------------------------------
+# API test fixtures: DB session with per-test rollback, TestClient, fictional
+# users and a bearer-token helper.
+# ---------------------------------------------------------------------------
+API_TEST_DB_NAME = "university_cms_api_test"
+TEST_PASSWORD = "Passw0rd!demo"
+
+# (key, email, role, full_name)
+_FIXTURE_USERS = {
+    "student_a": ("student.a@example.test", "student", "Aisha Khan"),
+    "student_b": ("student.b@example.test", "student", "Bilal Ahmed"),
+    "faculty": ("faculty.a@example.test", "faculty", "Dr. Sana Malik"),
+    "hostel_admin": ("hostel.admin@example.test", "hostel_admin", "Hamza Warden"),
+}
+
+
+def _api_test_url():
+    explicit = os.environ.get("TEST_DATABASE_URL")
+    if explicit:
+        return make_url(explicit)
+    base = dotenv_values(ROOT_ENV).get("DATABASE_URL") or os.environ.get("DATABASE_URL")
+    if not base:
+        pytest.skip("No DATABASE_URL (or TEST_DATABASE_URL) configured for API tests")
+    return make_url(base).set(database=API_TEST_DB_NAME)
+
+
+@pytest.fixture(scope="session")
+def api_engine():
+    """Session-wide migrated PostgreSQL test database (skips if unreachable)."""
+    url = _api_test_url()
+    if not url.database.endswith("_test"):
+        pytest.skip("Refusing to run API tests on a database not named *_test")
+    admin = create_engine(url.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    try:
+        with admin.connect() as conn:
+            conn.execute(text(f'DROP DATABASE IF EXISTS "{url.database}" WITH (FORCE)'))
+            conn.execute(text(f'CREATE DATABASE "{url.database}"'))
+    except OperationalError as exc:
+        admin.dispose()
+        pytest.skip(f"PostgreSQL is unreachable or not permitted: {exc.orig}")
+
+    from app.core import config
+
+    saved = os.environ.get("DATABASE_URL")
+    os.environ["DATABASE_URL"] = url.render_as_string(hide_password=False)
+    config.get_settings.cache_clear()
+    engine = None
+    try:
+        command.upgrade(Config(str(BACKEND_DIR / "alembic.ini")), "head")
+        engine = create_engine(url)
+        yield engine
+    finally:
+        if engine is not None:
+            engine.dispose()
+        if saved is None:
+            os.environ.pop("DATABASE_URL", None)
+        else:
+            os.environ["DATABASE_URL"] = saved
+        config.get_settings.cache_clear()
+        try:
+            with admin.connect() as conn:
+                conn.execute(text(f'DROP DATABASE IF EXISTS "{url.database}" WITH (FORCE)'))
+        finally:
+            admin.dispose()
+
+
+@pytest.fixture
+def db_session(api_engine):
+    """Session inside an outer transaction that is rolled back after each test.
+
+    ``commit()`` calls in app code only release a SAVEPOINT, so nothing persists.
+    """
+    from sqlalchemy.orm import Session
+
+    connection = api_engine.connect()
+    outer = connection.begin()
+    session = Session(
+        bind=connection,
+        autoflush=False,
+        expire_on_commit=False,
+        join_transaction_mode="create_savepoint",
+    )
+    try:
+        yield session
+    finally:
+        session.close()
+        outer.rollback()
+        connection.close()
+
+
+@pytest.fixture
+def client(db_session):
+    """httpx-based TestClient with ``get_db`` overridden to the rollback session."""
+    from fastapi.testclient import TestClient
+
+    from app.database import get_db
+    from app.main import app
+
+    def _override_get_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = _override_get_db
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.pop(get_db, None)
+
+
+@pytest.fixture
+def users(db_session):
+    """Fictional users: student_a, student_b, faculty, hostel_admin.
+
+    Returns ``{key: User}``; student users carry ``.student`` and the faculty
+    user ``.faculty_row`` attributes pointing to the linked rows.
+    """
+    from app.core.security import hash_password
+    from app.models.faculty import Faculty
+    from app.models.student import Student
+    from app.models.user import User
+
+    pw_hash = hash_password(TEST_PASSWORD)
+    result = {}
+    for key, (email, role, name) in _FIXTURE_USERS.items():
+        user = User(email=email, password_hash=pw_hash, role=role, full_name=name)
+        db_session.add(user)
+        result[key] = user
+    db_session.flush()
+
+    result["student_a"].student = Student(
+        user_id=result["student_a"].id, roll_number="TEST-001", program="BSSE"
+    )
+    result["student_b"].student = Student(
+        user_id=result["student_b"].id, roll_number="TEST-002", program="BSSE"
+    )
+    result["faculty"].faculty_row = Faculty(
+        user_id=result["faculty"].id, department="Computer Science"
+    )
+    db_session.add_all(
+        [result["student_a"].student, result["student_b"].student, result["faculty"].faculty_row]
+    )
+    db_session.flush()
+    return result
+
+
+@pytest.fixture
+def get_token(client):
+    """Helper: ``get_token(email, password=TEST_PASSWORD)`` -> JWT via the login endpoint."""
+
+    def _get_token(email, password=TEST_PASSWORD):
+        resp = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+        assert resp.status_code == 200, resp.text
+        return resp.json()["access_token"]
+
+    return _get_token
+
+
+@pytest.fixture
+def auth_headers(get_token):
+    """Helper: ``auth_headers(email)`` -> ``{"Authorization": "Bearer <token>"}``."""
+
+    def _auth_headers(email, password=TEST_PASSWORD):
+        return {"Authorization": f"Bearer {get_token(email, password)}"}
+
+    return _auth_headers

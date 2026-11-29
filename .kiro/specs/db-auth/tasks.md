@@ -6,32 +6,32 @@ This plan implements Spec 1 (`spec/db-auth`): the shared PostgreSQL schema with 
 
 ## Tasks
 
-- [ ] 1. Set up backend project structure and configuration
-  - [ ] 1.1 Create the backend directory layout and dependency files
+- [x] 1. Set up backend project structure and configuration
+  - [x] 1.1 Create the backend directory layout and dependency files
     - Create `backend/app/{routers,models,schemas,services,ai,core}/` with `__init__.py` files, `backend/tests/`, `backend/alembic/`, and `docs/diagrams/`
     - Create `backend/requirements.txt` (fastapi, uvicorn, sqlalchemy, alembic, psycopg2-binary, pydantic, pydantic-settings, bcrypt, PyJWT, pytest, httpx, hypothesis)
     - Create `.env.example` with placeholders for `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRE_MINUTES`, `GEMINI_API_KEY`
     - Verify `.gitignore` lists `.env`, `.venv`, `node_modules`, `__pycache__`
     - _Requirements: 2.4, 2.5, 9.1, 9.2_
 
-  - [ ] 1.2 Implement `Settings_Loader` in `backend/app/core/config.py`
+  - [x] 1.2 Implement `Settings_Loader` in `backend/app/core/config.py`
     - Pydantic `BaseSettings` with `database_url`, `jwt_secret`, `jwt_expire_minutes` (default 60), `gemini_api_key`
     - Resolve the root `.env` from the file location, not the working directory
     - Catch `ValidationError` at startup and re-raise a single-line error naming the missing setting
     - _Requirements: 2.1, 2.6, 2.7, 4.4, 4.5_
 
-  - [ ]* 1.3 Write unit tests for `Settings_Loader`
+  - [x] 1.3 Write unit tests for `Settings_Loader`
     - Loads from the root `.env` regardless of the current working directory
     - Parametrized over `DATABASE_URL`, `JWT_SECRET`, `GEMINI_API_KEY`: a missing value raises an error naming it
     - _Requirements: 2.1, 2.7_
 
-- [ ] 2. Implement database layer, models and migrations
-  - [ ] 2.1 Create `backend/app/database.py`
+- [x] 2. Implement database layer, models and migrations
+  - [x] 2.1 Create `backend/app/database.py`
     - SQLAlchemy 2 engine, `SessionLocal`, declarative `Base`, and the `get_db` dependency built from `Settings_Loader.database_url`
     - Do not call `Base.metadata.create_all()` anywhere
     - _Requirements: 1.10, 2.2_
 
-  - [ ] 2.2 Create one SQLAlchemy 2 model file per table under `backend/app/models/`
+  - [x] 2.2 Create one SQLAlchemy 2 model file per table under `backend/app/models/`
     - users, students, faculty, courses, enrollments, attendance, marks, timetable_slots, announcements, hostel_rooms, hostel_beds, hostel_applications, hostel_allocations, complaints, ai_chat_logs, exported from `models/__init__.py`
     - Unique `user_id` on students and faculty; unique (`student_id`, `course_id`) on enrollments; unique (`student_id`, `course_id`, `attendance_date`) on attendance
     - CHECK constraints for `users.role`, `attendance.status`, `hostel_applications.status`, `complaints.status`
@@ -39,55 +39,55 @@ This plan implements Spec 1 (`spec/db-auth`): the shared PostgreSQL schema with 
     - `users.password_hash` non-null, with no plaintext password column
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9_
 
-  - [ ] 2.3 Configure Alembic and create the initial migration
+  - [x] 2.3 Configure Alembic and create the initial migration
     - `alembic.ini` and `backend/alembic/env.py` read the database URL through `Settings_Loader` and import all models for metadata
     - Generate and review the initial revision in `backend/alembic/versions/` creating all tables, constraints and the partial unique index
     - _Requirements: 1.10, 1.11, 2.2, 2.6_
 
-  - [ ]* 2.4 Write migration and constraint tests
+  - [x] 2.4 Write migration and constraint tests
     - `alembic upgrade head` on an empty test database creates all expected tables
     - Duplicate enrollment, duplicate attendance row, and a second active allocation on one bed each raise `IntegrityError`
     - _Requirements: 1.4, 1.5, 1.6, 1.11_
 
-  - [ ]* 2.5 Write property test for allowed-value columns
+  - [x] 2.5 Write property test for allowed-value columns
     - **Property 1: Allowed-value columns accept only their enumerated set**
     - Hypothesis-generated strings inserted in a rolled-back transaction; insert succeeds if and only if the value is in the allowed set
     - **Validates: Requirements 1.7, 1.8**
 
-- [ ] 3. Implement security primitives
-  - [ ] 3.1 Implement `backend/app/core/security.py`
+- [x] 3. Implement security primitives
+  - [x] 3.1 Implement `backend/app/core/security.py`
     - `hash_password` and `verify_password` using bcrypt
     - `create_access_token` (claims `sub`, `role`, `exp` from `jwt_expire_minutes`) and `decode_access_token`, signed with `jwt_secret`
     - _Requirements: 4.3, 4.4, 4.5_
 
-  - [ ]* 3.2 Write property test for password hashing round trip
+  - [x] 3.2 Write property test for password hashing round trip
     - **Property 2: Password hashing round trip**
     - **Validates: Requirements 3.3, 4.3**
 
-  - [ ]* 3.3 Write property test for token expiry
+  - [x] 3.3 Write property test for token expiry
     - **Property 5: Token expiry follows configured minutes**
     - **Validates: Requirements 4.4**
 
-  - [ ]* 3.4 Write property test for token signature binding
+  - [x] 3.4 Write property test for token signature binding
     - **Property 6: Token signature is secret-bound**
     - **Validates: Requirements 4.5**
 
-- [ ] 4. Checkpoint - Ensure all tests pass
+- [x] 4. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 5. Implement authentication, RBAC and API endpoints
-  - [ ] 5.1 Create Pydantic schemas in `backend/app/schemas/`
+  - [x] 5.1 Create Pydantic schemas in `backend/app/schemas/`
     - `LoginRequest` (email, password), `TokenResponse` (access_token, token_type, role), `StudentProfile`, and minimal faculty and hostel placeholder responses
     - No schema exposes `password_hash`
     - _Requirements: 4.1, 4.6, 4.7, 5.6_
 
-  - [ ] 5.2 Implement `backend/app/core/deps.py`
+  - [x] 5.2 Implement `backend/app/core/deps.py`
     - `get_current_user` (Bearer token; 401 for missing, malformed, bad signature, expired, or unknown user)
     - `require_role(*roles)` returning 403 on role mismatch
     - `get_current_student` deriving the student from `user.id` via `user_id`
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
 
-  - [ ] 5.3 Implement routers and wire `backend/app/main.py`
+  - [x] 5.3 Implement routers and wire `backend/app/main.py`
     - `POST /api/v1/auth/login` with the same generic 401 for unknown email and wrong password
     - `GET /api/v1/students/me` (`require_role("student")`, own profile only, no client-supplied id)
     - `GET /api/v1/faculty/me` (`require_role("faculty")`) and `GET /api/v1/hostel/me` (`require_role("hostel_admin")`) placeholders
@@ -106,31 +106,31 @@ This plan implements Spec 1 (`spec/db-auth`): the shared PostgreSQL schema with 
     - `GET /api/v1/students/me` returns the caller's own profile; faculty and hostel placeholders reachable only by their roles
     - _Requirements: 5.6, 5.7, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6_
 
-  - [ ]* 5.6 Write property test for login token role
+  - [ ] 5.6 Write property test for login token role
     - **Property 3: Login issues a token whose role matches the user**
     - **Validates: Requirements 4.1**
 
-  - [ ]* 5.7 Write property test for uniform invalid-login rejection
+  - [ ] 5.7 Write property test for uniform invalid-login rejection
     - **Property 4: Invalid login is rejected uniformly**
     - **Validates: Requirements 4.2**
 
-  - [ ]* 5.8 Write property test for password hash non-disclosure
+  - [ ] 5.8 Write property test for password hash non-disclosure
     - **Property 7: Password hash never appears in output**
     - **Validates: Requirements 4.6**
 
-  - [ ]* 5.9 Write property test for malformed login payloads
+  - [ ] 5.9 Write property test for malformed login payloads
     - **Property 8: Malformed login payloads fail validation without leaking internals**
     - **Validates: Requirements 4.7**
 
-  - [ ]* 5.10 Write property test for missing or invalid tokens
+  - [ ] 5.10 Write property test for missing or invalid tokens
     - **Property 9: Missing or invalid tokens are rejected**
     - **Validates: Requirements 5.2**
 
-  - [ ]* 5.11 Write property test for role guard
+  - [ ] 5.11 Write property test for role guard
     - **Property 10: Role guard rejects mismatched roles**
     - **Validates: Requirements 5.3**
 
-  - [ ]* 5.12 Write property test for student data ownership
+  - [ ] 5.12 Write property test for student data ownership
     - **Property 11: Student data ownership is JWT-derived and leak-proof**
     - **Validates: Requirements 5.4, 5.5**
 
@@ -142,7 +142,7 @@ This plan implements Spec 1 (`spec/db-auth`): the shared PostgreSQL schema with 
     - Print the Demo_Account emails and passwords for each role
     - _Requirements: 2.3, 3.1, 3.2, 3.3, 3.4, 3.5_
 
-  - [ ]* 6.2 Write seed script tests
+  - [ ] 6.2 Write seed script tests
     - Running twice leaves row counts unchanged and does not error
     - One demo account exists per role, and every stored password is a bcrypt hash
     - _Requirements: 3.1, 3.2, 3.3, 3.4_
@@ -178,7 +178,7 @@ This plan implements Spec 1 (`spec/db-auth`): the shared PostgreSQL schema with 
     - Wrap the app in `AuthContext` provider and the router
     - _Requirements: 7.4, 7.8, 7.9, 7.10_
 
-  - [ ]* 8.7 Write Vitest tests for the auth shell
+  - [ ] 8.7 Write Vitest tests for the auth shell
     - `AuthContext.login` stores token and role and surfaces backend errors
     - `API_Client` attaches the Authorization header
     - `ProtectedRoute` redirects correctly for no token and wrong role; `system_admin` sees the no-portal message

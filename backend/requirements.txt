@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+sqlalchemy
+alembic
+psycopg2-binary
+pydantic
+pydantic-settings
+bcrypt
+PyJWT
+pytest
+httpx
+hypothesis

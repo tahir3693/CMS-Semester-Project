@@ -2,7 +2,14 @@
 export const SIDEBAR_ITEMS = {
   student: [
     { label: 'Dashboard', path: '/student/dashboard' },
+    { label: 'Profile', path: '/student/profile' },
+    { label: 'Courses', path: '/student/courses' },
+    { label: 'Timetable', path: '/student/timetable' },
     { label: 'Attendance', path: '/student/attendance' },
+    { label: 'Results', path: '/student/results' },
+    { label: 'Announcements', path: '/student/announcements' },
+    { label: 'Hostel', path: '/student/hostel' },
+    { label: 'Complaints', path: '/student/complaints' },
   ],
   faculty: [
     { label: 'Dashboard', path: '/faculty/dashboard' },

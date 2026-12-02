@@ -21,16 +21,28 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 ROOT_ENV = BACKEND_DIR.parent / ".env"
 TEST_DB_NAME = "university_cms_test"
 
+def _refuse_remote(url):
+    if "neon.tech" in (url.host or ""):
+        pytest.skip("Refusing to run tests against Neon")
+    return url
+
+
 def _test_url():
     explicit = os.environ.get("TEST_DATABASE_URL")
     if explicit:
-        return make_url(explicit)
+        return _refuse_remote(make_url(explicit))
     # Prefer the root .env: other test modules set placeholder DATABASE_URL values
     # in os.environ at import time, which must not be used for real DB connections.
-    base = dotenv_values(ROOT_ENV).get("DATABASE_URL") or os.environ.get("DATABASE_URL")
+    # DATABASE_URL may point at Neon; tests only ever use the local database.
+    env_values = dotenv_values(ROOT_ENV)
+    base = env_values.get("DATABASE_URL_LOCAL") or os.environ.get("DATABASE_URL_LOCAL")
+    if not base:
+        candidate = env_values.get("DATABASE_URL") or os.environ.get("DATABASE_URL")
+        if candidate and "neon.tech" not in candidate:
+            base = candidate
     if not base:
         pytest.skip("No DATABASE_URL (or TEST_DATABASE_URL) configured for migration tests")
-    return make_url(base).set(database=TEST_DB_NAME)
+    return _refuse_remote(make_url(base).set(database=TEST_DB_NAME))
 
 
 @pytest.fixture(scope="module")
@@ -92,8 +104,14 @@ _FIXTURE_USERS = {
 def _api_test_url():
     explicit = os.environ.get("TEST_DATABASE_URL")
     if explicit:
-        return make_url(explicit)
-    base = dotenv_values(ROOT_ENV).get("DATABASE_URL") or os.environ.get("DATABASE_URL")
+        return _refuse_remote(make_url(explicit))
+    # DATABASE_URL may point at Neon; tests only ever use the local database.
+    env_values = dotenv_values(ROOT_ENV)
+    base = env_values.get("DATABASE_URL_LOCAL") or os.environ.get("DATABASE_URL_LOCAL")
+    if not base:
+        candidate = env_values.get("DATABASE_URL") or os.environ.get("DATABASE_URL")
+        if candidate and "neon.tech" not in candidate:
+            base = candidate
     if not base:
         pytest.skip("No DATABASE_URL (or TEST_DATABASE_URL) configured for API tests")
     return make_url(base).set(database=API_TEST_DB_NAME)

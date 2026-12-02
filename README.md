@@ -1,4 +1,4 @@
-﻿# University Campus Management System (CMS)
+# University Campus Management System (CMS)
 
 Semester project for the Artificial Intelligence course (BSSE), International Islamic University Islamabad. One web application with role-based portals (student, faculty, hostel) over a shared PostgreSQL database. All demo data is fictional.
 
@@ -31,7 +31,7 @@ The `.env` file lives in the project root and is never committed.
 
 ```powershell
 cd frontend
-Copy-Item .env.example .env      # VITE_API_BASE_URL, default http://localhost:8000/api/v1
+Copy-Item .env.example .env      # VITE_API_URL, default http://localhost:8000
 npm install
 npm run dev                      # http://localhost:5173
 ```

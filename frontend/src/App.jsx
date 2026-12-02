@@ -6,6 +6,13 @@ import NoPortal from './pages/auth/NoPortal'
 import PortalShell from './components/PortalShell'
 import StudentDashboard from './pages/student/Dashboard'
 import StudentAttendance from './pages/student/Attendance'
+import StudentProfile from './pages/student/Profile'
+import StudentCourses from './pages/student/Courses'
+import StudentTimetable from './pages/student/Timetable'
+import StudentResults from './pages/student/Results'
+import StudentAnnouncements from './pages/student/Announcements'
+import StudentHostel from './pages/student/Hostel'
+import StudentComplaints from './pages/student/Complaints'
 import FacultyDashboard from './pages/faculty/Dashboard'
 import FacultyMarkAttendance from './pages/faculty/MarkAttendance'
 import HostelDashboard from './pages/hostel/Dashboard'
@@ -27,6 +34,13 @@ export default function App() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<StudentDashboard />} />
         <Route path="attendance" element={<StudentAttendance />} />
+        <Route path="profile" element={<StudentProfile />} />
+        <Route path="courses" element={<StudentCourses />} />
+        <Route path="timetable" element={<StudentTimetable />} />
+        <Route path="results" element={<StudentResults />} />
+        <Route path="announcements" element={<StudentAnnouncements />} />
+        <Route path="hostel" element={<StudentHostel />} />
+        <Route path="complaints" element={<StudentComplaints />} />
         <Route path="*" element={<Navigate to="/student/dashboard" replace />} />
       </Route>
       <Route

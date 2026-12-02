@@ -4,3 +4,7 @@ __pycache__/
 venv/
 .venv/
 dist/
+.neon
+
+.env.local
+.env.backup

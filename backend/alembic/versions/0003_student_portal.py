@@ -26,7 +26,7 @@ def upgrade() -> None:
         sa.Column("preferred_room_type", sa.String(10), nullable=False, server_default="double"),
     )
     op.create_check_constraint(
-        "ck_hostel_applications_preferred_room_type",
+        op.f("ck_hostel_applications_preferred_room_type"),
         "hostel_applications",
         "preferred_room_type IN ('single', 'double', 'shared')",
     )
@@ -55,7 +55,7 @@ def downgrade() -> None:
     )
     op.drop_column("hostel_applications", "special_requirements")
     op.drop_constraint(
-        "ck_hostel_applications_preferred_room_type", "hostel_applications", type_="check"
+        op.f("ck_hostel_applications_preferred_room_type"), "hostel_applications", type_="check"
     )
     op.drop_column("hostel_applications", "preferred_room_type")
     op.drop_column("students", "address")

@@ -7,8 +7,8 @@ pydantic
 pydantic-settings
 bcrypt
 PyJWT
+email-validator
 pytest
 httpx
 hypothesis
-email-validator
-email-validator
+

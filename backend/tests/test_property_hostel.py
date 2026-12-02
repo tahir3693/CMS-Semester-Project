@@ -35,6 +35,7 @@ from app.models.hostel_application import HostelApplication
 from app.models.hostel_bed import HostelBed
 from app.models.hostel_room import HostelRoom
 from app.services.hostel import count_available_beds
+from conftest import make_extra_student
 
 _counter = itertools.count(1)
 BASE_TS = datetime(2024, 1, 1, tzinfo=timezone.utc)
@@ -45,6 +46,10 @@ _ts = st.integers(0, 4).map(lambda h: BASE_TS + timedelta(hours=h))  # few value
 
 
 def _make_application(db, student, status="pending", submitted_at=None, reason=None):
+    # Only one pending/approved application is allowed per student, so each active
+    # application gets its own fictional student; rejected ones may share `student`.
+    if status in ("pending", "approved"):
+        student = make_extra_student(db)
     app_row = HostelApplication(
         student_id=student.id,
         status=status,

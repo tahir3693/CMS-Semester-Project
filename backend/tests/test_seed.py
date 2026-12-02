@@ -118,3 +118,93 @@ def test_open_and_resolved_complaints(db_session):
     seed_module.seed(db_session)
     statuses = set(db_session.scalars(select(Complaint.status)))
     assert {"open", "resolved"} <= statuses
+
+
+# --- Requirement 18 seeded facts (student portal) ---------------------------
+
+def test_student_phone_address_seeded_for_first_only_some(db_session):
+    seed_module.seed(db_session)
+    first = _first_student(db_session)
+    assert first.phone and first.address
+    students = db_session.scalars(select(Student)).all()
+    assert any(s.phone is None and s.address is None for s in students)
+
+
+def test_timetable_covers_every_enrolled_course_on_three_days(db_session):
+    from app.models import TimetableSlot
+
+    seed_module.seed(db_session)
+    enrolled = set(db_session.scalars(select(Enrollment.course_id)))
+    assert enrolled
+    slots = db_session.scalars(select(TimetableSlot)).all()
+    assert enrolled <= {s.course_id for s in slots}
+    assert len({s.day_of_week for s in slots}) >= 3
+
+
+def test_first_student_published_in_two_courses_and_one_unpublished(db_session):
+    seed_module.seed(db_session)
+    s = _first_student(db_session)
+    marks = db_session.scalars(select(Mark).where(Mark.student_id == s.id)).all()
+    assert len({m.course_id for m in marks if m.is_published}) >= 2
+    assert any(not m.is_published for m in marks)
+
+
+def test_first_student_approved_application_with_active_allocation(db_session):
+    seed_module.seed(db_session)
+    s = _first_student(db_session)
+    app = db_session.scalar(
+        select(HostelApplication).where(
+            HostelApplication.student_id == s.id, HostelApplication.status == "approved"
+        )
+    )
+    assert app is not None and app.preferred_room_type
+    alloc = db_session.scalar(
+        select(HostelAllocation).where(
+            HostelAllocation.application_id == app.id, HostelAllocation.active.is_(True)
+        )
+    )
+    assert alloc is not None
+
+
+def test_other_student_rejected_application_with_reason(db_session):
+    seed_module.seed(db_session)
+    s = _first_student(db_session)
+    rejected = db_session.scalars(
+        select(HostelApplication).where(
+            HostelApplication.status == "rejected", HostelApplication.student_id != s.id
+        )
+    ).all()
+    assert rejected
+    for a in rejected:
+        assert a.preferred_room_type
+        assert a.rejection_reason and a.rejection_reason.strip()
+
+
+def test_allocated_student_has_complaints_with_different_statuses(db_session):
+    seed_module.seed(db_session)
+    s = _first_student(db_session)
+    complaints = db_session.scalars(select(Complaint).where(Complaint.student_id == s.id)).all()
+    assert len(complaints) >= 2
+    assert len({c.status for c in complaints}) >= 2
+
+
+def test_second_seed_run_creates_no_duplicate_rows(db_session):
+    from app.models import TimetableSlot
+
+    seed_module.seed(db_session)
+    seed_module.seed(db_session)
+    n_slots = db_session.scalar(select(func.count()).select_from(TimetableSlot))
+    distinct_slots = db_session.scalar(
+        select(func.count()).select_from(
+            select(TimetableSlot.course_id, TimetableSlot.day_of_week, TimetableSlot.start_time)
+            .distinct().subquery()
+        )
+    )
+    assert n_slots == distinct_slots
+    n_active = db_session.scalar(
+        select(func.count()).select_from(HostelAllocation).where(HostelAllocation.active.is_(True))
+    )
+    n_active_apps = db_session.scalar(
+        select(func.count(func.distinct(HostelAllocation.application_id))).where(HostelAllocation.active.is_(True))
+    )
+    assert n_active == n_active_apps

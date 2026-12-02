@@ -1,4 +1,5 @@
 import logging
+import os
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -12,15 +13,27 @@ logger = logging.getLogger("app")
 API_PREFIX = "/api/v1"
 VITE_DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
+def get_cors_origins() -> list[str]:
+    """Read CORS_ORIGINS (comma-separated); fall back to the Vite dev origins."""
+    origins = [o.strip().rstrip("/") for o in os.getenv("CORS_ORIGINS", "").split(",")]
+    origins = [o for o in origins if o]
+    return origins or VITE_DEV_ORIGINS
+
+
 app = FastAPI(title="University CMS API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=VITE_DEV_ORIGINS,
+    allow_origins=get_cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
 
 for _router in (auth.router, students.router, faculty.router, hostel.router, courses.router):
     app.include_router(_router, prefix=API_PREFIX)

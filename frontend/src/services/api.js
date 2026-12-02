@@ -4,7 +4,7 @@ export const TOKEN_KEY = 'cms_token'
 export const USER_KEY = 'cms_user'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1',
+  baseURL: `${(import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/+$/, '')}/api/v1`,
 })
 
 api.interceptors.request.use((config) => {

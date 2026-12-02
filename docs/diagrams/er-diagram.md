@@ -34,6 +34,8 @@ erDiagram
         int user_id FK, UK
         string roll_number UK
         string program
+        string phone "nullable"
+        string address "nullable"
     }
     faculty {
         int id PK
@@ -96,6 +98,8 @@ erDiagram
         int student_id FK
         string status "pending|approved|rejected"
         datetime submitted_at
+        string preferred_room_type "single|double|shared"
+        text special_requirements "nullable"
     }
     hostel_allocations {
         int id PK
@@ -109,6 +113,7 @@ erDiagram
         int student_id FK
         string status "open|in_progress|resolved"
         text description
+        datetime created_at
     }
     ai_chat_logs {
         int id PK
@@ -119,4 +124,4 @@ erDiagram
     }
 ```
 
-Constraints not shown above: unique (`student_id`, `course_id`) on enrollments; unique (`student_id`, `course_id`, `attendance_date`) on attendance; unique (`room_id`, `bed_label`) on hostel_beds; partial unique index on `hostel_allocations.bed_id` where `active`.
+Constraints not shown above: unique (`student_id`, `course_id`) on enrollments; unique (`student_id`, `course_id`, `attendance_date`) on attendance; unique (`room_id`, `bed_label`) on hostel_beds; partial unique index on `hostel_allocations.bed_id` where `active`; partial unique index `uq_hostel_applications_active_student_id` on `hostel_applications.student_id` where `status IN ('pending','approved')` (a student has at most one active application); check constraint `ck_hostel_applications_preferred_room_type` limiting `preferred_room_type` to `single`, `double` or `shared`.

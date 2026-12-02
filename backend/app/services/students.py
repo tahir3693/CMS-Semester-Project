@@ -2,7 +2,9 @@
 
 from decimal import Decimal
 
+from fastapi import HTTPException, status
 from sqlalchemy import case, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.complaint import Complaint
@@ -19,14 +21,17 @@ from app.models.timetable_slot import TimetableSlot
 from app.models.user import User
 from app.schemas.students import (
     AnnouncementOut,
+    ComplaintCreate,
     ComplaintOut,
     CourseResultsOut,
     EnrolledCourseOut,
     HostelAllocationView,
+    HostelApplicationCreate,
     HostelApplicationView,
     HostelMeOut,
     PublishedResultOut,
     ResultsOut,
+    StudentProfilePatch,
     TimetableSlotOut,
 )
 from app.services.dashboards import (
@@ -214,3 +219,90 @@ def list_complaints(db: Session, student: Student) -> list[ComplaintOut]:
         .order_by(Complaint.created_at.desc(), Complaint.id.desc())
     )
     return [ComplaintOut.model_validate(c) for c in db.scalars(stmt)]
+
+
+def _clean(value: str | None) -> str | None:
+    """Trim; empty becomes None."""
+    if value is None:
+        return None
+    value = value.strip()
+    return value or None
+
+
+def update_contact_details(
+    db: Session, student: Student, payload: StudentProfilePatch
+) -> Student:
+    """Update only the contact fields present in the payload."""
+    for field in ("phone", "address"):
+        if field in payload.model_fields_set:
+            setattr(student, field, _clean(getattr(payload, field)))
+    db.add(student)
+    db.commit()
+    db.refresh(student)
+    return student
+
+
+def _active_application_conflict() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail="You already have an active hostel application",
+    )
+
+
+def create_hostel_application(
+    db: Session, student: Student, payload: HostelApplicationCreate
+) -> HostelApplicationView:
+    """Insert a pending application; 409 if a pending/approved one exists."""
+    existing = db.scalar(
+        select(HostelApplication.id)
+        .where(
+            HostelApplication.student_id == student.id,
+            HostelApplication.status.in_(ACTIVE_APPLICATION_STATUSES),
+        )
+        .limit(1)
+    )
+    if existing is not None:
+        raise _active_application_conflict()
+
+    application = HostelApplication(
+        student_id=student.id,
+        status="pending",
+        preferred_room_type=payload.preferred_room_type,
+        special_requirements=_clean(payload.special_requirements),
+    )
+    db.add(application)
+    try:
+        db.commit()
+    except IntegrityError:
+        # Concurrent request won the partial unique index race.
+        db.rollback()
+        raise _active_application_conflict() from None
+    db.refresh(application)
+    return HostelApplicationView(
+        id=application.id,
+        status=application.status,
+        preferred_room_type=application.preferred_room_type,
+        special_requirements=application.special_requirements,
+        remarks=None,
+        submitted_at=application.submitted_at,
+    )
+
+
+def create_complaint(
+    db: Session, student: Student, payload: ComplaintCreate
+) -> ComplaintOut:
+    """Insert an open complaint; requires an Active_Allocation."""
+    if select_active_allocation(db, student.id) is None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A hostel allocation is required to submit a complaint",
+        )
+    complaint = Complaint(
+        student_id=student.id,
+        status="open",
+        description=payload.description.strip(),
+    )
+    db.add(complaint)
+    db.commit()
+    db.refresh(complaint)
+    return ComplaintOut.model_validate(complaint)

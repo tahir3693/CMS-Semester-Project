@@ -102,6 +102,11 @@ def seed(db: Session) -> None:
             {"roll_number": f"24-BSSE-{i:03d}", "program": "BSSE"},
         ))
 
+    # Only the first demo student has contact details; the others stay null.
+    students[0].phone = "+92-300-0000001"
+    students[0].address = "House 1, Street 1, Sector H-10, Islamabad (fictional)"
+    db.flush()
+
     courses = [
         _get_or_create(db, Course, {"code": code}, {"title": title, "faculty_id": faculty[f].id})
         for code, title, f in COURSES
@@ -171,12 +176,17 @@ def seed(db: Session) -> None:
             beds.append(_get_or_create(db, HostelBed, {"room_id": room.id, "bed_label": f"Bed-{b}"}))
 
     # Hostel applications: one approved and allocated, one pending, one rejected (with reason).
-    for s, status in ((students[0], "approved"), (students[1], "pending"), (students[2], "rejected")):
+    for s, status, room_type in (
+        (students[0], "approved", "double"),
+        (students[1], "pending", "single"),
+        (students[2], "rejected", "shared"),
+    ):
         app = db.scalar(select(HostelApplication).where(HostelApplication.student_id == s.id))
         if app is None:
-            app = HostelApplication(student_id=s.id, status=status)
+            app = HostelApplication(student_id=s.id, status=status, preferred_room_type=room_type)
             db.add(app)
             db.flush()
+        app.preferred_room_type = room_type
         if status == "rejected":
             app.rejection_reason = "Room capacity is full for the current semester."
         if status == "approved":

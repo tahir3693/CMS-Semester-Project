@@ -15,7 +15,7 @@ from app.models.hostel_application import HostelApplication
 from app.models.hostel_bed import HostelBed
 from app.models.hostel_room import HostelRoom
 from app.models.user import User
-from conftest import TEST_PASSWORD
+from conftest import TEST_PASSWORD, make_extra_student
 
 DASHBOARD = "/api/v1/hostel/dashboard"
 LIST = "/api/v1/hostel/applications"
@@ -112,7 +112,7 @@ def test_dashboard_counts(client, db_session, users, auth_headers):
     db_session.flush()
 
     approved = _application(db_session, sa, "approved", 1)
-    _application(db_session, sa, "pending", 2)
+    _application(db_session, make_extra_student(db_session), "pending", 2)
     _application(db_session, sb, "pending", 3)
     _application(db_session, sb, "rejected", 4, "No capacity")
 
@@ -155,7 +155,7 @@ def test_list_invalid_status_query_returns_422(client, users, auth_headers):
 
 def test_list_filter_and_ordering(client, db_session, users, auth_headers):
     sa = users["student_a"].student
-    old = _application(db_session, sa, "pending", 1)
+    old = _application(db_session, make_extra_student(db_session), "pending", 1)
     new = _application(db_session, sa, "pending", 2)
     rej = _application(db_session, sa, "rejected", 3, "Full")
     h = auth_headers(ADMIN)

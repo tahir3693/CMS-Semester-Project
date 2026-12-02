@@ -5,6 +5,7 @@
 ``TEST_DATABASE_URL`` to override the derived URL. Tests are skipped when
 PostgreSQL is unreachable.
 """
+import itertools
 import os
 from pathlib import Path
 
@@ -179,6 +180,32 @@ def client(db_session):
             yield test_client
     finally:
         app.dependency_overrides.pop(get_db, None)
+
+
+_extra_student_counter = itertools.count(1)
+
+
+def make_extra_student(db):
+    """Create one more fictional student (user + student row) and return the Student.
+
+    Needed because only one pending/approved hostel application may exist per student.
+    """
+    from app.models.student import Student
+    from app.models.user import User
+
+    n = next(_extra_student_counter)
+    user = User(
+        email=f"extra.student.{n}@example.test",
+        password_hash="not-a-real-hash",
+        role="student",
+        full_name=f"Extra Student {n}",
+    )
+    db.add(user)
+    db.flush()
+    student = Student(user_id=user.id, roll_number=f"EXTRA-{n:05d}", program="BSSE")
+    db.add(student)
+    db.flush()
+    return student
 
 
 @pytest.fixture

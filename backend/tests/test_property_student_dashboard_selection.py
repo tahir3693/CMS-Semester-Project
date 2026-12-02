@@ -152,13 +152,23 @@ def test_property_5_latest_application(db_session, users, specs):
     db = db_session
     with rolled_back(db):
         sid = {"a": users["student_a"].student.id, "b": users["student_b"].student.id}
+        # At most one pending/approved application per student (partial unique
+        # index); further active specs for the same student are dropped.
+        has_active = set()
+        kept = []
+        for owner, off, status in specs:
+            if status in ("pending", "approved"):
+                if owner in has_active:
+                    continue
+                has_active.add(owner)
+            kept.append((owner, off, status))
         apps = [
             HostelApplication(
                 student_id=sid[owner],
                 status=status,
                 submitted_at=BASE + timedelta(days=off),
             )
-            for owner, off, status in specs
+            for owner, off, status in kept
         ]
         db.add_all(apps)
         db.flush()

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -11,6 +11,16 @@ class HostelApplication(Base):
     __table_args__ = (
         CheckConstraint(
             "status IN ('pending', 'approved', 'rejected')", name="status_valid"
+        ),
+        CheckConstraint(
+            "preferred_room_type IN ('single', 'double', 'shared')",
+            name="preferred_room_type",
+        ),
+        Index(
+            "uq_hostel_applications_active_student_id",
+            "student_id",
+            unique=True,
+            postgresql_where=text("status IN ('pending', 'approved')"),
         ),
     )
 
@@ -25,3 +35,7 @@ class HostelApplication(Base):
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
     rejection_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    preferred_room_type: Mapped[str] = mapped_column(
+        String(10), nullable=False, server_default="double"
+    )
+    special_requirements: Mapped[str | None] = mapped_column(Text, nullable=True)

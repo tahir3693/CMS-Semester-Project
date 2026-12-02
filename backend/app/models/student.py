@@ -17,3 +17,5 @@ class Student(Base):
     )
     roll_number: Mapped[str] = mapped_column(String(50), nullable=False)
     program: Mapped[str] = mapped_column(String(100), nullable=False)
+    phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    address: Mapped[str | None] = mapped_column(String(255), nullable=True)

@@ -48,9 +48,12 @@ def select_latest_results(db: Session, student_id: int, limit: int = LATEST_LIMI
 
 
 def select_latest_announcements(
-    db: Session, course_ids: list[int], limit: int = LATEST_LIMIT
+    db: Session, course_ids: list[int], limit: int | None = LATEST_LIMIT
 ):
-    """Announcements with no course or for an enrolled course, newest first."""
+    """Announcements with no course or for an enrolled course, newest first.
+
+    ``limit=None`` returns all visible announcements.
+    """
     condition = Announcement.course_id.is_(None)
     if course_ids:
         condition = or_(condition, Announcement.course_id.in_(course_ids))
@@ -59,8 +62,9 @@ def select_latest_announcements(
         .outerjoin(Course, Course.id == Announcement.course_id)
         .where(condition)
         .order_by(Announcement.created_at.desc(), Announcement.id.desc())
-        .limit(limit)
     )
+    if limit is not None:
+        stmt = stmt.limit(limit)
     return db.execute(stmt).all()
 
 

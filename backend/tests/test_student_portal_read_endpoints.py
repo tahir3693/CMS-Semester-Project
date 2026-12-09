@@ -55,11 +55,11 @@ def world(db_session, users):
                 course_id=c2.id, day_of_week="Tuesday", start_time=time(11), end_time=time(12)
             ),
             Mark(
-                student_id=sa.id, course_id=c1.id, assessment_type="QuizA", score=8,
+                student_id=sa.id, course_id=c1.id, assessment_type="quiz", score=8,
                 max_score=10, is_published=True, published_at=BASE,
             ),
             Mark(
-                student_id=sb.id, course_id=c2.id, assessment_type="QuizB", score=6,
+                student_id=sb.id, course_id=c2.id, assessment_type="assignment", score=6,
                 max_score=10, is_published=True, published_at=BASE,
             ),
             Announcement(
@@ -233,9 +233,9 @@ def test_results_only_own(client, world, auth_headers):
     a = client.get(RESULTS, headers=auth_headers(A)).json()["courses"]
     b = client.get(RESULTS, headers=auth_headers(B)).json()["courses"]
     assert [c["course_code"] for c in a] == ["RD101"]
-    assert [r["assessment_type"] for r in a[0]["results"]] == ["QuizA"]
+    assert [r["assessment_type"] for r in a[0]["results"]] == ["quiz"]
     assert [c["course_code"] for c in b] == ["RD102"]
-    assert [r["assessment_type"] for r in b[0]["results"]] == ["QuizB"]
+    assert [r["assessment_type"] for r in b[0]["results"]] == ["assignment"]
 
 
 def test_unpublished_mark_never_appears_in_any_field(
@@ -244,18 +244,18 @@ def test_unpublished_mark_never_appears_in_any_field(
     sa = world["sa"]
     db_session.add(
         Mark(
-            student_id=sa.id, course_id=world["c1"].id, assessment_type="SECRETEXAM",
+            student_id=sa.id, course_id=world["c1"].id, assessment_type="final",
             score=1.23, max_score=77.77, is_published=False, published_at=None,
         )
     )
     db_session.flush()
     resp = client.get(RESULTS, headers=auth_headers(A))
     body = resp.json()["courses"][0]
-    assert [r["assessment_type"] for r in body["results"]] == ["QuizA"]
+    assert [r["assessment_type"] for r in body["results"]] == ["quiz"]
     assert float(body["total_score"]) == 8.0
     assert float(body["total_max_score"]) == 10.0
     assert float(body["percentage"]) == 80.0
-    for needle in ("SECRETEXAM", "77.77", "1.23"):
+    for needle in ("final", "77.77", "1.23"):
         assert needle not in resp.text
 
 
@@ -270,7 +270,7 @@ def test_course_with_only_unpublished_marks_is_omitted(
         [
             Enrollment(student_id=sa.id, course_id=extra.id),
             Mark(
-                student_id=sa.id, course_id=extra.id, assessment_type="HIDDENQ",
+                student_id=sa.id, course_id=extra.id, assessment_type="midterm",
                 score=5, max_score=10, is_published=False,
             ),
         ]
@@ -278,7 +278,7 @@ def test_course_with_only_unpublished_marks_is_omitted(
     db_session.flush()
     resp = client.get(RESULTS, headers=auth_headers(A))
     assert [c["course_code"] for c in resp.json()["courses"]] == ["RD101"]
-    assert "RD103" not in resp.text and "HIDDENQ" not in resp.text
+    assert "RD103" not in resp.text and "midterm" not in resp.text
 
 
 # --- announcements ------------------------------------------------------------------------
@@ -335,4 +335,4 @@ def test_foreign_student_identifier_in_path_is_not_routed(client, world, auth_he
     sb = world["sb"]
     resp = client.get(url.replace("/me/", f"/{sb.id}/"), headers=auth_headers(A))
     assert resp.status_code in (404, 405, 422)
-    assert "RD102" not in resp.text and "QuizB" not in resp.text
+    assert "RD102" not in resp.text and "assignment" not in resp.text

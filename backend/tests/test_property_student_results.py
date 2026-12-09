@@ -5,13 +5,19 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from typing import get_args
 
 from hypothesis import HealthCheck, given, settings, strategies as st
 
 from app.models.course import Course
 from app.models.enrollment import Enrollment
 from app.models.mark import Mark
+from app.schemas.marks import AssessmentType
 from app.services.grade import calculate_grade, course_percentage
+
+# (student, course, assessment_type) is unique, so a course holds at most one
+# mark per allowed type for a student.
+ASSESSMENT_TYPES = get_args(AssessmentType)
 
 URL = "/api/v1/students/me/results"
 BASE_TIME = datetime(2024, 3, 1, 9, 0, tzinfo=timezone.utc)
@@ -23,7 +29,7 @@ mark_st = st.tuples(
     st.booleans(),
     st.integers(min_value=0, max_value=5),  # small range so published_at ties occur
 )
-course_marks_st = st.lists(mark_st, min_size=0, max_size=5)
+course_marks_st = st.lists(mark_st, min_size=0, max_size=len(ASSESSMENT_TYPES))
 
 
 def _make_course(db, faculty_id):
@@ -46,7 +52,7 @@ def _add_marks(db, student, course, marks):
         mark = Mark(
             student_id=student.id,
             course_id=course.id,
-            assessment_type=f"A{i}-{uuid.uuid4().hex[:6]}",
+            assessment_type=ASSESSMENT_TYPES[i],
             score=score,
             max_score=Decimal(max_score),
             is_published=published,
@@ -105,11 +111,10 @@ def test_property_8_published_only_correctly_aggregated(
             assert item["percentage"] == f"{pct:.2f}"
             assert item["grade"] == calculate_grade(pct)
 
-        unpublished_types = {
-            m.assessment_type for _, marks in setup for m in marks if not m.is_published
-        }
-        for t in unpublished_types:
-            assert t not in resp.text
+        # Types are unique per course, so the exact set match above already
+        # proves no unpublished mark appears; also check the row count.
+        for item in body["courses"]:
+            assert len(item["results"]) == len(expected[item["course_id"]])
         if not expected:
             assert body["courses"] == []
     finally:
@@ -119,7 +124,7 @@ def test_property_8_published_only_correctly_aggregated(
 @settings(max_examples=25, deadline=None, suppress_health_check=list(HealthCheck))
 @given(
     per_course_marks=st.lists(
-        st.lists(mark_st, min_size=1, max_size=5), min_size=1, max_size=4
+        st.lists(mark_st, min_size=1, max_size=len(ASSESSMENT_TYPES)), min_size=1, max_size=4
     )
 )
 def test_property_9_results_ordering(
@@ -196,19 +201,19 @@ def test_property_10_results_isolation(
             course.id for course, marks in own if any(m.is_published for m in marks)
         }
         assert {c["course_id"] for c in body["courses"]} == expected_ids
-        forbidden_types = {m.assessment_type for _, ms in other for m in ms} | {
-            m.assessment_type for _, ms in unenrolled for m in ms
-        }
-        own_types = {m.assessment_type for _, ms in own for m in ms}
-        for t in forbidden_types - own_types:
-            assert t not in resp.text
-        returned = {r["assessment_type"] for c in body["courses"] for r in c["results"]}
-        assert returned <= own_types
+        # Assessment type names repeat across courses, so compare each course's
+        # results exactly against A's own published marks (type, score, max_score).
+        def _key(score, max_score, assessment_type):
+            return (assessment_type, Decimal(score), Decimal(max_score))
+
         for item in body["courses"]:
             own_pubs = [
                 m for course, ms in own if course.id == item["course_id"]
                 for m in ms if m.is_published
             ]
             assert len(item["results"]) == len(own_pubs)
+            assert sorted(
+                _key(r["score"], r["max_score"], r["assessment_type"]) for r in item["results"]
+            ) == sorted(_key(m.score, m.max_score, m.assessment_type) for m in own_pubs)
     finally:
         nested.rollback()

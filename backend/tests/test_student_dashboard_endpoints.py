@@ -95,11 +95,11 @@ def test_student_user_without_students_row_returns_404(
 
 
 # --- dashboard rules (Requirement 3 criteria 6-9) ------------------------------------
-def _mark(db, sid, cid, i, published, at):
+def _mark(db, sid, cid, i, published, at, assessment_type="quiz"):
     m = Mark(
         student_id=sid,
         course_id=cid,
-        assessment_type=f"Quiz {i}",
+        assessment_type=assessment_type,
         score=i,
         max_score=10,
         is_published=published,
@@ -113,24 +113,32 @@ def test_latest_results_published_only_limit_and_ordering(
     client, db_session, users, courses, enrolled, auth_headers
 ):
     sid = users["student_a"].student.id
-    cid = courses[0].id
+    c1, c2 = courses[0].id, courses[1].id
+    # (student, course, assessment_type) is unique, so marks are spread over both
+    # enrolled courses. Score i identifies each mark.
     # Five published with distinct times, one unpublished with the newest time.
-    for i in range(1, 6):
-        _mark(db_session, sid, cid, i, True, BASE + timedelta(days=i))
-    _mark(db_session, sid, cid, 9, False, BASE + timedelta(days=30))
+    for i, cid, kind in [
+        (1, c1, "quiz"), (2, c1, "assignment"), (3, c1, "midterm"),
+        (4, c2, "quiz"), (5, c2, "assignment"),
+    ]:
+        _mark(db_session, sid, cid, i, True, BASE + timedelta(days=i), kind)
+    _mark(db_session, sid, c2, 9, False, BASE + timedelta(days=30), "midterm")
     # Another student's published mark must not appear.
-    _mark(db_session, users["student_b"].student.id, cid, 8, True, BASE + timedelta(days=40))
+    _mark(db_session, users["student_b"].student.id, c1, 8, True, BASE + timedelta(days=40))
     # Tie on published_at: greater id first.
-    tie_a = _mark(db_session, sid, cid, 6, True, BASE + timedelta(days=50))
-    tie_b = _mark(db_session, sid, cid, 7, True, BASE + timedelta(days=50))
+    tie_a = _mark(db_session, sid, c2, 6, True, BASE + timedelta(days=50), "final")
+    tie_b = _mark(db_session, sid, c1, 7, True, BASE + timedelta(days=50), "final")
     db_session.flush()
     assert tie_b.id > tie_a.id
 
     results = client.get(DASHBOARD, headers=auth_headers("student.a@example.test")).json()[
         "latest_results"
     ]
-    assert [r["assessment_type"] for r in results] == ["Quiz 7", "Quiz 6", "Quiz 5"]
-    assert results[0]["course_code"] == "TST1"
+    assert [(r["course_code"], r["assessment_type"], float(r["score"])) for r in results] == [
+        ("TST1", "final", 7.0),
+        ("TST2", "final", 6.0),
+        ("TST2", "assignment", 5.0),
+    ]
     assert results[0]["course_title"] == "Test Course 1"
     assert {"score", "max_score"} <= set(results[0])
 

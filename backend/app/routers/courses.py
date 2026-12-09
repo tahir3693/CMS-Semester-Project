@@ -19,8 +19,38 @@ from app.schemas.attendance import (
     AttendanceUpsertIn,
     AttendanceUpsertOut,
 )
+from app.schemas.faculty_courses import (
+    AttendanceDateOut,
+    AttendanceSummaryOut,
+    ClassListEntry,
+)
+from app.services import faculty_courses
 
 router = APIRouter(tags=["courses"])
+
+
+@router.get("/courses/{course_id}/students", response_model=list[ClassListEntry])
+def get_course_students(
+    course: Course = Depends(get_assigned_course),
+    db: Session = Depends(get_db),
+) -> list[ClassListEntry]:
+    return faculty_courses.list_class(db, course)
+
+
+@router.get("/courses/{course_id}/attendance/summary", response_model=AttendanceSummaryOut)
+def get_course_attendance_summary(
+    course: Course = Depends(get_assigned_course),
+    db: Session = Depends(get_db),
+) -> AttendanceSummaryOut:
+    return faculty_courses.attendance_summary(db, course)
+
+
+@router.get("/courses/{course_id}/attendance/dates", response_model=list[AttendanceDateOut])
+def get_course_attendance_dates(
+    course: Course = Depends(get_assigned_course),
+    db: Session = Depends(get_db),
+) -> list[AttendanceDateOut]:
+    return faculty_courses.attendance_dates(db, course)
 
 
 @router.get("/faculty/me/courses")

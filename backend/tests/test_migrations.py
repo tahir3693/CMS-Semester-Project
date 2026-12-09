@@ -111,6 +111,7 @@ REV_0003_COLUMNS = {
     "hostel_applications": {"preferred_room_type", "special_requirements"},
     "complaints": {"created_at"},
 }
+REV_0004_COLUMNS = {"students": {"semester"}}
 ACTIVE_INDEX = "uq_hostel_applications_active_student_id"
 ROOM_TYPE_CK = "ck_hostel_applications_preferred_room_type"
 
@@ -125,7 +126,7 @@ def test_revision_0002_upgrade_and_downgrade(migrated_engine):
     # Upgrade (head) adds exactly the new columns.
     before_marks = _columns(migrated_engine, "marks")
     before_apps = _columns(migrated_engine, "hostel_applications")
-    before_students = _columns(migrated_engine, "students")
+    before_students = _columns(migrated_engine, "students") - REV_0004_COLUMNS["students"]
     before_complaints = _columns(migrated_engine, "complaints")
     for table, cols in NEW_COLUMNS.items():
         assert cols <= _columns(migrated_engine, table)
@@ -196,7 +197,10 @@ def test_revision_0003_upgrade_adds_objects(migrated_engine):
 
 def test_revision_0003_backfill_and_downgrade(migrated_engine):
     cfg = Config(str(BACKEND_DIR / "alembic.ini"))
-    snapshot = {t: _columns(migrated_engine, t) for t in REV_0003_COLUMNS}
+    # Head is 0004; its added column is not part of the 0003 snapshot.
+    snapshot = {
+        t: _columns(migrated_engine, t) - REV_0004_COLUMNS.get(t, set()) for t in REV_0003_COLUMNS
+    }
     app_indexes = _index_names(migrated_engine, "hostel_applications")
     app_checks = _check_names(migrated_engine, "hostel_applications")
     try:
@@ -231,6 +235,98 @@ def test_revision_0003_backfill_and_downgrade(migrated_engine):
         with migrated_engine.begin() as c:
             c.execute(text("DELETE FROM complaints"))
             c.execute(text("DELETE FROM hostel_applications"))
+            c.execute(text("DELETE FROM courses"))
+            c.execute(text("DELETE FROM students"))
+            c.execute(text("DELETE FROM faculty"))
+            c.execute(text("DELETE FROM users"))
+
+
+# ---------------------------------------------------------------------------
+# Revision 0004: marks integrity constraints and students.semester
+# (Requirements 2.1, 2.2, 2.3, 2.5, 2.7, 15.14)
+# ---------------------------------------------------------------------------
+UQ_MARKS = "uq_marks_student_course_assessment"
+CK_ASSESSMENT = "ck_marks_assessment_type_allowed"
+CK_SCORE = "ck_marks_score_range"
+CK_SEMESTER = "ck_students_semester_range"
+_MARK_SQL = ("INSERT INTO marks (student_id, course_id, assessment_type, score, max_score) "
+             "VALUES (:s, :c, :t, :sc, :mx)")
+
+
+def _unique_names(engine, table):
+    return {u["name"] for u in inspect(engine).get_unique_constraints(table)}
+
+
+def _assert_rejected(conn, sql, params, constraint):
+    """The statement must fail on ``constraint``; a savepoint keeps the txn usable."""
+    with pytest.raises(IntegrityError) as exc:
+        with conn.begin_nested():
+            conn.execute(text(sql), params)
+    assert constraint in str(exc.value)
+
+
+def test_revision_0004_constraints_reject_bad_inserts(conn):
+    student, course = _seed_base(conn)
+    ok = {"s": student, "c": course, "t": "quiz", "sc": 5, "mx": 10}
+    conn.execute(text(_MARK_SQL), ok)
+
+    # 2.1 unique (student, course, assessment_type)
+    _assert_rejected(conn, _MARK_SQL, ok, UQ_MARKS)
+    # 2.2 assessment type allow-list
+    _assert_rejected(conn, _MARK_SQL, {**ok, "t": "project"}, CK_ASSESSMENT)
+    # 2.3 score range: negative, above max, and non-positive max
+    _assert_rejected(conn, _MARK_SQL, {**ok, "t": "final", "sc": -1}, CK_SCORE)
+    _assert_rejected(conn, _MARK_SQL, {**ok, "t": "final", "sc": 11}, CK_SCORE)
+    _assert_rejected(conn, _MARK_SQL, {**ok, "t": "final", "sc": 0, "mx": 0}, CK_SCORE)
+    # Boundary values are accepted.
+    conn.execute(text(_MARK_SQL), {**ok, "t": "midterm", "sc": 0})
+    conn.execute(text(_MARK_SQL), {**ok, "t": "final", "sc": 10})
+
+    # 2.5 semester range, NULL allowed
+    upd = "UPDATE students SET semester = :v WHERE id = :s"
+    for bad in (0, 13):
+        _assert_rejected(conn, upd, {"v": bad, "s": student}, CK_SEMESTER)
+    for good in (1, 12, None):
+        conn.execute(text(upd), {"v": good, "s": student})
+
+
+def test_revision_0004_upgrade_downgrade_preserves_rows(migrated_engine):
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    try:
+        command.downgrade(cfg, "0003")
+        assert "semester" not in _columns(migrated_engine, "students")
+        assert UQ_MARKS not in _unique_names(migrated_engine, "marks")
+        assert {CK_ASSESSMENT, CK_SCORE}.isdisjoint(_check_names(migrated_engine, "marks"))
+        assert CK_SEMESTER not in _check_names(migrated_engine, "students")
+
+        # Rows that exist before 0004 (including a duplicate-free set) survive upgrade.
+        with migrated_engine.begin() as c:
+            student, course = _seed_base(c)
+            c.execute(text(_MARK_SQL), {"s": student, "c": course, "t": "quiz", "sc": 8, "mx": 10})
+
+        command.upgrade(cfg, "0004")
+        assert "semester" in _columns(migrated_engine, "students")
+        assert UQ_MARKS in _unique_names(migrated_engine, "marks")
+        assert {CK_ASSESSMENT, CK_SCORE} <= _check_names(migrated_engine, "marks")
+        assert CK_SEMESTER in _check_names(migrated_engine, "students")
+        with migrated_engine.connect() as c:
+            mark = c.execute(text("SELECT score, max_score, assessment_type FROM marks")).one()
+            sem = c.execute(text("SELECT semester FROM students")).scalar_one()
+        assert (mark.score, mark.max_score, mark.assessment_type) == (8, 10, "quiz")
+        assert sem is None
+
+        # Downgrade is clean and leaves the rows untouched.
+        command.downgrade(cfg, "0003")
+        assert "semester" not in _columns(migrated_engine, "students")
+        assert UQ_MARKS not in _unique_names(migrated_engine, "marks")
+        assert CK_SEMESTER not in _check_names(migrated_engine, "students")
+        with migrated_engine.connect() as c:
+            assert c.execute(text("SELECT count(*) FROM marks")).scalar_one() == 1
+            assert c.execute(text("SELECT count(*) FROM students")).scalar_one() == 1
+    finally:
+        command.upgrade(cfg, "head")
+        with migrated_engine.begin() as c:
+            c.execute(text("DELETE FROM marks"))
             c.execute(text("DELETE FROM courses"))
             c.execute(text("DELETE FROM students"))
             c.execute(text("DELETE FROM faculty"))

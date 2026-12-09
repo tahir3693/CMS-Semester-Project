@@ -70,12 +70,14 @@ def test_property_3_latest_results(db_session, users, specs):
     db = db_session
     with rolled_back(db):
         sid = {"a": users["student_a"].student.id, "b": users["student_b"].student.id}
-        course = _make_courses(db, users, 1)[0]
+        # One course per mark: (student, course, assessment_type) is unique and
+        # assessment_type is restricted to the four allowed values.
+        courses = _make_courses(db, users, len(specs))
         marks = [
             Mark(
                 student_id=sid[owner],
-                course_id=course.id,
-                assessment_type=f"assess-{i}",
+                course_id=courses[i].id,
+                assessment_type="quiz",
                 score=5,
                 max_score=10,
                 is_published=published,

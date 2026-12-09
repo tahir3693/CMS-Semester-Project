@@ -75,7 +75,7 @@ Backend is Python 3.13 (FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2) and front
     - _Requirements: 3.3, 3.4, 3.5, 6.3, 15.13_
 
 - [ ] 6. Marks entry, listing and publishing
-  - [-] 6.1 Implement marks service functions and the marks router
+  - [x] 6.1 Implement marks service functions and the marks router
     - Add `save_marks`, `list_course_marks` and `publish_marks` to `faculty_courses.py`: validate enrolment and duplicates before any write, upsert in one transaction, keep `is_published` and `published_at` on update, 409 on `IntegrityError`, publish with one `UPDATE ... RETURNING`
     - Create `backend/app/routers/marks.py` with GET and POST `/courses/{id}/marks` and PATCH `/courses/{id}/marks/publish`, and register it in `backend/app/main.py`
     - _Requirements: 1.1, 1.2, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.11, 7.12, 7.13, 8.1, 8.2, 8.3, 8.7, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.9_

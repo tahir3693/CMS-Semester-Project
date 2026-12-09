@@ -2,7 +2,8 @@
 
 ``migrated_engine`` runs ``alembic upgrade head`` against a throw-away
 ``university_cms_test`` database (created and dropped here). Set
-``TEST_DATABASE_URL`` to override the derived URL. Tests are skipped when
+``TEST_DATABASE_URL`` to override the derived URL: API tests use that database
+and migration tests use a sibling ``<stem>_migrations_test`` database. Tests are skipped when
 PostgreSQL is unreachable.
 """
 import itertools
@@ -30,7 +31,12 @@ def _refuse_remote(url):
 def _test_url():
     explicit = os.environ.get("TEST_DATABASE_URL")
     if explicit:
-        return _refuse_remote(make_url(explicit))
+        # The API fixture owns the explicit database for the whole session; the
+        # module-scoped migration fixture drops its database on teardown, so it
+        # must use a separate sibling database (still named *_test).
+        url = make_url(explicit)
+        stem = url.database[: -len("_test")] if url.database.endswith("_test") else url.database
+        return _refuse_remote(url.set(database=f"{stem}_migrations_test"))
     # Prefer the root .env: other test modules set placeholder DATABASE_URL values
     # in os.environ at import time, which must not be used for real DB connections.
     # DATABASE_URL may point at Neon; tests only ever use the local database.

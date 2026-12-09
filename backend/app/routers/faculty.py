@@ -8,7 +8,9 @@ from app.models.faculty import Faculty
 from app.models.user import User
 from app.schemas.auth import FacultyProfile
 from app.schemas.dashboards import FacultyDashboardOut
+from app.schemas.faculty_courses import FacultySlotOut
 from app.services.dashboards import build_faculty_dashboard
+from app.services.faculty_courses import list_teaching_timetable
 
 router = APIRouter(prefix="/faculty", tags=["faculty"])
 
@@ -39,3 +41,11 @@ def get_my_dashboard(
     db: Session = Depends(get_db),
 ) -> FacultyDashboardOut:
     return build_faculty_dashboard(db, faculty)
+
+
+@router.get("/me/timetable", response_model=list[FacultySlotOut])
+def get_my_timetable(
+    faculty: Faculty = Depends(get_current_faculty),
+    db: Session = Depends(get_db),
+) -> list[FacultySlotOut]:
+    return list_teaching_timetable(db, faculty)

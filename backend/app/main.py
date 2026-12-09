@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.routers import auth, courses, faculty, hostel, marks, students
+from app.routers import announcements, auth, courses, faculty, hostel, marks, students
 
 logger = logging.getLogger("app")
 
@@ -35,7 +35,7 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-for _router in (auth.router, students.router, faculty.router, hostel.router, courses.router, marks.router):
+for _router in (auth.router, students.router, faculty.router, hostel.router, courses.router, marks.router, announcements.router):
     app.include_router(_router, prefix=API_PREFIX)
 
 

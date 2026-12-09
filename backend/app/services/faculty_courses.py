@@ -8,17 +8,23 @@ from sqlalchemy import case, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.models.announcement import Announcement
 from app.models.attendance import Attendance
 from app.models.course import Course
 from app.models.enrollment import Enrollment
 from app.models.mark import Mark
 from app.models.student import Student
+from app.models.timetable_slot import TimetableSlot
 from app.models.user import User
+from app.schemas.announcements import CourseAnnouncementIn
 from app.schemas.faculty_courses import (
     AttendanceDateOut,
     AttendanceSummaryOut,
     AttendanceSummaryStudent,
     ClassListEntry,
+    FacultySlotOut,
+    PerformanceOut,
+    PerformanceStudent,
 )
 from app.schemas.marks import (
     CourseMarksOut,
@@ -31,6 +37,35 @@ from app.schemas.marks import (
 )
 from app.services.attendance import summarize
 from app.services.marks import summarize_marks
+from app.services.performance import classify_performance
+from app.services.students import DAYS_OF_WEEK
+
+
+def list_teaching_timetable(db: Session, faculty) -> list[FacultySlotOut]:
+    """Slots of the faculty's own courses ordered Monday..Sunday, start time, slot id."""
+    day_order = case(
+        {day: i for i, day in enumerate(DAYS_OF_WEEK)},
+        value=func.lower(TimetableSlot.day_of_week),
+        else_=len(DAYS_OF_WEEK),
+    )
+    rows = db.execute(
+        select(TimetableSlot, Course.code, Course.title)
+        .join(Course, Course.id == TimetableSlot.course_id)
+        .where(Course.faculty_id == faculty.id)
+        .order_by(day_order, TimetableSlot.start_time, TimetableSlot.id)
+    ).all()
+    return [
+        FacultySlotOut(
+            slot_id=slot.id,
+            course_id=slot.course_id,
+            course_code=code,
+            course_title=title,
+            day_of_week=slot.day_of_week,
+            start_time=slot.start_time,
+            end_time=slot.end_time,
+        )
+        for slot, code, title in rows
+    ]
 
 
 def list_class(db: Session, course: Course) -> list[ClassListEntry]:
@@ -169,6 +204,47 @@ def list_course_marks(db: Session, course: Course) -> CourseMarksOut:
     return CourseMarksOut(course_id=course.id, students=entries)
 
 
+def course_performance(
+    db: Session, course: Course, status_filter: str | None = None
+) -> PerformanceOut:
+    """Read-only per-student performance for a course, ordered by roll number."""
+    students = db.execute(
+        select(Student.id, Student.roll_number, User.full_name)
+        .join(Enrollment, Enrollment.student_id == Student.id)
+        .join(User, User.id == Student.user_id)
+        .where(Enrollment.course_id == course.id)
+        .order_by(Student.roll_number, Student.id)
+    ).all()
+
+    att_by_student: dict[int, list[Attendance]] = defaultdict(list)
+    for row in db.scalars(select(Attendance).where(Attendance.course_id == course.id)):
+        att_by_student[row.student_id].append(row)
+    marks_by_student: dict[int, list[Mark]] = defaultdict(list)
+    for mark in db.scalars(select(Mark).where(Mark.course_id == course.id)):
+        marks_by_student[mark.student_id].append(mark)
+
+    entries = []
+    for student_id, roll_number, full_name in students:
+        att_rows = att_by_student.get(student_id, [])
+        att_pct = summarize(att_rows).percentage if att_rows else None
+        mark_rows = marks_by_student.get(student_id, [])
+        marks_pct = summarize_marks(mark_rows).percentage if mark_rows else None
+        perf = classify_performance(att_pct, marks_pct)
+        if status_filter is not None and perf != status_filter:
+            continue
+        entries.append(
+            PerformanceStudent(
+                student_id=student_id,
+                roll_number=roll_number,
+                full_name=full_name,
+                attendance_percentage=att_pct,
+                average_marks_percentage=marks_pct,
+                status=perf,
+            )
+        )
+    return PerformanceOut(course_id=course.id, students=entries)
+
+
 def save_marks(db: Session, course: Course, payload: MarksUpsertIn) -> MarksUpsertOut:
     # Validate everything before any write.
     ids = [r.student_id for r in payload.records]
@@ -241,6 +317,31 @@ def save_marks(db: Session, course: Course, payload: MarksUpsertIn) -> MarksUpse
             )
             for m in saved
         ],
+    )
+
+
+def create_course_announcement(
+    db: Session, course: Course, user: User, payload: CourseAnnouncementIn
+) -> Announcement:
+    row = Announcement(
+        course_id=course.id,
+        posted_by_user_id=user.id,
+        title=payload.title,
+        body=payload.body,
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
+def list_course_announcements(db: Session, course: Course) -> list[Announcement]:
+    return list(
+        db.scalars(
+            select(Announcement)
+            .where(Announcement.course_id == course.id)
+            .order_by(Announcement.created_at.desc(), Announcement.id.desc())
+        )
     )
 
 

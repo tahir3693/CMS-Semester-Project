@@ -11,6 +11,14 @@
     "5.2 Write property tests for attendance summary, dates and correction": {
       "status": "passed",
       "lastRunTimestamp": 1796790610352
+    },
+    "7.2 Write tests for announcements": {
+      "status": "passed",
+      "lastRunTimestamp": 1796791814198
+    },
+    "8.2 Write tests for the performance endpoint": {
+      "status": "passed",
+      "lastRunTimestamp": 1796792304294
     }
   },
   "executionHistory": {
@@ -265,6 +273,11 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789994351
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796790730168
       }
     ],
     "6.1 Implement marks service functions and the marks router": [
@@ -299,6 +312,16 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802208
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796790742534
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791677264
       }
     ],
     "6.3 Write property tests for publishing and student results": [
@@ -311,6 +334,16 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802284
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796790742828
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791678451
       }
     ],
     "6.4 Write example tests for marks": [
@@ -323,6 +356,16 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802344
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796790744245
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791679193
       }
     ],
     "7.1 Implement course announcements": [
@@ -335,6 +378,16 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802428
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796790747093
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791679790
       }
     ],
     "7.2 Write tests for announcements": [
@@ -347,6 +400,16 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802546
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791686982
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791831491
       }
     ],
     "7.3 Implement the teaching timetable": [
@@ -359,6 +422,16 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802609
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791687522
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791832553
       }
     ],
     "7.4 Write example tests for the timetable": [
@@ -371,6 +444,16 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802679
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791841130
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791962121
       }
     ],
     "8.1 Implement `course_performance` and the endpoint": [
@@ -383,6 +466,16 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802740
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791841584
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791962405
       }
     ],
     "8.2 Write tests for the performance endpoint": [
@@ -395,6 +488,16 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802826
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791968656
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796792320840
       }
     ],
     "9. Checkpoint - Ensure all tests pass": [
@@ -407,6 +510,11 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802894
+      },
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796792327872
       }
     ],
     "10.1 Extend `backend/seed.py`": [
@@ -577,6 +685,34 @@
         "executionId": "6efc8350-7af8-47d7-b03a-97abbccb6865",
         "chatSessionId": "sess_ef903db9-98de-442d-8139-9a235f6b4020",
         "timestamp": 1796730145157
+      }
+    ],
+    "5. Class list, attendance summary and attendance dates": [
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796790730238
+      }
+    ],
+    "6. Marks entry, listing and publishing": [
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791679301
+      }
+    ],
+    "7. Course announcements and teaching timetable": [
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796791962236
+      }
+    ],
+    "8. Student performance endpoint": [
+      {
+        "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
+        "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
+        "timestamp": 1796792321005
       }
     ]
   }

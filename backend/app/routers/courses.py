@@ -23,8 +23,10 @@ from app.schemas.faculty_courses import (
     AttendanceDateOut,
     AttendanceSummaryOut,
     ClassListEntry,
+    PerformanceOut,
 )
 from app.services import faculty_courses
+from app.services.performance import PerformanceStatus
 
 router = APIRouter(tags=["courses"])
 
@@ -51,6 +53,15 @@ def get_course_attendance_dates(
     db: Session = Depends(get_db),
 ) -> list[AttendanceDateOut]:
     return faculty_courses.attendance_dates(db, course)
+
+
+@router.get("/courses/{course_id}/performance", response_model=PerformanceOut)
+def get_course_performance(
+    status: PerformanceStatus | None = Query(default=None),
+    course: Course = Depends(get_assigned_course),
+    db: Session = Depends(get_db),
+) -> PerformanceOut:
+    return faculty_courses.course_performance(db, course, status)
 
 
 @router.get("/faculty/me/courses")

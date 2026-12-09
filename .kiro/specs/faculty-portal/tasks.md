@@ -56,7 +56,7 @@ Backend is Python 3.13 (FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2) and front
 - [x] 4. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 5. Class list, attendance summary and attendance dates
+- [x] 5. Class list, attendance summary and attendance dates
   - [x] 5.1 Add read endpoints to the courses router
     - Create `backend/app/services/faculty_courses.py` with `list_class`, `attendance_summary` and `attendance_dates`
     - Add GET `/courses/{id}/students`, `/courses/{id}/attendance/summary` and `/courses/{id}/attendance/dates` to `backend/app/routers/courses.py`, all using `get_assigned_course`; summary percentages come from `summarize`
@@ -69,122 +69,122 @@ Backend is Python 3.13 (FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2) and front
     - File `backend/tests/test_property_faculty_attendance.py`
     - **Validates: Requirements 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 6.1, 6.2, 6.4**
 
-  - [-] 5.3 Write example tests for class list and attendance correction
+  - [x] 5.3 Write example tests for class list and attendance correction
     - Class list ordering, exclusion of non-enrolled students and empty course
     - Correcting a past date updates the record, creates no second row and changes the summary percentage; a future date returns 422
     - _Requirements: 3.3, 3.4, 3.5, 6.3, 15.13_
 
-- [ ] 6. Marks entry, listing and publishing
+- [x] 6. Marks entry, listing and publishing
   - [x] 6.1 Implement marks service functions and the marks router
     - Add `save_marks`, `list_course_marks` and `publish_marks` to `faculty_courses.py`: validate enrolment and duplicates before any write, upsert in one transaction, keep `is_published` and `published_at` on update, 409 on `IntegrityError`, publish with one `UPDATE ... RETURNING`
     - Create `backend/app/routers/marks.py` with GET and POST `/courses/{id}/marks` and PATCH `/courses/{id}/marks/publish`, and register it in `backend/app/main.py`
     - _Requirements: 1.1, 1.2, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.11, 7.12, 7.13, 8.1, 8.2, 8.3, 8.7, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.9_
 
-  - [~] 6.2 Write property tests for marks entry
+  - [x] 6.2 Write property tests for marks entry
     - **Property 6: Marks entry is idempotent and the last values win**
     - **Property 7: Invalid marks requests store nothing**
     - File `backend/tests/test_property_marks_entry.py`
     - **Validates: Requirements 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 7.12, 7.13**
 
-  - [~] 6.3 Write property tests for publishing and student results
+  - [x] 6.3 Write property tests for publishing and student results
     - **Property 8: Publishing publishes exactly the matching unpublished marks**
     - **Property 9: Student results show exactly the published marks of enrolled courses**
     - File `backend/tests/test_property_marks_publish.py`
     - **Validates: Requirements 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.8, 9.9**
 
-  - [~] 6.4 Write example tests for marks
+  - [x] 6.4 Write example tests for marks
     - Each validation failure as a named case with no stored mark; second entry wins; unpublished until published; visible only to students of that course; second publish returns 0; unknown `assessment_type` in publish returns 422
     - _Requirements: 9.6, 15.5, 15.6, 15.7_
 
-- [ ] 7. Course announcements and teaching timetable
-  - [~] 7.1 Implement course announcements
+- [x] 7. Course announcements and teaching timetable
+  - [x] 7.1 Implement course announcements
     - Add `create_course_announcement` and `list_course_announcements` to `faculty_courses.py`
     - Create `backend/app/routers/announcements.py` with GET and POST `/courses/{id}/announcements` (201 on create, `posted_by_user_id` from the JWT user, `course_id` from the path) and register it in `main.py`
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
 
-  - [~] 7.2 Write tests for announcements
+  - [x] 7.2 Write tests for announcements
     - **Property 11: Announcement text validation**
     - File `backend/tests/test_property_course_announcements.py` (schema-level)
     - Example tests: visible to an enrolled student, hidden from a student of another course, `course_id` in the body returns 422
     - **Validates: Requirements 10.2, 10.3, 10.5, 10.6, 10.7, 15.10**
 
-  - [~] 7.3 Implement the teaching timetable
+  - [x] 7.3 Implement the teaching timetable
     - Add `list_teaching_timetable` to `faculty_courses.py`, importing `DAYS_OF_WEEK` from `services/students.py` and using the same `case()` weekday ordering
     - Add GET `/faculty/me/timetable` to `backend/app/routers/faculty.py` using `get_current_faculty`
     - _Requirements: 1.2, 11.1, 11.2, 11.3, 11.4, 11.5_
 
-  - [~] 7.4 Write example tests for the timetable
+  - [x] 7.4 Write example tests for the timetable
     - Only the caller's slots, ordered by weekday then start time, empty list for a faculty member without slots
     - _Requirements: 11.3, 11.4, 11.5, 15.11_
 
-- [ ] 8. Student performance endpoint
-  - [~] 8.1 Implement `course_performance` and the endpoint
+- [x] 8. Student performance endpoint
+  - [x] 8.1 Implement `course_performance` and the endpoint
     - Add `course_performance(db, course, status_filter)` to `faculty_courses.py` (null percentage when no attendance rows or no marks, `classify_performance` for status, filter applied after classification, read-only)
     - Add GET `/courses/{id}/performance` with `status: PerformanceStatus | None` query parameter to `courses.py`
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9, 13.10, 12.7_
 
-  - [~] 8.2 Write tests for the performance endpoint
+  - [x] 8.2 Write tests for the performance endpoint
     - **Property 10: Performance view agrees with the services**
     - File `backend/tests/test_property_faculty_performance.py`; plus example tests for the expected seeded statuses and a 422 for an unknown `status` filter
     - **Validates: Requirements 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9, 13.10, 15.12**
 
-- [~] 9. Checkpoint - Ensure all tests pass
+- [ ] 9. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 10. Seed data
-  - [~] 10.1 Extend `backend/seed.py`
+  - [ ] 10.1 Extend `backend/seed.py`
     - Idempotently set `students.semester` for the demo students, add an unpublished `final` mark, set scores in the first faculty course so one student is At Risk (15 of 50), one is Needs Attention (26 of 50) and the others stay Normal, and keep at least one announcement per course and two timetable slots per course; fictional data only
     - _Requirements: 3.2, 16.1, 16.2, 16.3, 16.4, 16.5_
 
-  - [~] 10.2 Extend `backend/tests/test_seed.py`
+  - [ ] 10.2 Extend `backend/tests/test_seed.py`
     - Every assessment type present with published and unpublished marks, one student per status via `classify_performance`, announcements and slots present, no duplicates after a second run
     - _Requirements: 16.1, 16.2, 16.3, 16.4_
 
 - [ ] 11. Endpoint access-control tests
-  - [~] 11.1 Write `backend/tests/test_faculty_portal_endpoints.py`
+  - [ ] 11.1 Write `backend/tests/test_faculty_portal_endpoints.py`
     - Parametrize over every new endpoint: success for the owning faculty, 401 without token, 403 for student and hostel_admin, 403 for another faculty member with no row created, changed or published, 404 for an unknown course, 404 for a faculty user without a `faculty` row, exact response key sets and no `password_hash`
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 15.1, 15.2, 15.3, 15.4_
 
 - [ ] 12. Faculty frontend
-  - [~] 12.1 Add shared frontend pieces
+  - [ ] 12.1 Add shared frontend pieces
     - Update the `faculty` list in `frontend/src/config/sidebarItems.js` to Dashboard, Courses, Mark Attendance, Marks, Announcements, Timetable, Insights
     - Add `Normal`, `Needs Attention` and `At Risk` styles to `components/StatusBadge.jsx`
     - Create `components/CourseSelect.jsx` fed by `/faculty/me/courses`
     - _Requirements: 14.1, 14.12_
 
-  - [~] 12.2 Create `pages/faculty/Courses.jsx`
+  - [ ] 12.2 Create `pages/faculty/Courses.jsx`
     - Course list; selecting a course loads `/courses/{id}/students` into a `DataTable`
     - _Requirements: 14.3, 14.13_
 
-  - [~] 12.3 Extend `pages/faculty/MarkAttendance.jsx`
+  - [ ] 12.3 Extend `pages/faculty/MarkAttendance.jsx`
     - Add the dates list from `/attendance/dates` to pick a past date and the summary table with percentages from `/attendance/summary`; keep the existing roster load and save
     - _Requirements: 14.4, 14.5, 14.13, 14.14, 14.15, 14.16_
 
-  - [~] 12.4 Create `pages/faculty/Marks.jsx`
+  - [ ] 12.4 Create `pages/faculty/Marks.jsx`
     - Course, assessment type and total marks inputs, per-student score inputs prefilled from existing marks, field errors for score below 0 or above total with no request sent, results table with total, percentage, grade and published state, "Publish selected type" and "Publish all" buttons showing the published count
     - _Requirements: 14.6, 14.7, 14.8, 14.9, 14.13, 14.14, 14.15, 14.16_
 
-  - [~] 12.5 Create `pages/faculty/Announcements.jsx`
+  - [ ] 12.5 Create `pages/faculty/Announcements.jsx`
     - List and create form for the selected course
     - _Requirements: 14.10, 14.13, 14.14, 14.15, 14.16_
 
-  - [~] 12.6 Create `pages/faculty/Timetable.jsx`
+  - [ ] 12.6 Create `pages/faculty/Timetable.jsx`
     - Slots from `/faculty/me/timetable` grouped by day in weekday order
     - _Requirements: 14.11, 14.13_
 
-  - [~] 12.7 Create `pages/faculty/Insights.jsx`
+  - [ ] 12.7 Create `pages/faculty/Insights.jsx`
     - Table with attendance %, average marks %, `StatusBadge` and a status filter
     - _Requirements: 14.12, 14.13, 14.16_
 
-  - [~] 12.8 Register the new routes in `frontend/src/App.jsx`
+  - [ ] 12.8 Register the new routes in `frontend/src/App.jsx`
     - Add `courses`, `marks`, `announcements`, `timetable` and `insights` inside the existing `/faculty` route group wrapped by `ProtectedRoute allowedRoles={['faculty']}`
     - _Requirements: 14.2_
 
-  - [~] 12.9 Write Vitest tests for the faculty pages
+  - [ ] 12.9 Write Vitest tests for the faculty pages
     - Loading, error and 403 states (no data rendered on 403), success message, disabled button while pending, values kept after a failed save, Marks field errors send no request, Insights filter, Timetable grouping, sidebar order, StatusBadge statuses
     - _Requirements: 14.1, 14.9, 14.11, 14.12, 14.13, 14.14, 14.15, 14.16_
 
-- [~] 13. Final checkpoint - Ensure all tests pass
+- [ ] 13. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

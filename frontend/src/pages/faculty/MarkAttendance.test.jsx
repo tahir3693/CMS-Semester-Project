@@ -24,6 +24,22 @@ async function openRoster() {
     if (url === '/faculty/me/courses') {
       return Promise.resolve({ data: [{ id: 5, code: 'CS101', title: 'Intro' }] })
     }
+    if (url === '/courses/5/attendance/dates') {
+      return Promise.resolve({
+        data: [{ attendance_date: '2024-01-09', present_count: 1, absent_count: 1, leave_count: 0 }],
+      })
+    }
+    if (url === '/courses/5/attendance/summary') {
+      return Promise.resolve({
+        data: {
+          course_id: 5,
+          total_classes_held: 4,
+          students: [
+            { student_id: 9, roll_number: 'R-9', full_name: 'Zed Summary', present_count: 3, absent_count: 1, leave_count: 0, total_classes: 4, attendance_percentage: 75 },
+          ],
+        },
+      })
+    }
     return Promise.resolve({ data: roster })
   })
   render(<MarkAttendance />)
@@ -43,6 +59,14 @@ describe('Faculty MarkAttendance page', () => {
     api.get.mockResolvedValue({ data: [] })
     render(<MarkAttendance />)
     expect(await screen.findByLabelText('Date')).toHaveAttribute('max', today())
+  })
+
+  it('shows dates and summary, and picking a date fills the date field', async () => {
+    await openRoster()
+    expect(await screen.findByText('Zed Summary')).toBeInTheDocument()
+    expect(screen.getByText('75%')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit 2024-01-09' }))
+    expect(screen.getByLabelText('Date')).toHaveValue('2024-01-09')
   })
 
   it('preselects the saved status and defaults to present', async () => {

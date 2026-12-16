@@ -11,7 +11,9 @@ from app.schemas.announcements import CourseAnnouncementIn
 # Mix of whitespace-only, padded and ordinary text, with lengths around the limits.
 _text = st.one_of(
     st.text(alphabet=" \t\n\r", max_size=10),
-    st.text(max_size=300),
+    # Pydantic trims Unicode White_Space; Python's str.strip() also trims \x1c-\x1f.
+    # Exclude control characters so the oracle matches the schema.
+    st.text(st.characters(blacklist_categories=("Cc", "Cs")), max_size=300),
     st.builds(lambda n, pad: pad + "x" * n + pad, st.integers(195, 205), st.sampled_from(["", " ", "\n  "])),
     st.builds(lambda n, pad: pad + "y" * n + pad, st.integers(4995, 5005), st.sampled_from(["", " ", "\t "])),
 )

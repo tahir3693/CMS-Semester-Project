@@ -31,7 +31,7 @@ function SidebarHarness({ role, initial }) {
 describe('Sidebar entries per role (Req 14.2-14.4)', () => {
   it.each([
     ['student', ['Dashboard', 'Profile', 'Courses', 'Timetable', 'Attendance', 'Results', 'Announcements', 'Hostel', 'Complaints']],
-    ['faculty', ['Dashboard', 'Mark Attendance']],
+    ['faculty', ['Dashboard', 'Courses', 'Mark Attendance', 'Marks', 'Announcements', 'Timetable', 'Insights']],
     ['hostel_admin', ['Dashboard', 'Applications']],
   ])('%s sees %j', (role, labels) => {
     render(<SidebarHarness role={role} initial="/" />)

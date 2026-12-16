@@ -515,6 +515,26 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796792327872
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880226275
+      },
+      {
+        "executionId": "1dfaaf87-d3b5-4730-8fb7-d09a0628137d",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796880431541
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796887354737
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889045400
       }
     ],
     "10.1 Extend `backend/seed.py`": [
@@ -527,6 +547,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789802959
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880228939
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889056721
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889406741
       }
     ],
     "10.2 Extend `backend/tests/test_seed.py`": [
@@ -539,6 +574,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803020
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880229352
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889415514
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889980902
       }
     ],
     "11.1 Write `backend/tests/test_faculty_portal_endpoints.py`": [
@@ -551,6 +601,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803092
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880229636
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889416639
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889982060
       }
     ],
     "12.1 Add shared frontend pieces": [
@@ -563,6 +628,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803158
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880230093
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889419826
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889979671
       }
     ],
     "12.2 Create `pages/faculty/Courses.jsx`": [
@@ -575,6 +655,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803218
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880230487
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889990617
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890158903
       }
     ],
     "12.3 Extend `pages/faculty/MarkAttendance.jsx`": [
@@ -587,6 +682,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803278
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880230726
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889993265
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890154648
       }
     ],
     "12.4 Create `pages/faculty/Marks.jsx`": [
@@ -599,6 +709,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803353
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880231042
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889995966
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890159767
       }
     ],
     "12.5 Create `pages/faculty/Announcements.jsx`": [
@@ -611,6 +736,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803426
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880231255
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889996267
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890155577
       }
     ],
     "12.6 Create `pages/faculty/Timetable.jsx`": [
@@ -623,6 +763,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803569
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880231397
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889998003
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890156264
       }
     ],
     "12.7 Create `pages/faculty/Insights.jsx`": [
@@ -635,6 +790,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803625
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880231548
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890161601
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890258348
       }
     ],
     "12.8 Register the new routes in `frontend/src/App.jsx`": [
@@ -647,6 +817,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803690
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880231696
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890268890
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890388002
       }
     ],
     "12.9 Write Vitest tests for the faculty pages": [
@@ -659,6 +844,21 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803752
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880231820
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890398091
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890710691
       }
     ],
     "13. Final checkpoint - Ensure all tests pass": [
@@ -671,6 +871,31 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796789803819
+      },
+      {
+        "executionId": "d55dc7ca-9ff0-498c-8d16-f23f0da5ed36",
+        "chatSessionId": "sess_f657d9b9-b421-4687-acf0-6ad2a9c4e872",
+        "timestamp": 1796880231963
+      },
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890731849
+      },
+      {
+        "executionId": "d98b745e-b72b-4f11-a023-53fa49637232",
+        "chatSessionId": "sess_756d4e4f-1e3b-4ec4-bd80-80bbe351b586",
+        "timestamp": 1797335667548
+      },
+      {
+        "executionId": "d98b745e-b72b-4f11-a023-53fa49637232",
+        "chatSessionId": "sess_756d4e4f-1e3b-4ec4-bd80-80bbe351b586",
+        "timestamp": 1797335673543
+      },
+      {
+        "executionId": "d3add65b-cd1f-418b-8dfa-09e54ab99bc5",
+        "chatSessionId": "sess_2b138cb7-ee08-41f2-83b5-8acf9ba506c4",
+        "timestamp": 1797404289270
       }
     ],
     "1. Schema changes for marks and student semester": [
@@ -713,6 +938,27 @@
         "executionId": "be3de2d8-2b6c-4d3b-8eed-1605880c0a0b",
         "chatSessionId": "sess_cc5b2daf-ed01-4a2c-a4c4-c2d44047b127",
         "timestamp": 1796792321005
+      }
+    ],
+    "10. Seed data": [
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889981009
+      }
+    ],
+    "11. Endpoint access-control tests": [
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796889982143
+      }
+    ],
+    "12. Faculty frontend": [
+      {
+        "executionId": "f94a52ae-43ca-4290-a49f-dd224222c23e",
+        "chatSessionId": "sess_d34f80fd-2538-49c7-830b-ff91666c2023",
+        "timestamp": 1796890710817
       }
     ]
   }

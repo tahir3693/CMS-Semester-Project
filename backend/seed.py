@@ -103,6 +103,8 @@ def seed(db: Session) -> None:
         ))
 
     # Only the first demo student has contact details; the others stay null.
+    for i, s in enumerate(students):
+        s.semester = 5 + i % 2
     students[0].phone = "+92-300-0000001"
     students[0].address = "House 1, Street 1, Sector H-10, Islamabad (fictional)"
     db.flush()
@@ -158,6 +160,29 @@ def seed(db: Session) -> None:
                 else:
                     mark.is_published = True
                     mark.published_at = BASE_TS + timedelta(days=5 + ci * 2 + (kind == "midterm"))
+
+    # Faculty-portal demo data for the first faculty course (CS101).
+    # Attendance there is 80% for everyone, so marks decide the status:
+    # student 8 is At Risk (15 of 50), student 7 Needs Attention (26 of 50),
+    # all others stay Normal (>= 60%).
+    first_course = courses[0]
+    for si, (quiz, midterm, assignment) in {8: (4, 8, 3), 7: (6, 14, 6)}.items():
+        for kind, score in (("quiz", quiz), ("midterm", midterm), ("assignment", assignment)):
+            mark = db.scalar(select(Mark).where(
+                Mark.student_id == students[si].id,
+                Mark.course_id == first_course.id,
+                Mark.assessment_type == kind,
+            ))
+            mark.score = score
+    # One unpublished final mark (student 3 stays Normal: 71 of 100).
+    final = _get_or_create(
+        db, Mark,
+        {"student_id": students[3].id, "course_id": first_course.id, "assessment_type": "final"},
+        {"score": 40, "max_score": 50},
+    )
+    final.score, final.max_score = 40, 50
+    final.is_published, final.published_at = False, None
+    db.flush()
 
     # Timetable.
     for ci, c in enumerate(courses):

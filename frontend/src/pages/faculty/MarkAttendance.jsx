@@ -33,7 +33,46 @@ export default function MarkAttendance() {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [success, setSuccess] = useState('')
+  const [dates, setDates] = useState([])
+  const [summary, setSummary] = useState(null)
+  const [overviewLoading, setOverviewLoading] = useState(false)
+  const [overviewError, setOverviewError] = useState(null)
+  const [overviewTick, setOverviewTick] = useState(0)
   const today = todayString()
+
+  useEffect(() => {
+    if (!courseId) {
+      setDates([])
+      setSummary(null)
+      setOverviewError(null)
+      return undefined
+    }
+    let cancelled = false
+    setOverviewLoading(true)
+    setOverviewError(null)
+    Promise.all([
+      api.get(`/courses/${courseId}/attendance/dates`),
+      api.get(`/courses/${courseId}/attendance/summary`),
+    ])
+      .then(([d, s]) => {
+        if (cancelled) return
+        setDates(Array.isArray(d.data) ? d.data : [])
+        setSummary(s.data)
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setDates([])
+          setSummary(null)
+          setOverviewError(err)
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setOverviewLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [courseId, overviewTick])
 
   useEffect(() => {
     if (!courseId || !date) {
@@ -80,6 +119,7 @@ export default function MarkAttendance() {
         records: roster.map((s) => ({ student_id: s.student_id, status: statuses[s.student_id] })),
       })
       setSuccess('Attendance saved successfully.')
+      setOverviewTick((t) => t + 1)
     } catch (err) {
       setSaveError(errorDetail(err))
     } finally {
@@ -117,6 +157,40 @@ export default function MarkAttendance() {
     },
   ]
 
+  const dateColumns = [
+    { key: 'attendance_date', header: 'Date' },
+    { key: 'present_count', header: 'Present' },
+    { key: 'absent_count', header: 'Absent' },
+    { key: 'leave_count', header: 'Leave' },
+    {
+      key: 'select',
+      header: 'Action',
+      render: (row) => (
+        <button
+          type="button"
+          className="text-blue-600 hover:underline"
+          onClick={() => setDate(row.attendance_date)}
+        >
+          Edit {row.attendance_date}
+        </button>
+      ),
+    },
+  ]
+
+  const summaryColumns = [
+    { key: 'roll_number', header: 'Roll number' },
+    { key: 'full_name', header: 'Name' },
+    { key: 'present_count', header: 'Present' },
+    { key: 'absent_count', header: 'Absent' },
+    { key: 'leave_count', header: 'Leave' },
+    { key: 'total_classes', header: 'Total' },
+    {
+      key: 'attendance_percentage',
+      header: 'Attendance %',
+      render: (row) => (row.attendance_percentage == null ? '-' : `${row.attendance_percentage}%`),
+    },
+  ]
+
   return (
     <div className="space-y-4">
       <h2 className="text-xl font-semibold text-gray-900">Mark Attendance</h2>
@@ -150,6 +224,31 @@ export default function MarkAttendance() {
             </label>
           </div>
         </DashboardCard>
+
+        {courseId && (
+          <DashboardCard title="Attendance overview">
+            <ResourceState
+              loading={overviewLoading}
+              error={overviewError}
+              onRetry={() => setOverviewTick((t) => t + 1)}
+            >
+              <h4 className="mb-2 text-sm font-medium text-gray-700">Recorded dates</h4>
+              <DataTable
+                columns={dateColumns}
+                data={dates.map((d) => ({ ...d, id: d.attendance_date }))}
+                emptyMessage="No attendance recorded yet."
+              />
+              <h4 className="mb-2 mt-4 text-sm font-medium text-gray-700">
+                Summary ({summary?.total_classes_held ?? 0} classes held)
+              </h4>
+              <DataTable
+                columns={summaryColumns}
+                data={(summary?.students ?? []).map((s) => ({ ...s, id: s.student_id }))}
+                emptyMessage="No students enrolled in this course."
+              />
+            </ResourceState>
+          </DashboardCard>
+        )}
 
         {courseId && date && (
           <DashboardCard title="Roster">

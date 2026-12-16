@@ -13,7 +13,12 @@ export const SIDEBAR_ITEMS = {
   ],
   faculty: [
     { label: 'Dashboard', path: '/faculty/dashboard' },
+    { label: 'Courses', path: '/faculty/courses' },
     { label: 'Mark Attendance', path: '/faculty/attendance' },
+    { label: 'Marks', path: '/faculty/marks' },
+    { label: 'Announcements', path: '/faculty/announcements' },
+    { label: 'Timetable', path: '/faculty/timetable' },
+    { label: 'Insights', path: '/faculty/insights' },
   ],
   hostel_admin: [
     { label: 'Dashboard', path: '/hostel/dashboard' },

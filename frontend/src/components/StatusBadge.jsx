@@ -5,6 +5,9 @@ const STATUS_STYLES = {
   open: 'bg-blue-100 text-blue-800',
   in_progress: 'bg-orange-100 text-orange-800',
   resolved: 'bg-teal-100 text-teal-800',
+  Normal: 'bg-green-100 text-green-800',
+  'Needs Attention': 'bg-yellow-100 text-yellow-800',
+  'At Risk': 'bg-red-100 text-red-800',
 }
 
 const FALLBACK_STYLE = 'bg-gray-100 text-gray-700'

@@ -128,63 +128,63 @@ Backend is Python 3.13 (FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2) and front
     - File `backend/tests/test_property_faculty_performance.py`; plus example tests for the expected seeded statuses and a 422 for an unknown `status` filter
     - **Validates: Requirements 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9, 13.10, 15.12**
 
-- [ ] 9. Checkpoint - Ensure all tests pass
+- [x] 9. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 10. Seed data
-  - [ ] 10.1 Extend `backend/seed.py`
+- [x] 10. Seed data
+  - [x] 10.1 Extend `backend/seed.py`
     - Idempotently set `students.semester` for the demo students, add an unpublished `final` mark, set scores in the first faculty course so one student is At Risk (15 of 50), one is Needs Attention (26 of 50) and the others stay Normal, and keep at least one announcement per course and two timetable slots per course; fictional data only
     - _Requirements: 3.2, 16.1, 16.2, 16.3, 16.4, 16.5_
 
-  - [ ] 10.2 Extend `backend/tests/test_seed.py`
+  - [x] 10.2 Extend `backend/tests/test_seed.py`
     - Every assessment type present with published and unpublished marks, one student per status via `classify_performance`, announcements and slots present, no duplicates after a second run
     - _Requirements: 16.1, 16.2, 16.3, 16.4_
 
-- [ ] 11. Endpoint access-control tests
-  - [ ] 11.1 Write `backend/tests/test_faculty_portal_endpoints.py`
+- [x] 11. Endpoint access-control tests
+  - [x] 11.1 Write `backend/tests/test_faculty_portal_endpoints.py`
     - Parametrize over every new endpoint: success for the owning faculty, 401 without token, 403 for student and hostel_admin, 403 for another faculty member with no row created, changed or published, 404 for an unknown course, 404 for a faculty user without a `faculty` row, exact response key sets and no `password_hash`
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 15.1, 15.2, 15.3, 15.4_
 
-- [ ] 12. Faculty frontend
-  - [ ] 12.1 Add shared frontend pieces
+- [x] 12. Faculty frontend
+  - [x] 12.1 Add shared frontend pieces
     - Update the `faculty` list in `frontend/src/config/sidebarItems.js` to Dashboard, Courses, Mark Attendance, Marks, Announcements, Timetable, Insights
     - Add `Normal`, `Needs Attention` and `At Risk` styles to `components/StatusBadge.jsx`
     - Create `components/CourseSelect.jsx` fed by `/faculty/me/courses`
     - _Requirements: 14.1, 14.12_
 
-  - [ ] 12.2 Create `pages/faculty/Courses.jsx`
+  - [x] 12.2 Create `pages/faculty/Courses.jsx`
     - Course list; selecting a course loads `/courses/{id}/students` into a `DataTable`
     - _Requirements: 14.3, 14.13_
 
-  - [ ] 12.3 Extend `pages/faculty/MarkAttendance.jsx`
+  - [x] 12.3 Extend `pages/faculty/MarkAttendance.jsx`
     - Add the dates list from `/attendance/dates` to pick a past date and the summary table with percentages from `/attendance/summary`; keep the existing roster load and save
     - _Requirements: 14.4, 14.5, 14.13, 14.14, 14.15, 14.16_
 
-  - [ ] 12.4 Create `pages/faculty/Marks.jsx`
+  - [x] 12.4 Create `pages/faculty/Marks.jsx`
     - Course, assessment type and total marks inputs, per-student score inputs prefilled from existing marks, field errors for score below 0 or above total with no request sent, results table with total, percentage, grade and published state, "Publish selected type" and "Publish all" buttons showing the published count
     - _Requirements: 14.6, 14.7, 14.8, 14.9, 14.13, 14.14, 14.15, 14.16_
 
-  - [ ] 12.5 Create `pages/faculty/Announcements.jsx`
+  - [x] 12.5 Create `pages/faculty/Announcements.jsx`
     - List and create form for the selected course
     - _Requirements: 14.10, 14.13, 14.14, 14.15, 14.16_
 
-  - [ ] 12.6 Create `pages/faculty/Timetable.jsx`
+  - [x] 12.6 Create `pages/faculty/Timetable.jsx`
     - Slots from `/faculty/me/timetable` grouped by day in weekday order
     - _Requirements: 14.11, 14.13_
 
-  - [ ] 12.7 Create `pages/faculty/Insights.jsx`
+  - [x] 12.7 Create `pages/faculty/Insights.jsx`
     - Table with attendance %, average marks %, `StatusBadge` and a status filter
     - _Requirements: 14.12, 14.13, 14.16_
 
-  - [ ] 12.8 Register the new routes in `frontend/src/App.jsx`
+  - [x] 12.8 Register the new routes in `frontend/src/App.jsx`
     - Add `courses`, `marks`, `announcements`, `timetable` and `insights` inside the existing `/faculty` route group wrapped by `ProtectedRoute allowedRoles={['faculty']}`
     - _Requirements: 14.2_
 
-  - [ ] 12.9 Write Vitest tests for the faculty pages
+  - [x] 12.9 Write Vitest tests for the faculty pages
     - Loading, error and 403 states (no data rendered on 403), success message, disabled button while pending, values kept after a failed save, Marks field errors send no request, Insights filter, Timetable grouping, sidebar order, StatusBadge statuses
     - _Requirements: 14.1, 14.9, 14.11, 14.12, 14.13, 14.14, 14.15, 14.16_
 
-- [ ] 13. Final checkpoint - Ensure all tests pass
+- [x] 13. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

@@ -208,3 +208,91 @@ def test_second_seed_run_creates_no_duplicate_rows(db_session):
         select(func.count(func.distinct(HostelAllocation.application_id))).where(HostelAllocation.active.is_(True))
     )
     assert n_active == n_active_apps
+
+
+# --- Requirement 16 seeded facts (faculty portal) ---------------------------
+
+def _first_faculty_courses(db):
+    from app.models import Faculty
+
+    user = db.scalar(select(User).where(User.email == "faculty1@cms.example.test"))
+    fac = db.scalar(select(Faculty).where(Faculty.user_id == user.id))
+    courses = db.scalars(select(Course).where(Course.faculty_id == fac.id).order_by(Course.id)).all()
+    assert courses
+    return fac, courses
+
+
+def test_first_faculty_course_has_every_assessment_type_published_and_unpublished(db_session):
+    seed_module.seed(db_session)
+    _, courses = _first_faculty_courses(db_session)
+    marks = db_session.scalars(select(Mark).where(Mark.course_id == courses[0].id)).all()
+    assert {m.assessment_type for m in marks} >= {"quiz", "midterm", "assignment", "final"}
+    assert any(m.is_published for m in marks)
+    assert any(not m.is_published for m in marks)
+    # A single student holds every assessment type.
+    by_student = {}
+    for m in marks:
+        by_student.setdefault(m.student_id, set()).add(m.assessment_type)
+    assert any(v >= {"quiz", "midterm", "assignment", "final"} for v in by_student.values())
+
+
+def test_first_faculty_course_has_one_student_per_performance_status(db_session):
+    from app.services.attendance import summarize
+    from app.services.marks import summarize_marks
+    from app.services.performance import classify_performance
+
+    seed_module.seed(db_session)
+    _, courses = _first_faculty_courses(db_session)
+    course = courses[0]
+    student_ids = db_session.scalars(
+        select(Enrollment.student_id).where(Enrollment.course_id == course.id)
+    ).all()
+    statuses = set()
+    for sid in student_ids:
+        att = db_session.scalars(
+            select(Attendance).where(Attendance.student_id == sid, Attendance.course_id == course.id)
+        ).all()
+        marks = db_session.scalars(
+            select(Mark).where(Mark.student_id == sid, Mark.course_id == course.id)
+        ).all()
+        att_pct = summarize(att).percentage if att else None
+        marks_pct = summarize_marks(marks).percentage if marks else None
+        statuses.add(classify_performance(att_pct, marks_pct))
+    assert statuses == {"Normal", "Needs Attention", "At Risk"}
+
+
+def test_every_course_has_announcement_and_first_faculty_has_two_slots(db_session):
+    from app.models import TimetableSlot
+
+    seed_module.seed(db_session)
+    for course in db_session.scalars(select(Course)).all():
+        n = db_session.scalar(
+            select(func.count()).select_from(Announcement).where(Announcement.course_id == course.id)
+        )
+        assert n >= 1, course.code
+    _, courses = _first_faculty_courses(db_session)
+    n_slots = db_session.scalar(
+        select(func.count()).select_from(TimetableSlot)
+        .where(TimetableSlot.course_id.in_([c.id for c in courses]))
+    )
+    assert n_slots >= 2
+
+
+def test_second_seed_run_creates_no_duplicate_marks_or_announcements(db_session):
+    seed_module.seed(db_session)
+    seed_module.seed(db_session)
+    n_marks = db_session.scalar(select(func.count()).select_from(Mark))
+    distinct_marks = db_session.scalar(
+        select(func.count()).select_from(
+            select(Mark.student_id, Mark.course_id, Mark.assessment_type).distinct().subquery()
+        )
+    )
+    assert n_marks == distinct_marks
+    n_ann = db_session.scalar(select(func.count()).select_from(Announcement))
+    distinct_ann = db_session.scalar(
+        select(func.count()).select_from(
+            select(Announcement.title, Announcement.course_id, Announcement.posted_by_user_id)
+            .distinct().subquery()
+        )
+    )
+    assert n_ann == distinct_ann

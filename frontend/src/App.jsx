@@ -15,6 +15,11 @@ import StudentHostel from './pages/student/Hostel'
 import StudentComplaints from './pages/student/Complaints'
 import FacultyDashboard from './pages/faculty/Dashboard'
 import FacultyMarkAttendance from './pages/faculty/MarkAttendance'
+import FacultyCourses from './pages/faculty/Courses'
+import FacultyMarks from './pages/faculty/Marks'
+import FacultyAnnouncements from './pages/faculty/Announcements'
+import FacultyTimetable from './pages/faculty/Timetable'
+import FacultyInsights from './pages/faculty/Insights'
 import HostelDashboard from './pages/hostel/Dashboard'
 import HostelApplications from './pages/hostel/Applications'
 
@@ -49,7 +54,12 @@ export default function App() {
       >
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<FacultyDashboard />} />
+        <Route path="courses" element={<FacultyCourses />} />
         <Route path="attendance" element={<FacultyMarkAttendance />} />
+        <Route path="marks" element={<FacultyMarks />} />
+        <Route path="announcements" element={<FacultyAnnouncements />} />
+        <Route path="timetable" element={<FacultyTimetable />} />
+        <Route path="insights" element={<FacultyInsights />} />
         <Route path="*" element={<Navigate to="/faculty/dashboard" replace />} />
       </Route>
       <Route

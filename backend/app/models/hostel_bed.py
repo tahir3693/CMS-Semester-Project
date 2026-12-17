@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, String, UniqueConstraint
+from sqlalchemy import Boolean, ForeignKey, String, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -15,3 +15,6 @@ class HostelBed(Base):
         ForeignKey("hostel_rooms.id", ondelete="CASCADE"), nullable=False
     )
     bed_label: Mapped[str] = mapped_column(String(20), nullable=False)
+    is_unavailable: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=false()
+    )

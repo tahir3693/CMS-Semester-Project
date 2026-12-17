@@ -16,6 +16,13 @@ class HostelAllocation(Base):
             unique=True,
             postgresql_where=text("active"),
         ),
+        # At most one active allocation per application.
+        Index(
+            "uq_hostel_allocations_active_application_id",
+            "application_id",
+            unique=True,
+            postgresql_where=text("active"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

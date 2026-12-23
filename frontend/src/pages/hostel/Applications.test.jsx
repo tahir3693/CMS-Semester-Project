@@ -67,6 +67,82 @@ describe('Hostel Applications page', () => {
     expect(within(rowOf('Ali Khan')).queryByRole('button')).not.toBeInTheDocument()
   })
 
+  describe('detail view', () => {
+    const detail = (over = {}) => ({
+      ...rows[0],
+      student_program: 'BSSE',
+      preferred_room_type: 'double',
+      special_requirements: 'Ground floor',
+      allocation: null,
+      ...over,
+    })
+    const detailLoads = (id) =>
+      api.get.mock.calls.filter(([url]) => url === `/hostel/applications/${id}`).length
+
+    async function openDetail(data) {
+      api.get.mockImplementation((url) =>
+        Promise.resolve({ data: url === '/hostel/applications/1' ? data : rows }),
+      )
+      render(<Applications />)
+      await screen.findByText('Ali Khan')
+      fireEvent.click(within(rowOf('Ali Khan')).getByText('View'))
+      return screen.findByRole('region', { name: 'Application detail' })
+    }
+
+    it('shows detail fields and Approve/Reject for a pending application', async () => {
+      const section = await openDetail(detail())
+      await within(section).findByText('BSSE')
+      expect(within(section).getByText('Ground floor')).toBeInTheDocument()
+      expect(within(section).getByText('Not allocated')).toBeInTheDocument()
+      expect(within(section).getByRole('button', { name: 'Approve (detail)' })).toBeInTheDocument()
+      expect(within(section).getByRole('button', { name: 'Reject (detail)' })).toBeInTheDocument()
+    })
+
+    it('hides review buttons for non-pending applications and shows the allocation', async () => {
+      const section = await openDetail(
+        detail({
+          status: 'approved',
+          allocation: { room_building: 'Main', room_number: 'A-101', bed_label: 'B1' },
+        }),
+      )
+      await within(section).findByText('Main / Room A-101 / Bed B1')
+      expect(within(section).queryByRole('button', { name: /detail\)/ })).not.toBeInTheDocument()
+    })
+
+    it('approves from the detail view and reloads detail and list', async () => {
+      const section = await openDetail(detail())
+      api.patch.mockResolvedValue({ data: {} })
+      fireEvent.click(await within(section).findByRole('button', { name: 'Approve (detail)' }))
+      await waitFor(() =>
+        expect(api.patch).toHaveBeenCalledWith('/hostel/applications/1', { status: 'approved' }),
+      )
+      expect(await within(section).findByText('Application approved.')).toBeInTheDocument()
+      await waitFor(() => expect(detailLoads(1)).toBe(2))
+      await waitFor(() =>
+        expect(api.get.mock.calls.filter(([url]) => url === '/hostel/applications').length).toBe(2),
+      )
+    })
+
+    it('shows 409 detail on reject failure and keeps the reason', async () => {
+      const section = await openDetail(detail())
+      fireEvent.click(await within(section).findByRole('button', { name: 'Reject (detail)' }))
+      const confirm = within(section).getByRole('button', { name: 'Confirm reject (detail)' })
+      expect(confirm).toBeDisabled()
+      api.patch.mockRejectedValue({ response: { status: 409, data: { detail: 'Already reviewed' } } })
+      fireEvent.change(within(section).getByLabelText('Detail rejection reason'), {
+        target: { value: ' No space ' },
+      })
+      fireEvent.click(confirm)
+      expect(await within(section).findByRole('alert')).toHaveTextContent('Already reviewed')
+      expect(api.patch).toHaveBeenCalledWith('/hostel/applications/1', {
+        status: 'rejected',
+        rejection_reason: 'No space',
+      })
+      expect(within(section).getByLabelText('Detail rejection reason')).toHaveValue(' No space ')
+      expect(detailLoads(1)).toBe(1)
+    })
+  })
+
   it('sends the status filter as a query parameter', async () => {
     await renderPage()
     fireEvent.change(screen.getByLabelText(/Status/), { target: { value: 'pending' } })

@@ -1948,3 +1948,710 @@ def test_property_32_invalid_announcement_text_is_rejected_without_side_effects(
     resp = client.post(url, json=payload, headers=headers)
     assert resp.status_code == 422, resp.text
     assert client.get(url, headers=headers).json() == before
+
+
+@settings(**HOSTEL_SETTINGS)
+@given(
+    specs=st.lists(
+        st.tuples(
+            st.sampled_from(["pending", "approved", "rejected"]),
+            st.sampled_from(["none", "active", "released", "released_then_active"]),
+        ),
+        min_size=0,
+        max_size=6,
+    ),
+)
+def test_property_33_approved_unallocated_count_matches_applications_without_active_allocation(
+    client, users, auth_headers, db_session, specs
+):
+    # Feature: hostel-portal, Property 33: Approved-unallocated count matches applications with no active allocation
+    # **Validates: Requirements 11.3**
+    from app.models.hostel_allocation import HostelAllocation
+    from app.models.hostel_application import HostelApplication
+    from app.models.hostel_bed import HostelBed
+    from app.models.hostel_room import HostelRoom
+    from conftest import make_extra_student
+
+    headers = auth_headers(users["hostel_admin"].email)
+    dashboard_url = "/api/v1/hostel/dashboard"
+
+    def dashboard_value():
+        r = client.get(dashboard_url, headers=headers)
+        assert r.status_code == 200, r.text
+        return r.json()["approved_unallocated_applications"]
+
+    baseline = dashboard_value()
+
+    room = HostelRoom(
+        building="Block-P33", room_number=f"R{uuid.uuid4().hex[:10]}", capacity=20
+    )
+    db_session.add(room)
+    db_session.flush()
+
+    def new_bed(idx):
+        bed = HostelBed(room_id=room.id, bed_label=f"b{idx}")
+        db_session.add(bed)
+        db_session.flush()
+        return bed.id
+
+    bed_counter = 0
+    expected_added = 0
+    for status, mode in specs:
+        student = make_extra_student(db_session)
+        application = HostelApplication(student_id=student.id, status=status)
+        db_session.add(application)
+        db_session.flush()
+        has_active = mode in ("active", "released_then_active")
+        if mode in ("released", "released_then_active"):
+            db_session.add(
+                HostelAllocation(
+                    application_id=application.id, bed_id=new_bed(bed_counter), active=False
+                )
+            )
+            bed_counter += 1
+        if has_active:
+            db_session.add(
+                HostelAllocation(
+                    application_id=application.id, bed_id=new_bed(bed_counter), active=True
+                )
+            )
+            bed_counter += 1
+        db_session.flush()
+        if status == "approved" and not has_active:
+            expected_added += 1
+    db_session.commit()
+
+    assert dashboard_value() == baseline + expected_added
+
+
+@settings(**HOSTEL_SETTINGS)
+@given(
+    rooms=st.lists(
+        st.lists(
+            st.sampled_from(["available", "occupied", "unavailable", "released"]),
+            min_size=0,
+            max_size=4,
+        ),
+        min_size=0,
+        max_size=3,
+    ),
+)
+def test_property_34_dashboard_total_beds_equals_sum_of_status_counts(
+    client, users, auth_headers, db_session, rooms
+):
+    # Feature: hostel-portal, Property 34: Total beds always equals the sum of the three status counts
+    # **Validates: Requirements 11.5**
+    from app.models.hostel_allocation import HostelAllocation
+    from app.models.hostel_application import HostelApplication
+    from conftest import make_extra_student
+
+    headers = auth_headers(users["hostel_admin"].email)
+    for states in rooms:
+        room = client.post(
+            ROOMS_URL,
+            json={
+                "building": "Block-P34",
+                "room_number": f"R{uuid.uuid4().hex[:10]}",
+                "capacity": max(1, len(states)),
+            },
+            headers=headers,
+        )
+        assert room.status_code == 201, room.text
+        room_id = room.json()["id"]
+        for i, state in enumerate(states):
+            bed = client.post(
+                f"{ROOMS_URL}/{room_id}/beds", json={"bed_label": f"b{i}"}, headers=headers
+            )
+            assert bed.status_code == 201, bed.text
+            bed_id = bed.json()["id"]
+            if state in ("occupied", "released"):
+                student = make_extra_student(db_session)
+                application = HostelApplication(student_id=student.id, status="approved")
+                db_session.add(application)
+                db_session.flush()
+                db_session.add(
+                    HostelAllocation(
+                        application_id=application.id,
+                        bed_id=bed_id,
+                        active=(state == "occupied"),
+                    )
+                )
+                db_session.flush()
+            if state == "unavailable":
+                r = client.patch(
+                    f"/api/v1/hostel/beds/{bed_id}",
+                    json={"is_unavailable": True},
+                    headers=headers,
+                )
+                assert r.status_code == 200, r.text
+
+        dash = client.get("/api/v1/hostel/dashboard", headers=headers)
+        assert dash.status_code == 200, dash.text
+        d = dash.json()
+        assert d["total_beds"] == (
+            d["available_beds"] + d["occupied_beds"] + d["unavailable_beds"]
+        )
+
+    dash = client.get("/api/v1/hostel/dashboard", headers=headers)
+    assert dash.status_code == 200, dash.text
+    d = dash.json()
+    assert d["total_beds"] == d["available_beds"] + d["occupied_beds"] + d["unavailable_beds"]
+
+
+@settings(**HOSTEL_SETTINGS)
+@given(
+    capacity=st.integers(min_value=1, max_value=4),
+    bed_pick=st.integers(min_value=0, max_value=3),
+    flagged_unavailable=st.booleans(),
+)
+def test_property_35_dashboard_counts_move_by_exactly_one_on_allocate_and_release(
+    client, db_session, users, auth_headers, capacity, bed_pick, flagged_unavailable
+):
+    # Feature: hostel-portal, Property 35: Dashboard counts move by exactly one on allocate and release
+    # **Validates: Requirements 11.6, 11.7**
+    from app.models.hostel_application import HostelApplication
+    from app.models.hostel_bed import HostelBed
+    from conftest import make_extra_student
+
+    headers = auth_headers(users["hostel_admin"].email)
+    room = client.post(
+        ROOMS_URL,
+        json={
+            "building": "Block-P35",
+            "room_number": f"R{uuid.uuid4().hex[:10]}",
+            "capacity": capacity,
+        },
+        headers=headers,
+    )
+    assert room.status_code == 201, room.text
+    room_id = room.json()["id"]
+    bed_ids = []
+    for i in range(capacity):
+        b = client.post(
+            f"{ROOMS_URL}/{room_id}/beds", json={"bed_label": f"B{i}"}, headers=headers
+        )
+        assert b.status_code == 201, b.text
+        bed_ids.append(b.json()["id"])
+    bed_id = bed_ids[bed_pick % capacity]
+
+    student = make_extra_student(db_session)
+    application = HostelApplication(student_id=student.id, status="approved")
+    db_session.add(application)
+    db_session.commit()
+
+    def dash():
+        r = client.get("/api/v1/hostel/dashboard", headers=headers)
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    keys = ("available_beds", "occupied_beds", "unavailable_beds", "approved_unallocated_applications")
+
+    before = dash()
+    created = client.post(
+        "/api/v1/hostel/allocations",
+        json={"application_id": application.id, "bed_id": bed_id},
+        headers=headers,
+    )
+    assert created.status_code == 201, created.text
+    allocation_id = created.json()["id"]
+    after = dash()
+    assert after["available_beds"] == before["available_beds"] - 1
+    assert after["occupied_beds"] == before["occupied_beds"] + 1
+    assert after["approved_unallocated_applications"] == before["approved_unallocated_applications"] - 1
+    assert after["unavailable_beds"] == before["unavailable_beds"]
+    assert after["total_beds"] == before["total_beds"]
+
+    if flagged_unavailable:
+        # The API forbids flagging an allocated bed, so set the flag directly.
+        db_session.get(HostelBed, bed_id).is_unavailable = True
+        db_session.commit()
+    before_release = dash()
+    released = client.patch(
+        f"/api/v1/hostel/allocations/{allocation_id}", json={"active": False}, headers=headers
+    )
+    assert released.status_code == 200, released.text
+    after_release = dash()
+    assert after_release["occupied_beds"] == before_release["occupied_beds"] - 1
+    if flagged_unavailable:
+        assert after_release["unavailable_beds"] == before_release["unavailable_beds"] + 1
+        assert after_release["available_beds"] == before_release["available_beds"]
+    else:
+        assert after_release["available_beds"] == before_release["available_beds"] + 1
+        assert after_release["unavailable_beds"] == before_release["unavailable_beds"]
+    assert after_release["total_beds"] == before_release["total_beds"]
+
+
+_p36_op_st = st.tuples(
+    st.sampled_from(
+        [
+            "create_room", "create_bed", "bed_overflow", "toggle_unavailable",
+            "toggle_missing_bed", "approve", "reject", "reject_no_reason",
+            "review_again", "complaint_progress", "complaint_resolve", "complaint_bad",
+        ]
+    ),
+    st.integers(min_value=0, max_value=1000),
+)
+
+
+@settings(**HOSTEL_SETTINGS)
+@given(ops=st.lists(_p36_op_st, min_size=1, max_size=12))
+def test_property_36_dashboard_counts_never_drift_from_the_database(
+    client, users, auth_headers, db_session, ops
+):
+    # Feature: hostel-portal, Property 36: The dashboard never drifts from the database
+    # **Validates: Requirements 11.8, 11.9**
+    from sqlalchemy import select
+
+    from app.models.complaint import Complaint
+    from app.models.hostel_allocation import HostelAllocation
+    from app.models.hostel_application import HostelApplication
+    from app.models.hostel_bed import HostelBed
+    from app.models.hostel_room import HostelRoom
+    from conftest import make_extra_student
+
+    headers = auth_headers(users["hostel_admin"].email)
+
+    def dash():
+        r = client.get("/api/v1/hostel/dashboard", headers=headers)
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    def db_counts():
+        db_session.expire_all()
+        active_beds = {
+            a.bed_id for a in db_session.scalars(select(HostelAllocation)).all() if a.active
+        }
+        active_apps = {
+            a.application_id
+            for a in db_session.scalars(select(HostelAllocation)).all()
+            if a.active
+        }
+        beds = db_session.scalars(select(HostelBed)).all()
+        occupied = sum(1 for b in beds if b.id in active_beds)
+        unavailable = sum(1 for b in beds if b.id not in active_beds and b.is_unavailable)
+        apps = db_session.scalars(select(HostelApplication)).all()
+        complaints = db_session.scalars(select(Complaint)).all()
+        return {
+            "total_rooms": len(db_session.scalars(select(HostelRoom)).all()),
+            "total_beds": len(beds),
+            "occupied_beds": occupied,
+            "unavailable_beds": unavailable,
+            "available_beds": len(beds) - occupied - unavailable,
+            "pending_applications": sum(1 for a in apps if a.status == "pending"),
+            "approved_unallocated_applications": sum(
+                1 for a in apps if a.status == "approved" and a.id not in active_apps
+            ),
+            "open_complaints": sum(1 for c in complaints if c.status == "open"),
+            "in_progress_complaints": sum(1 for c in complaints if c.status == "in_progress"),
+        }
+
+    def check():
+        got = dash()
+        expected = db_counts()
+        for key, value in expected.items():
+            assert got[key] == value, (key, got, expected)
+        return got
+
+    # Per-example fixtures: one room, one bed, two pending applications, two open complaints.
+    room = client.post(
+        ROOMS_URL,
+        json={"building": "Block-P36", "room_number": f"R{uuid.uuid4().hex[:10]}", "capacity": 2},
+        headers=headers,
+    )
+    assert room.status_code == 201, room.text
+    room_id = room.json()["id"]
+    bed = client.post(f"{ROOMS_URL}/{room_id}/beds", json={"bed_label": "b0"}, headers=headers)
+    assert bed.status_code == 201, bed.text
+    bed_ids = [bed.json()["id"]]
+    pending_apps, reviewed_apps, complaint_ids = [], [], []
+    for _ in range(2):
+        student = make_extra_student(db_session)
+        application = HostelApplication(student_id=student.id, status="pending")
+        db_session.add(application)
+        db_session.flush()
+        pending_apps.append(application.id)
+        complaint = Complaint(student_id=student.id, status="open", description="p36")
+        db_session.add(complaint)
+        db_session.flush()
+        complaint_ids.append(complaint.id)
+    db_session.commit()
+    check()
+
+    open_ids = list(complaint_ids)
+    progress_ids = []
+    for op, pick in ops:
+        before = dash()
+        expect_ok = True
+        if op == "create_room":
+            resp = client.post(
+                ROOMS_URL,
+                json={
+                    "building": "Block-P36",
+                    "room_number": f"R{uuid.uuid4().hex[:10]}",
+                    "capacity": 1 + pick % 3,
+                },
+                headers=headers,
+            )
+            assert resp.status_code == 201, resp.text
+        elif op == "create_bed":
+            resp = client.post(
+                f"{ROOMS_URL}/{room_id}/beds",
+                json={"bed_label": f"n{len(bed_ids)}"},
+                headers=headers,
+            )
+            if resp.status_code == 201:
+                bed_ids.append(resp.json()["id"])
+            else:
+                assert resp.status_code in (409, 422), resp.text
+                expect_ok = False
+        elif op == "bed_overflow":
+            resp = client.post(
+                f"{ROOMS_URL}/{room_id}/beds",
+                json={"bed_label": "b0"},  # duplicate label within the room
+                headers=headers,
+            )
+            assert not resp.is_success, resp.text
+            expect_ok = False
+        elif op == "toggle_unavailable":
+            bed_id = bed_ids[pick % len(bed_ids)]
+            resp = client.patch(
+                f"/api/v1/hostel/beds/{bed_id}",
+                json={"is_unavailable": pick % 2 == 0},
+                headers=headers,
+            )
+            assert resp.status_code == 200, resp.text
+        elif op == "toggle_missing_bed":
+            resp = client.patch(
+                "/api/v1/hostel/beds/2000000000", json={"is_unavailable": True}, headers=headers
+            )
+            assert resp.status_code == 404, resp.text
+            expect_ok = False
+        elif op in ("approve", "reject"):
+            if not pending_apps:
+                continue
+            app_id = pending_apps.pop()
+            body = {"status": "approved"} if op == "approve" else {
+                "status": "rejected", "rejection_reason": "p36 reason"
+            }
+            resp = client.patch(
+                f"/api/v1/hostel/applications/{app_id}", json=body, headers=headers
+            )
+            assert resp.status_code == 200, resp.text
+            reviewed_apps.append(app_id)
+        elif op == "reject_no_reason":
+            if not pending_apps:
+                continue
+            resp = client.patch(
+                f"/api/v1/hostel/applications/{pending_apps[-1]}",
+                json={"status": "rejected"},
+                headers=headers,
+            )
+            assert resp.status_code == 422, resp.text
+            expect_ok = False
+        elif op == "review_again":
+            if not reviewed_apps:
+                continue
+            resp = client.patch(
+                f"/api/v1/hostel/applications/{reviewed_apps[0]}",
+                json={"status": "approved"},
+                headers=headers,
+            )
+            assert resp.status_code == 409, resp.text
+            expect_ok = False
+        elif op == "complaint_progress":
+            if not open_ids:
+                continue
+            cid = open_ids.pop()
+            resp = client.patch(
+                f"/api/v1/hostel/complaints/{cid}", json={"status": "in_progress"}, headers=headers
+            )
+            assert resp.status_code == 200, resp.text
+            progress_ids.append(cid)
+        elif op == "complaint_resolve":
+            pool = progress_ids or open_ids
+            if not pool:
+                continue
+            cid = pool.pop()
+            resp = client.patch(
+                f"/api/v1/hostel/complaints/{cid}", json={"status": "resolved"}, headers=headers
+            )
+            assert resp.status_code == 200, resp.text
+        else:  # complaint_bad: invalid transition back to "open"
+            target = (progress_ids or open_ids or complaint_ids)[0]
+            resp = client.patch(
+                f"/api/v1/hostel/complaints/{target}", json={"status": "open"}, headers=headers
+            )
+            assert not resp.is_success, resp.text
+            expect_ok = False
+
+        after = check()
+        if not expect_ok:
+            assert after == before
+
+
+# --- Task 8.1: permissions, field exposure and 422 hygiene --------------------------
+HOSTEL_BASE = "/api/v1/hostel"
+
+# (method, path, JSON body). Path ids are arbitrary: the role guard runs before any lookup.
+_P1_ENDPOINTS = [
+    ("GET", "/rooms", None),
+    ("POST", "/rooms", {"building": "Blk", "room_number": "ZZ1", "capacity": 2}),
+    ("GET", "/rooms/1", None),
+    ("PATCH", "/rooms/1", {"capacity": 3}),
+    ("POST", "/rooms/1/beds", {"bed_label": "A1"}),
+    ("PATCH", "/beds/1", {"is_unavailable": True}),
+    ("GET", "/applications/1", None),
+    ("POST", "/allocations", {"application_id": 1, "bed_id": 1}),
+    ("GET", "/allocations", None),
+    ("PATCH", "/allocations/1", {"active": False}),
+    ("GET", "/complaints", None),
+    ("PATCH", "/complaints/1", {"status": "in_progress"}),
+    ("POST", "/announcements", {"title": "T", "body": "B"}),
+    ("GET", "/announcements", None),
+]
+
+
+def _db_snapshot(db):
+    from app.models.complaint import Complaint
+    from app.models.hostel_allocation import HostelAllocation
+    from app.models.hostel_application import HostelApplication
+    from app.models.hostel_bed import HostelBed
+    from app.models.hostel_room import HostelRoom
+    from app.models.announcement import Announcement
+
+    db.expire_all()
+    snap = {}
+    for model in (
+        HostelRoom, HostelBed, HostelApplication, HostelAllocation, Complaint, Announcement
+    ):
+        rows = db.query(model).all()
+        snap[model.__name__] = sorted(
+            tuple(sorted((c.name, repr(getattr(r, c.name))) for c in model.__table__.columns))
+            for r in rows
+        )
+    return snap
+
+
+def _make_system_admin(db):
+    from app.core.security import hash_password
+    from app.models.user import User
+    from conftest import TEST_PASSWORD
+
+    user = User(
+        email=f"sysadmin.{uuid.uuid4().hex[:8]}@example.test",
+        password_hash=hash_password(TEST_PASSWORD),
+        role="system_admin",
+        full_name="Fictional SysAdmin",
+    )
+    db.add(user)
+    db.flush()
+    return user
+
+
+@settings(**HOSTEL_SETTINGS)
+@given(
+    endpoint=st.sampled_from(_P1_ENDPOINTS),
+    caller=st.sampled_from(["none", "student", "faculty", "system_admin"]),
+)
+def test_property_1_hostel_only_access_on_every_new_endpoint(
+    client, users, auth_headers, db_session, endpoint, caller
+):
+    # Feature: hostel-portal, Property 1: Hostel-only access on every new endpoint
+    # **Validates: Requirements 1.1, 1.2, 1.3**
+    method, path, body = endpoint
+    if caller == "none":
+        headers = {}
+    elif caller == "system_admin":
+        sysadmin = _make_system_admin(db_session)
+        headers = auth_headers(sysadmin.email)
+    else:
+        key = "student_a" if caller == "student" else "faculty"
+        headers = auth_headers(users[key].email)
+
+    before = _db_snapshot(db_session)
+    resp = client.request(method, HOSTEL_BASE + path, json=body, headers=headers)
+    expected = 401 if caller == "none" else 403
+    assert resp.status_code == expected, (method, path, caller, resp.text)
+    assert "password_hash" not in resp.text
+    assert "Traceback" not in resp.text
+    assert _db_snapshot(db_session) == before
+
+
+_P2_FIELDS = {
+    "bed": {
+        "id", "bed_label", "is_unavailable", "status",
+        "resident_full_name", "resident_roll_number",
+    },
+    "room": {
+        "id", "building", "room_number", "capacity", "occupancy", "available_beds_count",
+        "occupied_beds_count", "unavailable_beds_count", "beds",
+    },
+    "detail": {
+        "id", "student_full_name", "student_roll_number", "student_program", "status",
+        "rejection_reason", "submitted_at", "preferred_room_type", "special_requirements",
+        "allocation",
+    },
+    "alloc_summary": {"room_building", "room_number", "bed_label"},
+    "allocation": {
+        "id", "application_id", "bed_id", "room_building", "room_number", "bed_label",
+        "student_full_name", "student_roll_number", "active", "allocated_at",
+    },
+    "complaint": {
+        "id", "status", "description", "created_at", "student_full_name",
+        "student_roll_number", "room_number", "bed_label", "assigned_to", "resolved_at",
+        "resolution_note",
+    },
+    "assignee": {"id", "full_name"},
+    "announcement": {"id", "title", "body", "created_at"},
+}
+
+
+def _assert_exact(obj, kind):
+    assert set(obj) == _P2_FIELDS[kind], (kind, set(obj) ^ _P2_FIELDS[kind])
+    if kind == "room":
+        for bed in obj["beds"]:
+            _assert_exact(bed, "bed")
+    elif kind == "detail" and obj["allocation"] is not None:
+        _assert_exact(obj["allocation"], "alloc_summary")
+    elif kind == "complaint" and obj["assigned_to"] is not None:
+        _assert_exact(obj["assigned_to"], "assignee")
+
+
+@settings(**HOSTEL_SETTINGS)
+@given(
+    n_beds=st.integers(min_value=1, max_value=3),
+    allocate=st.booleans(),
+    assign=st.booleans(),
+    title=st.text(alphabet="abcdefghij ", min_size=1, max_size=30).filter(lambda s: s.strip()),
+)
+def test_property_2_responses_expose_only_listed_fields(
+    client, users, auth_headers, db_session, n_beds, allocate, assign, title
+):
+    # Feature: hostel-portal, Property 2: Responses never expose unlisted fields
+    # **Validates: Requirements 1.4**
+    from app.models.complaint import Complaint
+    from app.models.hostel_application import HostelApplication
+    from conftest import make_extra_student
+
+    headers = auth_headers(users["hostel_admin"].email)
+    room = client.post(
+        ROOMS_URL,
+        json={"building": "Block-P2", "room_number": f"R{uuid.uuid4().hex[:10]}", "capacity": n_beds},
+        headers=headers,
+    )
+    assert room.status_code == 201, room.text
+    _assert_exact(room.json(), "room")
+    room_id = room.json()["id"]
+
+    bed_ids = []
+    for i in range(n_beds):
+        bed = client.post(f"{ROOMS_URL}/{room_id}/beds", json={"bed_label": f"b{i}"}, headers=headers)
+        assert bed.status_code == 201, bed.text
+        _assert_exact(bed.json(), "bed")
+        bed_ids.append(bed.json()["id"])
+    patched = client.patch(f"{HOSTEL_BASE}/beds/{bed_ids[0]}", json={"bed_label": "bz"}, headers=headers)
+    assert patched.status_code == 200, patched.text
+    _assert_exact(patched.json(), "bed")
+    patched_room = client.patch(f"{ROOMS_URL}/{room_id}", json={"building": "Block-P2b"}, headers=headers)
+    assert patched_room.status_code == 200, patched_room.text
+    _assert_exact(patched_room.json(), "room")
+
+    student = make_extra_student(db_session)
+    application = HostelApplication(student_id=student.id, status="approved")
+    db_session.add(application)
+    db_session.flush()
+    complaint = Complaint(student_id=student.id, status="open", description="Fictional leak")
+    db_session.add(complaint)
+    db_session.flush()
+
+    if allocate:
+        alloc = client.post(
+            f"{HOSTEL_BASE}/allocations",
+            json={"application_id": application.id, "bed_id": bed_ids[-1]},
+            headers=headers,
+        )
+        assert alloc.status_code == 201, alloc.text
+        _assert_exact(alloc.json(), "allocation")
+    if assign:
+        resp = client.patch(
+            f"{HOSTEL_BASE}/complaints/{complaint.id}",
+            json={"assigned_to_user_id": users["hostel_admin"].id, "status": "in_progress"},
+            headers=headers,
+        )
+        assert resp.status_code == 200, resp.text
+        _assert_exact(resp.json(), "complaint")
+    ann = client.post(
+        f"{HOSTEL_BASE}/announcements", json={"title": title, "body": "Fictional body"}, headers=headers
+    )
+    assert ann.status_code == 201, ann.text
+    _assert_exact(ann.json(), "announcement")
+
+    texts = []
+    for path, kind, is_list in (
+        ("/rooms", "room", True),
+        (f"/rooms/{room_id}", "room", False),
+        (f"/applications/{application.id}", "detail", False),
+        ("/allocations", "allocation", True),
+        ("/complaints", "complaint", True),
+        ("/announcements", "announcement", True),
+    ):
+        resp = client.get(HOSTEL_BASE + path, headers=headers)
+        assert resp.status_code == 200, (path, resp.text)
+        texts.append(resp.text)
+        data = resp.json()
+        for item in data if is_list else [data]:
+            _assert_exact(item, kind)
+    review = client.patch(
+        f"{HOSTEL_BASE}/applications/{application.id}",
+        json={"status": "approved"},
+        headers=headers,
+    )
+    texts.append(review.text)
+    for text in texts:
+        assert "password_hash" not in text
+        assert "password" not in text.lower()
+
+
+_P_422_REQUESTS = [
+    ("POST", "/rooms", {"building": "B", "room_number": "1", "capacity": 0}),
+    ("POST", "/rooms", {"building": "B"}),
+    ("POST", "/rooms", {"building": "B", "room_number": "1", "capacity": 2, "extra": 1}),
+    ("PATCH", "/rooms/1", {"capacity": 99}),
+    ("PATCH", "/rooms/1", {"unknown": "x"}),
+    ("POST", "/rooms/1/beds", {"bed_label": ""}),
+    ("POST", "/rooms/1/beds", {}),
+    ("PATCH", "/beds/1", {"is_unavailable": "maybe"}),
+    ("PATCH", "/beds/1", {"role": "student"}),
+    ("POST", "/allocations", {"application_id": "abc"}),
+    ("PATCH", "/allocations/1", {"active": True}),
+    ("PATCH", "/complaints/1", {"status": "open"}),
+    ("PATCH", "/complaints/1", {"resolution_note": "x" * 501}),
+    ("POST", "/announcements", {"title": "", "body": "b"}),
+    ("POST", "/announcements", {"title": "t"}),
+    ("PATCH", "/applications/1", {"status": "pending"}),
+    ("GET", "/rooms?bed_status=bogus", None),
+    ("GET", "/complaints?status=bogus", None),
+    ("GET", "/allocations?active=maybe", None),
+    ("GET", "/applications/abc", None),
+    ("GET", "/rooms/abc", None),
+]
+
+
+@settings(**HOSTEL_SETTINGS)
+@given(request=st.sampled_from(_P_422_REQUESTS))
+def test_property_1_validation_errors_carry_no_stack_trace(
+    client, users, auth_headers, request
+):
+    # Feature: hostel-portal, Property 1: Hostel-only access (422 hygiene)
+    # **Validates: Requirements 1.5, 14.6, 14.11**
+    method, path, body = request
+    headers = auth_headers(users["hostel_admin"].email)
+    resp = client.request(method, HOSTEL_BASE + path, json=body, headers=headers)
+    assert resp.status_code == 422, (method, path, resp.text)
+    payload = resp.json()
+    assert set(payload) == {"detail"}
+    assert isinstance(payload["detail"], list) and payload["detail"]
+    for err in payload["detail"]:
+        assert set(err) <= {"loc", "msg", "type"}
+    for marker in ("Traceback", 'File "', "password_hash", ".py"):
+        assert marker not in resp.text

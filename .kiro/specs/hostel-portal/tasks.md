@@ -115,74 +115,74 @@ Implementation follows the existing layering (router, service, schemas, models) 
     - [x] 6.3.8 **Property 31: Hostel announcement list is ordered correctly and visible to students** — **Validates: Requirements 10.2, 10.3**
     - [x] 6.3.9 **Property 32: Invalid announcement text is always rejected without side effects** — **Validates: Requirements 10.4**
 
-- [ ] 7. Extended dashboard
-  - [ ] 7.1 Extend `build_hostel_dashboard`
+- [x] 7. Extended dashboard
+  - [x] 7.1 Extend `build_hostel_dashboard`
     - Add `total_beds`, `occupied_beds`, `unavailable_beds`, `in_progress_complaints`, `approved_unallocated_applications`; compute each with SQL per request using `bed_status` rules; `available_beds` excludes unavailable beds
     - _Requirements: 11.1, 11.2, 11.3, 11.4_
 
-  - [ ] 7.2 Write property and unit tests for the dashboard
-    - [ ] 7.2.1 **Property 33: Approved-unallocated count matches applications with no active allocation** — **Validates: Requirements 11.3**
-    - [ ] 7.2.2 **Property 34: Total beds equals the sum of the three status counts** — **Validates: Requirements 11.5**
-    - [ ] 7.2.3 **Property 35: Dashboard counts move by exactly one on allocate and release** — **Validates: Requirements 11.6, 11.7**
-    - [ ] 7.2.4 **Property 36: The dashboard never drifts from the database** — **Validates: Requirements 11.8, 11.9**
-    - [ ] 7.2.5 Unit test dashboard counts after allocation, release, bed creation, bed marked unavailable, application review and complaint status change — _Requirements: 14.9_
+  - [x] 7.2 Write property and unit tests for the dashboard
+    - [x] 7.2.1 **Property 33: Approved-unallocated count matches applications with no active allocation** — **Validates: Requirements 11.3**
+    - [x] 7.2.2 **Property 34: Total beds equals the sum of the three status counts** — **Validates: Requirements 11.5**
+    - [x] 7.2.3 **Property 35: Dashboard counts move by exactly one on allocate and release** — **Validates: Requirements 11.6, 11.7**
+    - [x] 7.2.4 **Property 36: The dashboard never drifts from the database** — **Validates: Requirements 11.8, 11.9**
+    - [x] 7.2.5 Unit test dashboard counts after allocation, release, bed creation, bed marked unavailable, application review and complaint status change — _Requirements: 14.9_
 
-- [ ] 8. Access control tests
-  - [ ] 8.1 Write permission tests for every new endpoint
+- [x] 8. Access control tests
+  - [x] 8.1 Write permission tests for every new endpoint
     - **Property 1: Hostel-only access on every new endpoint** — **Validates: Requirements 1.1, 1.2, 1.3**
     - **Property 2: Responses never expose unlisted fields** — **Validates: Requirements 1.4**
     - No token gives 401; student, faculty and system_admin tokens give 403 with no database change; 422 bodies carry no stack trace
     - _Requirements: 1.5, 14.6, 14.11_
 
-- [ ] 9. Checkpoint - Ensure all tests pass
+- [x] 9. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
-
-- [ ] 10. Seed data
-  - [ ] 10.1 Extend `backend/seed.py` idempotently
+  
+- [x] 10. Seed data
+  - [x] 10.1 Extend `backend/seed.py` idempotently
     - Add a second building, room capacity equal to bed count, at least one unavailable bed, an approved application without allocation, one complaint per status (only for students with an active allocation), one complaint assigned to the demo hostel admin; fictional data only
     - _Requirements: 13.1, 13.2, 13.4_
 
-  - [ ] 10.2 Write seed idempotence test
+  - [x] 10.2 Write seed idempotence test
     - Run seed twice and assert no duplicate rooms, beds, allocations, complaints or announcements (follow `test_seed.py`)
     - _Requirements: 13.3_
 
-- [ ] 11. Frontend hostel pages
-  - [ ] 11.1 Register routes and sidebar entries
+- [x] 11. Frontend hostel pages
+  - [x] 11.1 Register routes and sidebar entries
     - `App.jsx`: routes `/hostel/rooms`, `/hostel/allocation`, `/hostel/complaints`, `/hostel/announcements` inside the existing protected `/hostel` group
     - `frontend/src/config/sidebarItems.js`: add four `hostel_admin` entries
     - _Requirements: 12.1, 12.2, 12.10_
 
-  - [ ] 11.2 Build `Rooms.jsx`
+  - [x] 11.2 Build `Rooms.jsx`
     - List rooms with buildings and beds labeled by status; forms to create a room, add a bed and toggle `is_unavailable`
     - Show API `detail` on 409/422, keep form values, reload on success
     - _Requirements: 12.3, 12.8, 12.9_
 
-  - [ ] 11.3 Build `Allocation.jsx`
+  - [x] 11.3 Build `Allocation.jsx`
     - List approved unallocated applications and available beds, submit allocation, list active allocations with release action
     - _Requirements: 12.4, 12.8, 12.9_
 
-  - [ ] 11.4 Build `Complaints.jsx`
+  - [x] 11.4 Build `Complaints.jsx`
     - List with status filter; controls to assign, set in_progress and resolve with optional note
     - _Requirements: 12.5, 12.8, 12.9_
 
-  - [ ] 11.5 Build `Announcements.jsx`
+  - [x] 11.5 Build `Announcements.jsx`
     - List hostel announcements and a post form
     - _Requirements: 12.6, 12.8, 12.9_
 
-  - [ ] 11.6 Update `Applications.jsx` with a detail view
+  - [x] 11.6 Update `Applications.jsx` with a detail view
     - Show detail fields from the detail endpoint; approve and reject (with reason) only for `pending`
     - _Requirements: 12.7, 12.8, 12.9_
 
-  - [ ] 11.7 Write Vitest tests for the new pages
+  - [x] 11.7 Write Vitest tests for the new pages
     - Render, form submission, error detail display, reload on success (match `Applications.test.jsx` style)
     - _Requirements: 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9_
 
-- [ ] 12. Update ER diagram
-  - [ ] 12.1 Update `docs/diagrams/er-diagram.md`
+- [x] 12. Update ER diagram
+  - [x] 12.1 Update `docs/diagrams/er-diagram.md`
     - Add `hostel_rooms.building`, `hostel_beds.is_unavailable`, `complaints.assigned_to_user_id`, `resolved_at`, `resolution_note`, and the active-application unique index note
     - _Requirements: 2.1, 2.2, 2.3, 2.4_
 
-- [ ] 13. Final checkpoint - Ensure all tests pass
+- [x] 13. Final checkpoint - Ensure all tests pass
   - Run the full backend suite inside `backend/venv` and the frontend tests with `vitest --run`. Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

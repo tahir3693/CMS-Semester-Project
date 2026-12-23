@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+﻿import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import { dashboardPathFor, useAuth } from './context/AuthContext'
 import Login from './pages/auth/Login'
@@ -22,6 +22,10 @@ import FacultyTimetable from './pages/faculty/Timetable'
 import FacultyInsights from './pages/faculty/Insights'
 import HostelDashboard from './pages/hostel/Dashboard'
 import HostelApplications from './pages/hostel/Applications'
+import HostelRooms from './pages/hostel/Rooms'
+import HostelAllocation from './pages/hostel/Allocation'
+import HostelComplaints from './pages/hostel/Complaints'
+import HostelAnnouncements from './pages/hostel/Announcements'
 
 function Home() {
   const { token, role } = useAuth()
@@ -69,6 +73,10 @@ export default function App() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<HostelDashboard />} />
         <Route path="applications" element={<HostelApplications />} />
+        <Route path="rooms" element={<HostelRooms />} />
+        <Route path="allocation" element={<HostelAllocation />} />
+        <Route path="complaints" element={<HostelComplaints />} />
+        <Route path="announcements" element={<HostelAnnouncements />} />
         <Route path="*" element={<Navigate to="/hostel/dashboard" replace />} />
       </Route>
       <Route
@@ -79,3 +87,4 @@ export default function App() {
     </Routes>
   )
 }
+

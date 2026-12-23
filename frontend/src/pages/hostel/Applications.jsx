@@ -18,6 +18,148 @@ function errorDetail(err) {
   return 'Something went wrong. Please try again.'
 }
 
+function Field({ label, children }) {
+  return (
+    <div>
+      <dt className="text-xs uppercase text-gray-500">{label}</dt>
+      <dd className="text-sm text-gray-900">{children ?? '-'}</dd>
+    </div>
+  )
+}
+
+function ApplicationDetail({ id, onChanged, onClose }) {
+  const { data, loading, error, reload } = useApiResource(`/hostel/applications/${id}`)
+  const [rejecting, setRejecting] = useState(false)
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState(null)
+
+  async function submit(payload, successText) {
+    setBusy(true)
+    setMessage(null)
+    try {
+      await api.patch(`/hostel/applications/${id}`, payload)
+      setMessage({ type: 'success', text: successText })
+      setRejecting(false)
+      setReason('')
+      reload()
+      onChanged()
+    } catch (err) {
+      // Keep the reason text so the admin can correct and retry.
+      setMessage({ type: 'error', text: errorDetail(err) })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function confirmReject() {
+    const trimmed = reason.trim()
+    if (!trimmed) return
+    submit({ status: 'rejected', rejection_reason: trimmed }, 'Application rejected.')
+  }
+
+  const alloc = data?.allocation
+
+  return (
+    <section aria-label="Application detail" className="mb-6 rounded border bg-white p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-lg font-semibold text-gray-900">Application detail</h3>
+        <button type="button" onClick={onClose} className="rounded border px-3 py-1 hover:bg-gray-50">
+          Close
+        </button>
+      </div>
+
+      {message && (
+        <p
+          role={message.type === 'error' ? 'alert' : 'status'}
+          className={`mb-3 rounded border p-3 text-sm ${
+            message.type === 'error'
+              ? 'border-red-300 bg-red-50 text-red-800'
+              : 'border-green-300 bg-green-50 text-green-800'
+          }`}
+        >
+          {message.text}
+        </p>
+      )}
+
+      <ResourceState loading={loading && !data} error={data ? null : error} onRetry={reload}>
+        {data && (
+          <>
+            <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Student name">{data.student_full_name}</Field>
+              <Field label="Roll number">{data.student_roll_number}</Field>
+              <Field label="Program">{data.student_program}</Field>
+              <Field label="Status">{data.status}</Field>
+              <Field label="Submitted">{new Date(data.submitted_at).toLocaleString()}</Field>
+              <Field label="Preferred room type">{data.preferred_room_type}</Field>
+              <Field label="Special requirements">{data.special_requirements}</Field>
+              <Field label="Rejection reason">{data.rejection_reason}</Field>
+              <Field label="Allocation">
+                {alloc
+                  ? `${alloc.room_building} / Room ${alloc.room_number} / Bed ${alloc.bed_label}`
+                  : 'Not allocated'}
+              </Field>
+            </dl>
+
+            {data.status === 'pending' && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {rejecting ? (
+                  <>
+                    <input
+                      type="text"
+                      aria-label="Detail rejection reason"
+                      placeholder="Reason"
+                      maxLength={500}
+                      value={reason}
+                      onChange={(e) => setReason(e.target.value)}
+                      className="rounded border px-2 py-1 text-sm"
+                    />
+                    <button
+                      type="button"
+                      disabled={busy || !reason.trim()}
+                      onClick={confirmReject}
+                      className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700 disabled:opacity-50"
+                    >
+                      Confirm reject (detail)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setRejecting(false)}
+                      className="rounded border px-3 py-1 hover:bg-gray-50"
+                    >
+                      Cancel reject
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => submit({ status: 'approved' }, 'Application approved.')}
+                      className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-700 disabled:opacity-50"
+                    >
+                      Approve (detail)
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setRejecting(true)}
+                      className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700 disabled:opacity-50"
+                    >
+                      Reject (detail)
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </ResourceState>
+    </section>
+  )
+}
+
 export default function Applications() {
   const [statusFilter, setStatusFilter] = useState('')
   const url = statusFilter
@@ -29,6 +171,7 @@ export default function Applications() {
   const [rejectingId, setRejectingId] = useState(null)
   const [reason, setReason] = useState('')
   const [busyId, setBusyId] = useState(null)
+  const [selectedId, setSelectedId] = useState(null)
   const [message, setMessage] = useState(null) // { type: 'success' | 'error', text }
 
   const rows = (data ?? []).map((row) => updated[row.id] ?? row)
@@ -81,6 +224,22 @@ export default function Applications() {
       key: 'submitted_at',
       header: 'Submitted',
       render: (row) => new Date(row.submitted_at).toLocaleDateString(),
+    },
+    {
+      key: 'view',
+      header: 'Detail',
+      render: (row) => (
+        <a
+          href={`#application-${row.id}`}
+          onClick={(e) => {
+            e.preventDefault()
+            setSelectedId(row.id)
+          }}
+          className="text-blue-700 underline"
+        >
+          View
+        </a>
+      ),
     },
     {
       key: 'actions',
@@ -182,6 +341,18 @@ export default function Applications() {
         >
           {message.text}
         </p>
+      )}
+
+      {selectedId !== null && (
+        <ApplicationDetail
+          key={selectedId}
+          id={selectedId}
+          onChanged={() => {
+            setUpdated({})
+            reload()
+          }}
+          onClose={() => setSelectedId(null)}
+        />
       )}
 
       <ResourceState loading={loading} error={error} onRetry={reload}>

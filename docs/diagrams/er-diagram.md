@@ -17,6 +17,7 @@ erDiagram
     courses ||--o{ announcements : "course_id (optional)"
     students ||--o{ hostel_applications : "student_id"
     students ||--o{ complaints : "student_id"
+    users ||--o{ complaints : "assigned_to_user_id (optional)"
     hostel_rooms ||--o{ hostel_beds : "room_id"
     hostel_applications ||--o{ hostel_allocations : "application_id"
     hostel_beds ||--o{ hostel_allocations : "bed_id"
@@ -85,6 +86,7 @@ erDiagram
     }
     hostel_rooms {
         int id PK
+        string building "default Main"
         string room_number UK
         int capacity
     }
@@ -92,6 +94,7 @@ erDiagram
         int id PK
         int room_id FK
         string bed_label
+        bool is_unavailable "default false"
     }
     hostel_applications {
         int id PK
@@ -114,6 +117,9 @@ erDiagram
         string status "open|in_progress|resolved"
         text description
         datetime created_at
+        int assigned_to_user_id FK "nullable, ON DELETE SET NULL"
+        datetime resolved_at "nullable"
+        text resolution_note "nullable"
     }
     ai_chat_logs {
         int id PK
@@ -124,4 +130,4 @@ erDiagram
     }
 ```
 
-Constraints not shown above: unique (`student_id`, `course_id`) on enrollments; unique (`student_id`, `course_id`, `attendance_date`) on attendance; unique (`room_id`, `bed_label`) on hostel_beds; partial unique index on `hostel_allocations.bed_id` where `active`; partial unique index `uq_hostel_applications_active_student_id` on `hostel_applications.student_id` where `status IN ('pending','approved')` (a student has at most one active application); check constraint `ck_hostel_applications_preferred_room_type` limiting `preferred_room_type` to `single`, `double` or `shared`.
+Constraints not shown above: unique (`student_id`, `course_id`) on enrollments; unique (`student_id`, `course_id`, `attendance_date`) on attendance; unique (`room_id`, `bed_label`) on hostel_beds; partial unique index on `hostel_allocations.bed_id` where `active`; partial unique index `uq_hostel_allocations_active_application_id` on `hostel_allocations.application_id` where `active` (an application has at most one active allocation, so it cannot hold two beds at once; released rows stay as history); partial unique index `uq_hostel_applications_active_student_id` on `hostel_applications.student_id` where `status IN ('pending','approved')` (a student has at most one active application); check constraint `ck_hostel_applications_preferred_room_type` limiting `preferred_room_type` to `single`, `double` or `shared`.

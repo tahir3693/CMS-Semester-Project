@@ -1,4 +1,4 @@
-﻿/** Per-role sidebar entries (Requirement 14.2-14.4). */
+/** Per-role sidebar entries (Requirement 14.2-14.4). */
 export const SIDEBAR_ITEMS = {
   student: [
     { label: 'Dashboard', path: '/student/dashboard' },
@@ -10,6 +10,7 @@ export const SIDEBAR_ITEMS = {
     { label: 'Announcements', path: '/student/announcements' },
     { label: 'Hostel', path: '/student/hostel' },
     { label: 'Complaints', path: '/student/complaints' },
+    { label: 'Assistant', path: '/student/assistant' },
   ],
   faculty: [
     { label: 'Dashboard', path: '/faculty/dashboard' },
@@ -19,6 +20,7 @@ export const SIDEBAR_ITEMS = {
     { label: 'Announcements', path: '/faculty/announcements' },
     { label: 'Timetable', path: '/faculty/timetable' },
     { label: 'Insights', path: '/faculty/insights' },
+    { label: 'Assistant', path: '/faculty/assistant' },
   ],
   hostel_admin: [
     { label: 'Dashboard', path: '/hostel/dashboard' },
@@ -39,4 +41,5 @@ export const PORTAL_TITLES = {
 export function sidebarItemsFor(role) {
   return SIDEBAR_ITEMS[role] ?? []
 }
+
 

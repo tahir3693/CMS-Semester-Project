@@ -1,4 +1,4 @@
-﻿import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import { dashboardPathFor, useAuth } from './context/AuthContext'
 import Login from './pages/auth/Login'
@@ -13,6 +13,8 @@ import StudentResults from './pages/student/Results'
 import StudentAnnouncements from './pages/student/Announcements'
 import StudentHostel from './pages/student/Hostel'
 import StudentComplaints from './pages/student/Complaints'
+import StudentAssistant from './pages/student/Assistant'
+import FacultyAssistant from './pages/faculty/Assistant'
 import FacultyDashboard from './pages/faculty/Dashboard'
 import FacultyMarkAttendance from './pages/faculty/MarkAttendance'
 import FacultyCourses from './pages/faculty/Courses'
@@ -50,6 +52,7 @@ export default function App() {
         <Route path="announcements" element={<StudentAnnouncements />} />
         <Route path="hostel" element={<StudentHostel />} />
         <Route path="complaints" element={<StudentComplaints />} />
+        <Route path="assistant" element={<StudentAssistant />} />
         <Route path="*" element={<Navigate to="/student/dashboard" replace />} />
       </Route>
       <Route
@@ -64,6 +67,7 @@ export default function App() {
         <Route path="announcements" element={<FacultyAnnouncements />} />
         <Route path="timetable" element={<FacultyTimetable />} />
         <Route path="insights" element={<FacultyInsights />} />
+        <Route path="assistant" element={<FacultyAssistant />} />
         <Route path="*" element={<Navigate to="/faculty/dashboard" replace />} />
       </Route>
       <Route
@@ -87,4 +91,5 @@ export default function App() {
     </Routes>
   )
 }
+
 

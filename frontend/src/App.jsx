@@ -13,6 +13,8 @@ import StudentResults from './pages/student/Results'
 import StudentAnnouncements from './pages/student/Announcements'
 import StudentHostel from './pages/student/Hostel'
 import StudentComplaints from './pages/student/Complaints'
+import StudentAssistant from './pages/student/Assistant'
+import FacultyAssistant from './pages/faculty/Assistant'
 import FacultyDashboard from './pages/faculty/Dashboard'
 import FacultyMarkAttendance from './pages/faculty/MarkAttendance'
 import FacultyCourses from './pages/faculty/Courses'
@@ -22,6 +24,10 @@ import FacultyTimetable from './pages/faculty/Timetable'
 import FacultyInsights from './pages/faculty/Insights'
 import HostelDashboard from './pages/hostel/Dashboard'
 import HostelApplications from './pages/hostel/Applications'
+import HostelRooms from './pages/hostel/Rooms'
+import HostelAllocation from './pages/hostel/Allocation'
+import HostelComplaints from './pages/hostel/Complaints'
+import HostelAnnouncements from './pages/hostel/Announcements'
 
 function Home() {
   const { token, role } = useAuth()
@@ -46,6 +52,7 @@ export default function App() {
         <Route path="announcements" element={<StudentAnnouncements />} />
         <Route path="hostel" element={<StudentHostel />} />
         <Route path="complaints" element={<StudentComplaints />} />
+        <Route path="assistant" element={<StudentAssistant />} />
         <Route path="*" element={<Navigate to="/student/dashboard" replace />} />
       </Route>
       <Route
@@ -60,6 +67,7 @@ export default function App() {
         <Route path="announcements" element={<FacultyAnnouncements />} />
         <Route path="timetable" element={<FacultyTimetable />} />
         <Route path="insights" element={<FacultyInsights />} />
+        <Route path="assistant" element={<FacultyAssistant />} />
         <Route path="*" element={<Navigate to="/faculty/dashboard" replace />} />
       </Route>
       <Route
@@ -69,6 +77,10 @@ export default function App() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<HostelDashboard />} />
         <Route path="applications" element={<HostelApplications />} />
+        <Route path="rooms" element={<HostelRooms />} />
+        <Route path="allocation" element={<HostelAllocation />} />
+        <Route path="complaints" element={<HostelComplaints />} />
+        <Route path="announcements" element={<HostelAnnouncements />} />
         <Route path="*" element={<Navigate to="/hostel/dashboard" replace />} />
       </Route>
       <Route
@@ -79,3 +91,5 @@ export default function App() {
     </Routes>
   )
 }
+
+

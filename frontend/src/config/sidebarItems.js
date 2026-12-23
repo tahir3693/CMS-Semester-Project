@@ -10,6 +10,7 @@ export const SIDEBAR_ITEMS = {
     { label: 'Announcements', path: '/student/announcements' },
     { label: 'Hostel', path: '/student/hostel' },
     { label: 'Complaints', path: '/student/complaints' },
+    { label: 'Assistant', path: '/student/assistant' },
   ],
   faculty: [
     { label: 'Dashboard', path: '/faculty/dashboard' },
@@ -19,10 +20,15 @@ export const SIDEBAR_ITEMS = {
     { label: 'Announcements', path: '/faculty/announcements' },
     { label: 'Timetable', path: '/faculty/timetable' },
     { label: 'Insights', path: '/faculty/insights' },
+    { label: 'Assistant', path: '/faculty/assistant' },
   ],
   hostel_admin: [
     { label: 'Dashboard', path: '/hostel/dashboard' },
     { label: 'Applications', path: '/hostel/applications' },
+    { label: 'Rooms', path: '/hostel/rooms' },
+    { label: 'Allocation', path: '/hostel/allocation' },
+    { label: 'Complaints', path: '/hostel/complaints' },
+    { label: 'Announcements', path: '/hostel/announcements' },
   ],
 }
 
@@ -35,3 +41,5 @@ export const PORTAL_TITLES = {
 export function sidebarItemsFor(role) {
   return SIDEBAR_ITEMS[role] ?? []
 }
+
+

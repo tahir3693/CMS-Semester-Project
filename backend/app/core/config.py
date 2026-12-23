@@ -30,7 +30,9 @@ class Settings(BaseSettings):
     database_url: str
     jwt_secret: str
     jwt_expire_minutes: int = 60
-    gemini_api_key: str
+    # Empty key is allowed: the AI assistant then returns its fallback message.
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
 
     model_config = SettingsConfigDict(
         env_file=ROOT_ENV_PATH,

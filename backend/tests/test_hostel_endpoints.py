@@ -139,10 +139,29 @@ def test_dashboard_counts(client, db_session, users, auth_headers):
         "available_beds",
         "pending_applications",
         "open_complaints",
+        "total_beds",
+        "occupied_beds",
+        "unavailable_beds",
+        "in_progress_complaints",
+        "approved_unallocated_applications",
     }
     assert after["total_rooms"] - before["total_rooms"] == 2
-    # inactive allocation does not block bed; only beds[0] is unavailable
+    # inactive allocation does not block bed; only beds[0] is occupied
     assert after["available_beds"] - before["available_beds"] == 2
+    assert after["total_beds"] - before["total_beds"] == 3
+    assert after["occupied_beds"] - before["occupied_beds"] == 1
+    assert after["unavailable_beds"] - before["unavailable_beds"] == 0
+    assert (
+        after["total_beds"]
+        == after["available_beds"] + after["occupied_beds"] + after["unavailable_beds"]
+    )
+    assert after["in_progress_complaints"] - before["in_progress_complaints"] == 1
+    # the only approved application has an active allocation
+    assert (
+        after["approved_unallocated_applications"]
+        - before["approved_unallocated_applications"]
+        == 0
+    )
     assert after["pending_applications"] - before["pending_applications"] == 2
     assert after["open_complaints"] - before["open_complaints"] == 2
 

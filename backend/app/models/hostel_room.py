@@ -14,3 +14,6 @@ class HostelRoom(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     room_number: Mapped[str] = mapped_column(String(20), nullable=False)
     capacity: Mapped[int] = mapped_column(Integer, nullable=False)
+    building: Mapped[str] = mapped_column(
+        String(50), nullable=False, server_default="Main"
+    )

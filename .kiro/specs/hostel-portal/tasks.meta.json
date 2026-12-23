@@ -1,0 +1,1629 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Update SQLAlchemy models": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405664051
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405684809
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405761917
+      }
+    ],
+    "1.2 Write Alembic migration `backend/alembic/versions/0005_hostel_portal.py`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405664247
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405768437
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405937634
+      }
+    ],
+    "1.3 Write migration tests": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405664359
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405944355
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797406240013
+      }
+    ],
+    "2.1 Extend `backend/app/schemas/hostel.py`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405664449
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405768783
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405938044
+      }
+    ],
+    "3.1 Implement room/bed service functions in `backend/app/services/hostel.py`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405664578
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405944830
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797406238299
+      }
+    ],
+    "3.2 Add room and bed endpoints to `backend/app/routers/hostel.py`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405664728
+      },
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797406246776
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797406625288
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797406639597
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797406909944
+      }
+    ],
+    "3.3.1 **Property 3: Creating a room always starts at zero occupancy** — **Validates: Requirements 3.1**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405664812
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797406917280
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407294170
+      }
+    ],
+    "3.3.2 **Property 4: Duplicate room number is always rejected** — **Validates: Requirements 3.2**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405664896
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797406917945
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407294333
+      }
+    ],
+    "3.3.3 **Property 5: Partial room update changes only the supplied fields** — **Validates: Requirements 3.3**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405664984
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797406919261
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407295251
+      }
+    ],
+    "3.3.4 **Property 6: Capacity cannot drop below beds or occupancy** — **Validates: Requirements 3.4, 3.5**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405665068
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797406920107
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407296304
+      }
+    ],
+    "3.3.5 **Property 7: Creating a bed always starts available** — **Validates: Requirements 4.1**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405665159
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797406920557
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407296980
+      }
+    ],
+    "3.3.6 **Property 8: A room never gains more beds than its capacity** — **Validates: Requirements 4.2**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405665242
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407306884
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407977333
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407977921
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407989099
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408230638
+      }
+    ],
+    "3.3.7 **Property 9: Bed labels are unique within a room, not globally** — **Validates: Requirements 4.3**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405665325
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407307112
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407464141
+      }
+    ],
+    "3.3.8 **Property 10: Partial bed update changes only the supplied fields** — **Validates: Requirements 4.4**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405665406
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407307314
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407977492
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407978113
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407990192
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408502426
+      }
+    ],
+    "3.3.9 **Property 11: An actively allocated bed cannot be marked unavailable** — **Validates: Requirements 4.5**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405665502
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407308032
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407977612
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407978237
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407991011
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408231527
+      }
+    ],
+    "3.3.10 **Property 12: Room list is always sorted by building, room number, id** — **Validates: Requirements 5.1**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405665607
+      },
+      {
+        "executionId": "31d0287f-9e99-448b-9a70-6e7829434a79",
+        "chatSessionId": "sess_0aafa1f4-2b00-4cf1-950c-ab834bdab734",
+        "timestamp": 1797407308960
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407977737
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407978373
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407992119
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408232291
+      }
+    ],
+    "3.3.11 **Property 13: Room and bed counts always match derived Bed_Status** — **Validates: Requirements 5.2, 5.3, 5.4**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405665712
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797407993024
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408233098
+      }
+    ],
+    "3.3.12 **Property 14: Filters narrow results to exactly the matching subset** (rooms part) — **Validates: Requirements 5.5, 5.6**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405665935
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408234236
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408440618
+      }
+    ],
+    "3.3.13 **Property 15: Single-room view matches its list entry** — **Validates: Requirements 5.8**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666036
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408235059
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408441427
+      }
+    ],
+    "3.4 Write unit tests for room and bed edge cases": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666121
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408235729
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408442175
+      }
+    ],
+    "4. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666208
+      },
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408507745
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439724546
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439745690
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797442995017
+      }
+    ],
+    "5.1 Implement allocation service functions in `backend/app/services/hostel.py`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666291
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439726502
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797443002983
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797443414012
+      }
+    ],
+    "5.2 Add application detail and allocation endpoints to the router": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666373
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439726693
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797443421601
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797443771173
+      }
+    ],
+    "5.3.1 **Property 16: Application detail reports the correct allocation summary** — **Validates: Requirements 6.1**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666462
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439727009
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797443787192
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797444752188
+      }
+    ],
+    "5.3.2 **Property 17: A valid allocation request always succeeds and is reported correctly** — **Validates: Requirements 7.2**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666541
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439727306
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797443788444
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797444753013
+      }
+    ],
+    "5.3.3 **Property 18: Every allocation precondition violation is rejected without side effects** — **Validates: Requirements 7.4, 7.5, 7.6, 7.7, 7.8, 7.9**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666631
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439727449
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797443788961
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797444753705
+      }
+    ],
+    "5.3.4 **Property 20: Occupancy and allocation invariants hold after any allocate/release sequence** (stateful test, also asserts dashboard invariant) — **Validates: Requirements 7.14, 11.5**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666734
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439727597
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797443790063
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797444754766
+      }
+    ],
+    "5.3.5 **Property 21: Listing allocations is ordered and projected correctly** — **Validates: Requirements 8.1**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666839
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439727740
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797443790662
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797444755646
+      }
+    ],
+    "5.3.6 **Property 22: Releasing an Active_Allocation updates its state and the bed's reported status** — **Validates: Requirements 8.3, 8.4**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405666928
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439727993
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797444757107
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445223404
+      }
+    ],
+    "5.3.7 **Property 23: An already-released allocation cannot be released again** — **Validates: Requirements 8.6**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405667016
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439728138
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797444757462
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445224976
+      }
+    ],
+    "5.3.8 **Property 24: Release then re-allocate creates a new row and keeps history** — **Validates: Requirements 8.8**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405667194
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439728293
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797444758620
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445225156
+      }
+    ],
+    "5.3.9 **Property 14: Filters narrow results** (allocations `active` filter) — **Validates: Requirements 8.2**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405667276
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439728450
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797444759642
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445226530
+      }
+    ],
+    "5.4 Write allocation unit and concurrency tests": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405667398
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439728635
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797444759861
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445226932
+      }
+    ],
+    "6.1 Implement complaint and announcement service functions": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405667602
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439728795
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445234757
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445353898
+      }
+    ],
+    "6.2 Add complaint and announcement endpoints to the router": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405667709
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439728942
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445355106
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445892279
+      }
+    ],
+    "6.3.1 **Property 25: Complaint list is ordered and projected correctly** — **Validates: Requirements 9.1, 9.2**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405667820
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439729077
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445901302
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446247515
+      }
+    ],
+    "6.3.2 **Property 26: Assigning a complaint changes only the assignee** — **Validates: Requirements 9.5, 9.6**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405667916
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439729217
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445902286
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446248476
+      }
+    ],
+    "6.3.3 **Property 27: An invalid assignee is always rejected without side effects** — **Validates: Requirements 9.7**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668010
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439729330
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445903237
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446249265
+      }
+    ],
+    "6.3.4 **Property 28: Complaint status transitions follow the fixed workflow** — **Validates: Requirements 9.8, 9.9, 9.10, 9.11**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668114
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439729449
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445904216
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446250350
+      }
+    ],
+    "6.3.5 **Property 29: A complaint's status change is immediately visible to the student** — **Validates: Requirements 9.14**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668213
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439729567
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445904501
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446251416
+      }
+    ],
+    "6.3.6 **Property 14: Filters narrow results** (complaints `status` filter) — **Validates: Requirements 9.3**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668307
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439729699
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446252504
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446566305
+      }
+    ],
+    "6.3.7 **Property 30: A valid hostel announcement is created with a derived author and no course** — **Validates: Requirements 10.1, 10.5**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668408
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439729828
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446254092
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446566620
+      }
+    ],
+    "6.3.8 **Property 31: Hostel announcement list is ordered correctly and visible to students** — **Validates: Requirements 10.2, 10.3**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668504
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439729953
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446254437
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446567528
+      }
+    ],
+    "6.3.9 **Property 32: Invalid announcement text is always rejected without side effects** — **Validates: Requirements 10.4**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668610
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439730083
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446255192
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446568738
+      }
+    ],
+    "7.1 Extend `build_hostel_dashboard`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668694
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439730249
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446569355
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482800121
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482820714
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797483898057
+      }
+    ],
+    "7.2.1 **Property 33: Approved-unallocated count matches applications with no active allocation** — **Validates: Requirements 11.3**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668785
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439730429
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482800597
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797483904119
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484055582
+      }
+    ],
+    "7.2.2 **Property 34: Total beds equals the sum of the three status counts** — **Validates: Requirements 11.5**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668869
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439730551
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482801244
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797483904825
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484057136
+      }
+    ],
+    "7.2.3 **Property 35: Dashboard counts move by exactly one on allocate and release** — **Validates: Requirements 11.6, 11.7**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405668951
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439730666
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482801622
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797483905861
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484057595
+      }
+    ],
+    "7.2.4 **Property 36: The dashboard never drifts from the database** — **Validates: Requirements 11.8, 11.9**": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669041
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439730782
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482801906
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797483906652
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484058163
+      }
+    ],
+    "7.2.5 Unit test dashboard counts after allocation, release, bed creation, bed marked unavailable, application review and complaint status change — _Requirements: 14.9_": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669126
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439730884
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482802014
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797483907324
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484059796
+      }
+    ],
+    "8.1 Write permission tests for every new endpoint": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669226
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439731003
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482802229
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484060805
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484243051
+      }
+    ],
+    "9. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669320
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439731157
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482802342
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484248527
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484579876
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484590087
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488560067
+      }
+    ],
+    "10.1 Extend `backend/seed.py` idempotently": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669402
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439731284
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482802438
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484581799
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488570173
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488852565
+      }
+    ],
+    "10.2 Write seed idempotence test": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669494
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439731533
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482802536
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484582107
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488859997
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489111635
+      }
+    ],
+    "11.1 Register routes and sidebar entries": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669577
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439731682
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482802640
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484582443
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488572389
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488851776
+      }
+    ],
+    "11.2 Build `Rooms.jsx`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669661
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439731886
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482802745
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484582668
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488861947
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489112330
+      }
+    ],
+    "11.3 Build `Allocation.jsx`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669760
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439732044
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482802845
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484582809
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488863736
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489114276
+      }
+    ],
+    "11.4 Build `Complaints.jsx`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669846
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439732184
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482803038
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484582930
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488866476
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489114838
+      }
+    ],
+    "11.5 Build `Announcements.jsx`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405669934
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439732334
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482803156
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484583038
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488868715
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489115138
+      }
+    ],
+    "11.6 Update `Applications.jsx` with a detail view": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405670010
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439732469
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482803270
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484583140
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488903082
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489115530
+      }
+    ],
+    "11.7 Write Vitest tests for the new pages": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405670214
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439732614
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482803384
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484583245
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489122010
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489403181
+      }
+    ],
+    "12.1 Update `docs/diagrams/er-diagram.md`": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405670300
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439732771
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482803495
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484583369
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488573903
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488852113
+      }
+    ],
+    "13. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405670382
+      },
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797439732908
+      },
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797482803588
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797484583527
+      },
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489409639
+      },
+      {
+        "executionId": "f83c0357-f44d-4c8e-b1da-bf5f87444330",
+        "chatSessionId": "sess_9f82fd47-af18-4b76-a31d-875111862eb0",
+        "timestamp": 1797515049217
+      }
+    ],
+    "2. Pydantic schemas": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797405938365
+      }
+    ],
+    "1. Models and migration": [
+      {
+        "executionId": "fc19fb7e-0877-42d2-83dd-6cb464879723",
+        "chatSessionId": "sess_39ed3584-abe2-46b1-86b2-e1b0dee860a4",
+        "timestamp": 1797406241278
+      }
+    ],
+    "3.3 Write property tests for rooms and beds": [
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408502515
+      }
+    ],
+    "3. Room and bed management": [
+      {
+        "executionId": "fc68ef21-9267-4822-8009-cb15e67638c7",
+        "chatSessionId": "sess_e28d605e-cb39-492f-bc32-5c346ccbe50e",
+        "timestamp": 1797408502717
+      }
+    ],
+    "5.3 Write property tests for allocation": [
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445226668
+      }
+    ],
+    "5. Application detail and allocation": [
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797445227081
+      }
+    ],
+    "6.3 Write property tests for complaints and announcements": [
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446568945
+      }
+    ],
+    "6. Complaints and hostel announcements": [
+      {
+        "executionId": "34f7660a-8581-47cd-b7b7-fabe2da13c98",
+        "chatSessionId": "sess_af973436-dd19-475c-916c-3808dfc876da",
+        "timestamp": 1797446569027
+      }
+    ],
+    "7.2 Write property and unit tests for the dashboard": [
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484060143
+      }
+    ],
+    "7. Extended dashboard": [
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484060435
+      }
+    ],
+    "8. Access control tests": [
+      {
+        "executionId": "d1277a4c-ffb2-4943-a753-98269414d618",
+        "chatSessionId": "sess_7d4ccdda-b70a-490a-953b-f4d9c8de7dfd",
+        "timestamp": 1797484243130
+      }
+    ],
+    "12. Update ER diagram": [
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797488852258
+      }
+    ],
+    "10. Seed data": [
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489111819
+      }
+    ],
+    "11. Frontend hostel pages": [
+      {
+        "executionId": "0a455a6c-9614-459e-be0e-1185e43e2c63",
+        "chatSessionId": "sess_49155f63-9f00-4f13-9604-319a40fe1266",
+        "timestamp": 1797489403302
+      }
+    ]
+  }
+}

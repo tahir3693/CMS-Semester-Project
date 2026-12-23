@@ -268,6 +268,43 @@ def users(db_session):
     return result
 
 
+class FakeGeminiClient:
+    """Test double for ``GeminiClient``: records every call, never hits the network.
+
+    ``reply`` is returned from ``generate``; if ``error`` is set it is raised instead.
+    """
+
+    def __init__(self, reply="Fake assistant reply.", error=None):
+        self.reply = reply
+        self.error = error
+        self.calls = []  # list of dicts: system_prompt, context_json, question
+
+    def generate(self, system_prompt, context_json, question):
+        self.calls.append(
+            {"system_prompt": system_prompt, "context_json": context_json, "question": question}
+        )
+        if self.error is not None:
+            raise self.error
+        return self.reply
+
+
+@pytest.fixture
+def fake_gemini(client):
+    """Override ``get_gemini_client`` with a ``FakeGeminiClient`` and return it.
+
+    Tweak ``fake_gemini.reply`` / ``fake_gemini.error`` inside a test as needed.
+    """
+    from app.ai.assistant import get_gemini_client
+    from app.main import app
+
+    fake = FakeGeminiClient()
+    app.dependency_overrides[get_gemini_client] = lambda: fake
+    try:
+        yield fake
+    finally:
+        app.dependency_overrides.pop(get_gemini_client, None)
+
+
 @pytest.fixture
 def get_token(client):
     """Helper: ``get_token(email, password=TEST_PASSWORD)`` -> JWT via the login endpoint."""

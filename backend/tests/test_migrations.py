@@ -112,6 +112,11 @@ REV_0003_COLUMNS = {
     "complaints": {"created_at"},
 }
 REV_0004_COLUMNS = {"students": {"semester"}}
+REV_0005_COLUMNS = {
+    "hostel_rooms": {"building"},
+    "hostel_beds": {"is_unavailable"},
+    "complaints": {"assigned_to_user_id", "resolved_at", "resolution_note"},
+}
 ACTIVE_INDEX = "uq_hostel_applications_active_student_id"
 ROOM_TYPE_CK = "ck_hostel_applications_preferred_room_type"
 
@@ -127,7 +132,8 @@ def test_revision_0002_upgrade_and_downgrade(migrated_engine):
     before_marks = _columns(migrated_engine, "marks")
     before_apps = _columns(migrated_engine, "hostel_applications")
     before_students = _columns(migrated_engine, "students") - REV_0004_COLUMNS["students"]
-    before_complaints = _columns(migrated_engine, "complaints")
+    # Head is 0005; its complaint columns are removed by the downgrade below.
+    before_complaints = _columns(migrated_engine, "complaints") - REV_0005_COLUMNS["complaints"]
     for table, cols in NEW_COLUMNS.items():
         assert cols <= _columns(migrated_engine, table)
 
@@ -197,9 +203,12 @@ def test_revision_0003_upgrade_adds_objects(migrated_engine):
 
 def test_revision_0003_backfill_and_downgrade(migrated_engine):
     cfg = Config(str(BACKEND_DIR / "alembic.ini"))
-    # Head is 0004; its added column is not part of the 0003 snapshot.
+    # Head is 0005; columns added by 0004/0005 are not part of the 0003 snapshot.
     snapshot = {
-        t: _columns(migrated_engine, t) - REV_0004_COLUMNS.get(t, set()) for t in REV_0003_COLUMNS
+        t: _columns(migrated_engine, t)
+        - REV_0004_COLUMNS.get(t, set())
+        - REV_0005_COLUMNS.get(t, set())
+        for t in REV_0003_COLUMNS
     }
     app_indexes = _index_names(migrated_engine, "hostel_applications")
     app_checks = _check_names(migrated_engine, "hostel_applications")
@@ -327,6 +336,85 @@ def test_revision_0004_upgrade_downgrade_preserves_rows(migrated_engine):
         command.upgrade(cfg, "head")
         with migrated_engine.begin() as c:
             c.execute(text("DELETE FROM marks"))
+            c.execute(text("DELETE FROM courses"))
+            c.execute(text("DELETE FROM students"))
+            c.execute(text("DELETE FROM faculty"))
+            c.execute(text("DELETE FROM users"))
+
+
+# ---------------------------------------------------------------------------
+# Revision 0005: hostel portal columns and one-active-allocation index
+# (Requirements 2.6, 2.7, 14.10)
+# ---------------------------------------------------------------------------
+ACTIVE_ALLOC_INDEX = "uq_hostel_allocations_active_application_id"
+FK_COMPLAINT_ASSIGNEE = "fk_complaints_assigned_to_user_id_users"
+
+
+def _fk_names(engine, table):
+    return {f["name"] for f in inspect(engine).get_foreign_keys(table)}
+
+
+def test_revision_0005_upgrade_downgrade_preserves_rows(migrated_engine):
+    cfg = Config(str(BACKEND_DIR / "alembic.ini"))
+    snapshot = {t: _columns(migrated_engine, t) for t in REV_0005_COLUMNS}
+    try:
+        # Head objects exist.
+        assert ACTIVE_ALLOC_INDEX in _index_names(migrated_engine, "hostel_allocations")
+        assert FK_COMPLAINT_ASSIGNEE in _fk_names(migrated_engine, "complaints")
+
+        command.downgrade(cfg, "0004")
+        for table, cols in REV_0005_COLUMNS.items():
+            assert _columns(migrated_engine, table) == snapshot[table] - cols
+        assert ACTIVE_ALLOC_INDEX not in _index_names(migrated_engine, "hostel_allocations")
+        assert FK_COMPLAINT_ASSIGNEE not in _fk_names(migrated_engine, "complaints")
+
+        # Rows that exist before 0005.
+        with migrated_engine.begin() as c:
+            student, _ = _seed_base(c)
+            room = _one(c, "INSERT INTO hostel_rooms (room_number, capacity) VALUES ('101', 1) RETURNING id")
+            bed = _one(c, "INSERT INTO hostel_beds (room_id, bed_label) VALUES (:r, 'A') RETURNING id", r=room)
+            app_id = _one(c, "INSERT INTO hostel_applications (student_id, status) "
+                             "VALUES (:s, 'approved') RETURNING id", s=student)
+            c.execute(text("INSERT INTO hostel_allocations (application_id, bed_id, active) "
+                           "VALUES (:a, :b, true)"), {"a": app_id, "b": bed})
+            c.execute(text("INSERT INTO complaints (student_id, description) VALUES (:s, 'd')"),
+                      {"s": student})
+
+        command.upgrade(cfg, "0005")
+        for table in REV_0005_COLUMNS:
+            assert _columns(migrated_engine, table) == snapshot[table]
+        assert ACTIVE_ALLOC_INDEX in _index_names(migrated_engine, "hostel_allocations")
+        assert FK_COMPLAINT_ASSIGNEE in _fk_names(migrated_engine, "complaints")
+        with migrated_engine.connect() as c:
+            room_row = c.execute(text("SELECT room_number, capacity, building FROM hostel_rooms")).one()
+            bed_row = c.execute(text("SELECT bed_label, is_unavailable FROM hostel_beds")).one()
+            comp = c.execute(text(
+                "SELECT description, assigned_to_user_id, resolved_at, resolution_note FROM complaints"
+            )).one()
+            assert c.execute(text("SELECT count(*) FROM hostel_allocations")).scalar_one() == 1
+        assert (room_row.room_number, room_row.capacity, room_row.building) == ("101", 1, "Main")
+        assert (bed_row.bed_label, bed_row.is_unavailable) == ("A", False)
+        assert comp.description == "d"
+        assert comp.assigned_to_user_id is None
+        assert comp.resolved_at is None
+        assert comp.resolution_note is None
+
+        # Downgrade removes the columns and index but keeps the rows.
+        command.downgrade(cfg, "0004")
+        for table, cols in REV_0005_COLUMNS.items():
+            assert _columns(migrated_engine, table) == snapshot[table] - cols
+        assert ACTIVE_ALLOC_INDEX not in _index_names(migrated_engine, "hostel_allocations")
+        with migrated_engine.connect() as c:
+            for table in ("hostel_rooms", "hostel_beds", "complaints", "hostel_allocations"):
+                assert c.execute(text(f"SELECT count(*) FROM {table}")).scalar_one() == 1
+    finally:
+        command.upgrade(cfg, "head")
+        with migrated_engine.begin() as c:
+            c.execute(text("DELETE FROM complaints"))
+            c.execute(text("DELETE FROM hostel_allocations"))
+            c.execute(text("DELETE FROM hostel_applications"))
+            c.execute(text("DELETE FROM hostel_beds"))
+            c.execute(text("DELETE FROM hostel_rooms"))
             c.execute(text("DELETE FROM courses"))
             c.execute(text("DELETE FROM students"))
             c.execute(text("DELETE FROM faculty"))

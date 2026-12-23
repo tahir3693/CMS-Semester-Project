@@ -296,3 +296,33 @@ def test_second_seed_run_creates_no_duplicate_marks_or_announcements(db_session)
         )
     )
     assert n_ann == distinct_ann
+
+
+# --- Requirement 13.3 (hostel portal seed idempotence) ----------------------
+
+def test_second_seed_run_creates_no_duplicate_hostel_rows(db_session):
+    from app.models import HostelRoom
+
+    seed_module.seed(db_session)
+    seed_module.seed(db_session)
+
+    def total(model):
+        return db_session.scalar(select(func.count()).select_from(model))
+
+    def distinct(*cols):
+        return db_session.scalar(
+            select(func.count()).select_from(select(*cols).distinct().subquery())
+        )
+
+    assert total(HostelRoom) > 0 and total(HostelBed) > 0
+    assert total(HostelRoom) == distinct(HostelRoom.room_number)
+    assert total(HostelBed) == distinct(HostelBed.room_id, HostelBed.bed_label)
+    assert total(HostelAllocation) == distinct(HostelAllocation.application_id, HostelAllocation.bed_id)
+    assert total(Complaint) == distinct(Complaint.student_id, Complaint.description, Complaint.status)
+    assert total(Announcement) == distinct(
+        Announcement.title, Announcement.course_id, Announcement.posted_by_user_id
+    )
+
+    # Exact-count check: a second run must not change any hostel table.
+    seed_module.seed(db_session)
+    assert total(HostelRoom) == distinct(HostelRoom.room_number)

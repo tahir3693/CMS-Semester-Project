@@ -1,4 +1,4 @@
-"""Idempotent seed script. All data is fictional.
+﻿"""Idempotent seed script. All data is fictional.
 
 Run from ``backend/`` with the venv active:  ``python seed.py``
 
@@ -49,7 +49,14 @@ COURSES = [  # (code, title, faculty index)
 ]
 NOT_ENROLLED_CODE = "CS501"  # the first demo student is deliberately not enrolled here
 BASE_TS = datetime(2026, 9, 1, 9, 0, tzinfo=timezone.utc)
-ROOMS = [("A-101", 2), ("A-102", 2), ("B-201", 3)]
+# (building, room number, bed labels); capacity always equals the number of beds.
+ROOMS = [
+    ("Block A", "A-101", ["Bed-1", "Bed-2"]),
+    ("Block A", "A-102", ["Bed-1", "Bed-2"]),
+    ("Block B", "B-201", ["Bed-1", "Bed-2", "Bed-3"]),
+    ("Block B", "B-202", ["Bed-1", "Bed-2"]),
+]
+UNAVAILABLE_BEDS = {("B-202", "Bed-2")}  # under maintenance
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday"]
 
 
@@ -193,19 +200,29 @@ def seed(db: Session) -> None:
                 {"end_time": time(10 + ci, 30)},
             )
 
-    # Hostel rooms and beds.
-    beds = []
-    for number, cap in ROOMS:
-        room = _get_or_create(db, HostelRoom, {"room_number": number}, {"capacity": cap})
-        for b in range(1, cap + 1):
-            beds.append(_get_or_create(db, HostelBed, {"room_id": room.id, "bed_label": f"Bed-{b}"}))
+    # Hostel rooms and beds (capacity == number of beds, two buildings).
+    beds = {}
+    for building, number, labels in ROOMS:
+        room = _get_or_create(db, HostelRoom, {"room_number": number}, {"capacity": len(labels)})
+        room.building, room.capacity = building, len(labels)
+        for label in labels:
+            bed = _get_or_create(db, HostelBed, {"room_id": room.id, "bed_label": label})
+            bed.is_unavailable = (number, label) in UNAVAILABLE_BEDS
+            beds[(number, label)] = bed
+    db.flush()
 
-    # Hostel applications: one approved and allocated, one pending, one rejected (with reason).
-    for s, status, room_type in (
-        (students[0], "approved", "double"),
-        (students[1], "pending", "single"),
-        (students[2], "rejected", "shared"),
+    # Hostel applications: (student, status, room type, bed to allocate or None).
+    #  student 0: approved + allocated; 1: pending; 2: rejected (with reason);
+    #  3: approved + allocated; 4: approved, not yet allocated.
+    applications = {}
+    for si, status, room_type, bed_key in (
+        (0, "approved", "double", ("A-101", "Bed-1")),
+        (1, "pending", "single", None),
+        (2, "rejected", "shared", None),
+        (3, "approved", "double", ("A-102", "Bed-1")),
+        (4, "approved", "single", None),
     ):
+        s = students[si]
         app = db.scalar(select(HostelApplication).where(HostelApplication.student_id == s.id))
         if app is None:
             app = HostelApplication(student_id=s.id, status=status, preferred_room_type=room_type)
@@ -214,18 +231,24 @@ def seed(db: Session) -> None:
         app.preferred_room_type = room_type
         if status == "rejected":
             app.rejection_reason = "Room capacity is full for the current semester."
-        if status == "approved":
-            _get_or_create(db, HostelAllocation, {"application_id": app.id}, {"bed_id": beds[0].id})
+        if bed_key is not None:
+            _get_or_create(db, HostelAllocation, {"application_id": app.id}, {"bed_id": beds[bed_key].id})
+        applications[si] = app
 
-    _get_or_create(
-        db, Complaint, {"student_id": students[0].id, "description": "Ceiling fan in room A-101 is not working."},
-        {"status": "open"},
-    )
-    _get_or_create(
-        db, Complaint, {"student_id": students[0].id, "description": "Corridor light flickers at night."},
-        {"status": "resolved"},
-    )
-
+    # Complaints: one per status, only for students with an active allocation.
+    hostel_admin = accounts["hostel@cms.example.test"]
+    resolved_at = BASE_TS + timedelta(days=7)
+    for si, text, status, assignee, note in (
+        (0, "Ceiling fan in room A-101 is not working.", "open", None, None),
+        (0, "Corridor light flickers at night.", "resolved", None, "Light fitting replaced."),
+        (3, "Water leaks from the tap in room A-102.", "in_progress", hostel_admin, None),
+    ):
+        c = _get_or_create(db, Complaint, {"student_id": students[si].id, "description": text}, {"status": status})
+        c.status = status
+        c.assigned_to_user_id = assignee.id if assignee else None
+        c.resolved_at = resolved_at if status == "resolved" else None
+        c.resolution_note = note
+    db.flush()
     # Announcements: one per course (by faculty) and one hostel notice, distinct created_at.
     for ci, c in enumerate(courses):
         owner = next(f for f in faculty if f.id == c.faculty_id)

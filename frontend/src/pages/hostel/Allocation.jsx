@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react'
 import DataTable from '../../components/DataTable'
 import ResourceState from '../../components/ResourceState'
+import SubmitButton from '../../components/SubmitButton'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -126,7 +127,7 @@ export default function HostelAllocation() {
 
       <ResourceState loading={loading} error={error} onRetry={reloadAll}>
         <form onSubmit={submit} className="mb-6 flex flex-wrap items-end gap-4">
-          <label className="text-sm text-gray-700">
+          <label className="min-w-0 text-sm text-gray-700">
             Approved application
             <select
               value={applicationId}
@@ -141,7 +142,7 @@ export default function HostelAllocation() {
               ))}
             </select>
           </label>
-          <label className="text-sm text-gray-700">
+          <label className="min-w-0 text-sm text-gray-700">
             Available bed
             <select
               value={bedId}
@@ -156,13 +157,13 @@ export default function HostelAllocation() {
               ))}
             </select>
           </label>
-          <button
-            type="submit"
-            disabled={submitting || !applicationId || !bedId}
-            className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-700 disabled:opacity-50"
+          <SubmitButton
+            pending={submitting}
+            pendingLabel="Allocating..."
+            disabled={!applicationId || !bedId}
           >
             Allocate
-          </button>
+          </SubmitButton>
         </form>
         {unallocated.length === 0 && (
           <p className="mb-4 text-sm text-gray-500">No approved applications awaiting allocation.</p>

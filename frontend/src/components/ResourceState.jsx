@@ -1,9 +1,25 @@
+import EmptyState from './EmptyState'
+import { getErrorMessage } from '../utils/errorMessage'
+
+const RETRY_KINDS = new Set(['network', 'server', 'unknown'])
+
 /**
- * Renders loading, 403, or 5xx/network error state. Renders `children` when
- * there is nothing to show (not loading, no error). A 401 is handled by the
- * Axios interceptor (session cleared, redirect to /login).
+ * Renders loading, error or empty state, otherwise `children`.
+ * - 401: renders nothing (the Axios interceptor clears the session and redirects).
+ * - network, server, unknown errors: message plus a Retry button.
+ * - 403 and 404/422: message only.
+ * - `empty` (with no error): EmptyState using `emptyTitle` as the item name
+ *   ("No {emptyTitle} yet.") and `emptyHint`.
  */
-export default function ResourceState({ loading, error, onRetry, children = null }) {
+export default function ResourceState({
+  loading,
+  error,
+  onRetry,
+  empty = false,
+  emptyTitle = 'items',
+  emptyHint,
+  children = null,
+}) {
   if (loading) {
     return (
       <div role="status" className="flex items-center gap-2 p-6 text-slate-600">
@@ -14,27 +30,35 @@ export default function ResourceState({ loading, error, onRetry, children = null
   }
 
   if (error) {
-    const status = error.response?.status
-    if (status === 403) {
+    const { kind, message } = getErrorMessage(error)
+    if (kind === 'unauthorized') return null
+
+    if (kind === 'forbidden') {
       return (
         <div role="alert" className="rounded border border-amber-300 bg-amber-50 p-4 text-amber-800">
-          You do not have permission to view this.
+          {message}
         </div>
       )
     }
-    if (status === 401) return null
+
     return (
       <div role="alert" className="rounded border border-red-300 bg-red-50 p-4 text-red-800">
-        <p>Something went wrong. Please try again.</p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-2 rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700"
-        >
-          Retry
-        </button>
+        <p>{message}</p>
+        {RETRY_KINDS.has(kind) && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-2 rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700"
+          >
+            Retry
+          </button>
+        )}
       </div>
     )
+  }
+
+  if (empty) {
+    return <EmptyState itemName={emptyTitle} hint={emptyHint} />
   }
 
   return children

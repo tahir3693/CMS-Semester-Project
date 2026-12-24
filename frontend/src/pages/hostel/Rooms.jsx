@@ -1,5 +1,6 @@
 ﻿import { useState } from 'react'
 import ResourceState from '../../components/ResourceState'
+import SubmitButton from '../../components/SubmitButton'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -71,8 +72,6 @@ export default function HostelRooms() {
   }
 
   const inputClass = 'rounded border px-2 py-1 text-sm'
-  const primaryButton =
-    'rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700 disabled:opacity-50'
 
   return (
     <div>
@@ -129,9 +128,9 @@ export default function HostelRooms() {
                 className={`${inputClass} mt-1 block w-24`}
               />
             </label>
-            <button type="submit" disabled={busy} className={primaryButton}>
+            <SubmitButton pending={busy} pendingLabel="Saving...">
               Create room
-            </button>
+            </SubmitButton>
           </div>
         </form>
 
@@ -165,17 +164,22 @@ export default function HostelRooms() {
                 className={`${inputClass} mt-1 block`}
               />
             </label>
-            <button type="submit" disabled={busy} className={primaryButton}>
+            <SubmitButton pending={busy} pendingLabel="Saving...">
               Add bed
-            </button>
+            </SubmitButton>
           </div>
         </form>
       </div>
 
-      <ResourceState loading={loading} error={error} onRetry={reload}>
-        {rooms.length === 0 ? (
-          <p className="text-sm text-gray-600">No rooms found.</p>
-        ) : (
+      <ResourceState
+        loading={loading}
+        error={error}
+        onRetry={reload}
+        empty={rooms.length === 0}
+        emptyTitle="hostel rooms"
+        emptyHint="Use the Create room form above to add one."
+      >
+        {rooms.length > 0 && (
           <div className="overflow-x-auto rounded border bg-white">
             <table className="min-w-full text-left text-sm">
               <thead className="bg-gray-50 text-gray-700">
@@ -198,7 +202,7 @@ export default function HostelRooms() {
                       ) : (
                         <ul className="space-y-1">
                           {room.beds.map((bed) => (
-                            <li key={bed.id} className="flex flex-wrap items-center gap-2">
+                            <li key={bed.id} className="flex min-w-0 flex-wrap items-center gap-2">
                               <span>{bed.bed_label}</span>
                               <span
                                 className={`rounded px-2 py-0.5 text-xs ${STATUS_STYLES[bed.status] ?? ''}`}

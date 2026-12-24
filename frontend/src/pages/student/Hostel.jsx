@@ -2,6 +2,7 @@ import { useState } from 'react'
 import DashboardCard from '../../components/DashboardCard'
 import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
+import SubmitButton from '../../components/SubmitButton'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -59,7 +60,7 @@ export default function Hostel() {
             <DashboardCard title="Application status">
               {application ? (
                 <div className="space-y-2 text-sm text-gray-700">
-                  <p className="flex items-center gap-2">
+                  <p className="flex min-w-0 items-center gap-2">
                     <span>Status:</span>
                     <StatusBadge status={application.status} />
                   </p>
@@ -117,13 +118,9 @@ export default function Hostel() {
                       {submitError}
                     </p>
                   )}
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
-                  >
-                    {submitting ? 'Submitting...' : 'Submit application'}
-                  </button>
+                  <SubmitButton pending={submitting} pendingLabel="Submitting...">
+                    Submit application
+                  </SubmitButton>
                 </form>
               </DashboardCard>
             )}

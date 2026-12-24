@@ -61,6 +61,9 @@ def require_role(*roles: str) -> Callable[..., User]:
             )
         return user
 
+    # Markers used by the route inventory to detect role-guarded routes.
+    _guard.allowed_roles = frozenset(roles)
+    _guard.is_role_guard = True
     return _guard
 
 

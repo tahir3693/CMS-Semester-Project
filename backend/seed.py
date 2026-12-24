@@ -40,6 +40,13 @@ STUDENT_NAMES = [
     "Farhan Qureshi", "Gul Rukh", "Hira Sheikh", "Ibrahim Siddiqui", "Jawad Mirza",
 ]
 STUDENT_PASSWORD = "Student@12345"
+
+# Named demo records shared by tests and docs (all fictional).
+DEMO_APPLICANT_EMAIL = "student6@cms.example.test"  # no hostel application; applies in the demo
+DEMO_PENDING_EMAIL = "student2@cms.example.test"  # pending hostel application
+DEMO_FACULTY_EMAIL = "faculty1@cms.example.test"  # teaches CS101 (unpublished final mark)
+LOW_ATTENDANCE_STUDENT_INDEX = 9  # student10 ...
+LOW_ATTENDANCE_COURSE_CODE = "CS201"  # ... has 6 present of 10 classes (60%) here
 COURSES = [  # (code, title, faculty index)
     ("CS101", "Programming Fundamentals", 0),
     ("CS201", "Data Structures", 0),
@@ -97,7 +104,7 @@ def seed(db: Session) -> None:
         accounts[email] = _upsert_user(db, email, password, role, name)
 
     faculty = []
-    for email, dept in (("faculty1@cms.example.test", "Computer Science"),
+    for email, dept in ((DEMO_FACULTY_EMAIL, "Computer Science"),
                         ("faculty2@cms.example.test", "Software Engineering")):
         faculty.append(_get_or_create(db, Faculty, {"user_id": accounts[email].id}, {"department": dept}))
 
@@ -136,6 +143,8 @@ def seed(db: Session) -> None:
             for d in range(10):
                 if ci == 0:
                     status = {1: "absent", 2: "leave"}.get(d, "present")
+                elif si == LOW_ATTENDANCE_STUDENT_INDEX and c.code == LOW_ATTENDANCE_COURSE_CODE:
+                    status = "absent" if d < 4 else "present"  # 60%, below the 75% threshold
                 elif (d + si + ci) % (3 + si % 4) == 0:
                     status = "absent"
                 elif d == 9 and si % 5 == 0:

@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react'
 import DataTable from '../../components/DataTable'
 import ResourceState from '../../components/ResourceState'
+import SubmitButton from '../../components/SubmitButton'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -78,13 +79,9 @@ export default function HostelAnnouncements() {
             className="w-full rounded border px-2 py-1"
           />
         </div>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-700 disabled:opacity-50"
-        >
+        <SubmitButton pending={submitting} pendingLabel="Posting...">
           Post announcement
-        </button>
+        </SubmitButton>
       </form>
 
       {message && (

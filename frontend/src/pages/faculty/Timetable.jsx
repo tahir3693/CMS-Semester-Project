@@ -39,7 +39,7 @@ export default function Timetable() {
                       <span className="w-28 shrink-0 font-medium text-gray-700">
                         {formatTime(s.start_time)} - {formatTime(s.end_time)}
                       </span>
-                      <span className="text-gray-900">
+                      <span className="min-w-0 text-gray-900">
                         {s.course_code} - {s.course_title}
                       </span>
                     </li>

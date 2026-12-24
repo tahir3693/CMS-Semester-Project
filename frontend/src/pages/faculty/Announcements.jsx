@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import CourseSelect from '../../components/CourseSelect'
 import DashboardCard from '../../components/DashboardCard'
 import ResourceState from '../../components/ResourceState'
+import SubmitButton from '../../components/SubmitButton'
 import api from '../../services/api'
 
 const TITLE_MAX = 200
@@ -125,13 +126,9 @@ export default function Announcements() {
                   {success}
                 </p>
               )}
-              <button
-                type="submit"
-                disabled={posting}
-                className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
-              >
-                {posting ? 'Posting...' : 'Post announcement'}
-              </button>
+              <SubmitButton pending={posting} pendingLabel="Posting...">
+                Post announcement
+              </SubmitButton>
             </form>
           </DashboardCard>
 

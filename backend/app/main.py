@@ -14,10 +14,13 @@ API_PREFIX = "/api/v1"
 VITE_DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
 def get_cors_origins() -> list[str]:
-    """Read CORS_ORIGINS (comma-separated); fall back to the Vite dev origins."""
+    """Read CORS_ORIGINS (comma-separated); fall back to the Vite dev origins.
+
+    Wildcard entries ("*") are dropped so the API never allows every origin.
+    """
     origins = [o.strip().rstrip("/") for o in os.getenv("CORS_ORIGINS", "").split(",")]
-    origins = [o for o in origins if o]
-    return origins or VITE_DEV_ORIGINS
+    origins = [o for o in origins if o and o != "*"]
+    return origins or list(VITE_DEV_ORIGINS)
 
 
 app = FastAPI(title="University CMS API")
@@ -26,8 +29,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=get_cors_origins(),
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
 @app.get("/health")

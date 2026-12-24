@@ -3,6 +3,7 @@ import DashboardCard from '../../components/DashboardCard'
 import DataTable from '../../components/DataTable'
 import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
+import SubmitButton from '../../components/SubmitButton'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -79,13 +80,9 @@ export default function Complaints() {
               {submitError}
             </div>
           )}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
-          >
-            {submitting ? 'Submitting...' : 'Submit complaint'}
-          </button>
+          <SubmitButton pending={submitting} pendingLabel="Submitting...">
+            Submit complaint
+          </SubmitButton>
         </form>
       </DashboardCard>
 

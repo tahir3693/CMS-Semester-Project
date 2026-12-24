@@ -585,4 +585,8 @@ tests/test_permission_matrix.py::test_profile_patch_ignores_client_identity[id] 
 tests/test_permission_matrix.py::test_profile_patch_ignores_client_identity[roll_number] PASSED [ 66%]
 tests/test_property_attendance_percentage.py::test_attendance_percentage_is_scaled_rounded_and_bounded PASSED [ 66%]
 tests/test_property_course_announcements.py::test_announcement_text_validation PASSED [ 66%]
-tests/test_property_course_attendance.py::test_property_9_roster_complete_matched_ordered 
+tests/test_property_course_attendance.py::test_property_9_roster_complete_matched_ordered PASSED [ 66%]
+tests/test_property_course_attendance.py::test_property_10_non_owner_gets_403_and_nothing_stored PASSED [ 66%]
+tests/test_property_course_attendance.py::test_property_11_upsert_idempotent_and_exact PASSED [ 67%]
+tests/test_property_course_attendance.py::test_property_12_invalid_batches_rejected_atomically PASSED [ 67%]
+tests/test_property_faculty_attendance.py::test_property_3_attendance_summary_consistency 

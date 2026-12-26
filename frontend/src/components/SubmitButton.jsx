@@ -1,3 +1,5 @@
+import Button from './ui/Button'
+
 export default function SubmitButton({
   pending = false,
   pendingLabel = 'Saving...',
@@ -6,13 +8,8 @@ export default function SubmitButton({
   ...rest
 }) {
   return (
-    <button
-      type="submit"
-      {...rest}
-      disabled={pending || rest.disabled}
-      className={`rounded bg-slate-800 px-3 py-2 text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60 ${className}`.trim()}
-    >
+    <Button variant="primary" type="submit" {...rest} loading={pending} className={className}>
       {pending ? pendingLabel : children}
-    </button>
+    </Button>
   )
 }

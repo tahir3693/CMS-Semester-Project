@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import DashboardCard from '../../components/DashboardCard'
+import Input from '../../components/ui/Input'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
 import useApiResource from '../../hooks/useApiResource'
@@ -41,19 +43,15 @@ function ProfileForm({ profile }) {
   return (
     <DashboardCard title="My details">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <dl className="grid grid-cols-1 gap-3 text-sm text-gray-700 sm:grid-cols-2">
-          <div><dt className="text-gray-500">Name</dt><dd>{saved.full_name}</dd></div>
-          <div><dt className="text-gray-500">Email</dt><dd>{saved.email}</dd></div>
-          <div><dt className="text-gray-500">Roll number</dt><dd>{saved.roll_number}</dd></div>
-          <div><dt className="text-gray-500">Program</dt><dd>{saved.program}</dd></div>
+        <dl className="grid grid-cols-1 gap-3 text-sm text-neutral-700 sm:grid-cols-2">
+          <div><dt className="text-neutral-600">Name</dt><dd>{saved.full_name}</dd></div>
+          <div><dt className="text-neutral-600">Email</dt><dd>{saved.email}</dd></div>
+          <div><dt className="text-neutral-600">Roll number</dt><dd>{saved.roll_number}</dd></div>
+          <div><dt className="text-neutral-600">Program</dt><dd>{saved.program}</dd></div>
         </dl>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="block text-sm text-gray-700">
-            Phone
-            <input
-              type="tel"
-              className="mt-1 block w-full rounded border px-2 py-1"
+          <Input label="Phone" type="tel"
               value={phone}
               maxLength={20}
               onChange={(e) => {
@@ -61,12 +59,7 @@ function ProfileForm({ profile }) {
                 setSuccess('')
               }}
             />
-          </label>
-          <label className="block text-sm text-gray-700">
-            Address
-            <input
-              type="text"
-              className="mt-1 block w-full rounded border px-2 py-1"
+          <Input label="Address" type="text"
               value={address}
               maxLength={255}
               onChange={(e) => {
@@ -74,16 +67,15 @@ function ProfileForm({ profile }) {
                 setSuccess('')
               }}
             />
-          </label>
         </div>
 
         {error && (
-          <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">
+          <p role="alert" className="rounded border border-danger-600 bg-danger-50 p-2 text-sm text-danger-800">
             {error}
           </p>
         )}
         {success && (
-          <p role="status" className="rounded border border-green-300 bg-green-50 p-2 text-sm text-green-800">
+          <p role="status" className="rounded border border-success-600 bg-success-50 p-2 text-sm text-success-800">
             {success}
           </p>
         )}
@@ -100,9 +92,9 @@ export default function Profile() {
   const { data, loading, error, reload } = useApiResource('/students/me')
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">My Profile</h2>
-      <ResourceState loading={loading} error={error} onRetry={reload}>
+    <div className="space-y-6">
+      <PageHeader title="Profile" />
+      <ResourceState loading={loading} error={error} onRetry={reload} skeleton="form">
         {data && <ProfileForm profile={data} />}
       </ResourceState>
     </div>

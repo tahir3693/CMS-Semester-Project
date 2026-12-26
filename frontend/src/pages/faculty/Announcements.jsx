@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import CourseSelect from '../../components/CourseSelect'
 import DashboardCard from '../../components/DashboardCard'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
+import Input from '../../components/ui/Input'
+import Textarea from '../../components/ui/Textarea'
 import api from '../../services/api'
 
 const TITLE_MAX = 200
@@ -86,43 +89,36 @@ export default function Announcements() {
   }
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Announcements</h2>
+    <div className="space-y-6">
+      <PageHeader title="Announcements" />
       <DashboardCard>
         <CourseSelect value={courseId} onChange={handleCourseChange} />
       </DashboardCard>
-
       {courseId && (
         <>
           <DashboardCard title="New announcement">
-            <form onSubmit={handleSubmit} noValidate className="space-y-3">
-              <label className="block text-sm text-gray-700">
-                Title
-                <input
-                  type="text"
-                  className="mt-1 block w-full rounded border px-2 py-1"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-                {fieldErrors.title && <span className="text-sm text-red-700">{fieldErrors.title}</span>}
-              </label>
-              <label className="block text-sm text-gray-700">
-                Body
-                <textarea
-                  rows={4}
-                  className="mt-1 block w-full rounded border px-2 py-1"
-                  value={body}
-                  onChange={(e) => setBody(e.target.value)}
-                />
-                {fieldErrors.body && <span className="text-sm text-red-700">{fieldErrors.body}</span>}
-              </label>
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <Input
+                label="Title"
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                error={fieldErrors.title}
+              />
+              <Textarea
+                label="Body"
+                rows={4}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                error={fieldErrors.body}
+              />
               {postError && (
-                <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">
+                <p role="alert" className="rounded-lg border border-danger-600 bg-danger-100 p-2 text-sm text-danger-800">
                   {postError}
                 </p>
               )}
               {success && (
-                <p role="status" className="rounded border border-green-300 bg-green-50 p-2 text-sm text-green-800">
+                <p role="status" className="rounded-lg border border-success-600 bg-success-100 p-2 text-sm text-success-800">
                   {success}
                 </p>
               )}
@@ -131,22 +127,25 @@ export default function Announcements() {
               </SubmitButton>
             </form>
           </DashboardCard>
-
           <DashboardCard title="Posted announcements">
-            <ResourceState loading={loading} error={error} onRetry={() => setTick((n) => n + 1)}>
-              {items.length === 0 ? (
-                <p className="text-sm text-gray-600">No announcements for this course yet.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {items.map((a) => (
-                    <li key={a.id} className="rounded border p-3">
-                      <h3 className="font-medium text-gray-900">{a.title}</h3>
-                      <p className="text-xs text-gray-500">{new Date(a.created_at).toLocaleString()}</p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">{a.body}</p>
-                    </li>
-                  ))}
-                </ul>
-              )}
+            <ResourceState
+              loading={loading}
+              error={error}
+              onRetry={() => setTick((n) => n + 1)}
+              empty={!loading && !error && items.length === 0}
+              emptyTitle="announcements"
+              emptyHint="No announcements for this course yet."
+              skeleton="list"
+            >
+              <ul className="space-y-3">
+                {items.map((a) => (
+                  <li key={a.id} className="rounded-lg border border-neutral-200 p-3">
+                    <h3 className="font-medium text-neutral-900">{a.title}</h3>
+                    <p className="text-xs text-neutral-600">{new Date(a.created_at).toLocaleString()}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-700">{a.body}</p>
+                  </li>
+                ))}
+              </ul>
             </ResourceState>
           </DashboardCard>
         </>

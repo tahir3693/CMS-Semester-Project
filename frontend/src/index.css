@@ -1,3 +1,14 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html { @apply font-sans; }
+  body { @apply bg-neutral-50 text-neutral-900 text-base antialiased; }
+  h1 { @apply text-2xl font-semibold text-neutral-900; }
+  :focus-visible { @apply outline-none ring-2 ring-primary-600 ring-offset-2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse, .animate-spin { animation: none; }
+}

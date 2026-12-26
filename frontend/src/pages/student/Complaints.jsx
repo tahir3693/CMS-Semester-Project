@@ -1,9 +1,11 @@
-import { useState } from 'react'
-import DashboardCard from '../../components/DashboardCard'
+﻿import { useState } from 'react'
 import DataTable from '../../components/DataTable'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
 import SubmitButton from '../../components/SubmitButton'
+import Card from '../../components/ui/Card'
+import Textarea from '../../components/ui/Textarea'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -53,44 +55,31 @@ export default function Complaints() {
   }
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Complaints</h2>
-
-      <DashboardCard title="Submit a complaint">
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div>
-            <label htmlFor="complaint-description" className="mb-1 block text-sm font-medium text-gray-700">
-              Description
-            </label>
-            <textarea
-              id="complaint-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              maxLength={MAX_LENGTH}
-              rows={4}
-              required
-              className="w-full rounded border border-gray-300 p-2 text-sm"
-            />
-            <p className="mt-1 text-xs text-gray-500">
-              {description.length}/{MAX_LENGTH}
-            </p>
-          </div>
-          {submitError && (
-            <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-800">
-              {submitError}
-            </div>
-          )}
+    <div className="space-y-6">
+      <PageHeader title="Complaints" />
+      <Card title="Submit a complaint">
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Textarea
+            id="complaint-description"
+            label="Description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={MAX_LENGTH}
+            rows={4}
+            required
+            hint={`${description.length}/${MAX_LENGTH}`}
+            error={submitError || undefined}
+          />
           <SubmitButton pending={submitting} pendingLabel="Submitting...">
             Submit complaint
           </SubmitButton>
         </form>
-      </DashboardCard>
-
-      <ResourceState loading={loading} error={error} onRetry={reload}>
+      </Card>
+      <ResourceState loading={loading} error={error} onRetry={reload} skeleton="table">
         {data && (
-          <DashboardCard title="Your complaints">
+          <Card title="Your complaints">
             <DataTable columns={columns} data={data} emptyMessage="You have not submitted any complaints." />
-          </DashboardCard>
+          </Card>
         )}
       </ResourceState>
     </div>

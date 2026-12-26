@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import CourseSelect from '../../components/CourseSelect'
 import DashboardCard from '../../components/DashboardCard'
 import DataTable from '../../components/DataTable'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import api from '../../services/api'
 
@@ -46,15 +47,15 @@ export default function Courses() {
   }, [courseId, tick])
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Courses</h2>
+    <div className="space-y-6">
+      <PageHeader title="Courses" />
       <DashboardCard>
         <CourseSelect value={courseId} onChange={setCourseId} />
       </DashboardCard>
 
       {courseId && (
         <DashboardCard title="Class list">
-          <ResourceState loading={loading} error={error} onRetry={() => setTick((t) => t + 1)}>
+          <ResourceState loading={loading} error={error} onRetry={() => setTick((t) => t + 1)} skeleton="table">
             <DataTable
               columns={COLUMNS}
               data={students.map((s) => ({ ...s, id: s.student_id }))}

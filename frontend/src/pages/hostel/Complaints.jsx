@@ -1,6 +1,12 @@
 ﻿import { useState } from 'react'
 import DataTable from '../../components/DataTable'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
+import StatusBadge from '../../components/StatusBadge'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import Input from '../../components/ui/Input'
+import Select from '../../components/ui/Select'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -75,9 +81,9 @@ export default function HostelComplaints() {
       header: 'Status',
       render: (row) => (
         <span>
-          {row.status}
+          <StatusBadge status={row.status} />
           {row.status === 'resolved' && row.resolution_note && (
-            <span className="block text-xs text-gray-500">{row.resolution_note}</span>
+            <span className="block text-xs text-neutral-600">{row.resolution_note}</span>
           )}
         </span>
       ),
@@ -101,34 +107,29 @@ export default function HostelComplaints() {
         if (resolvingId === row.id) {
           return (
             <div className="flex flex-wrap items-center gap-2">
-              <input
+              <Input
                 type="text"
-                aria-label="Resolution note"
+                ariaLabel="Resolution note"
                 placeholder="Note (optional)"
                 maxLength={500}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="rounded border px-2 py-1 text-sm"
+                className="w-48"
               />
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => confirmResolve(row.id)}
-                className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-700 disabled:opacity-50"
-              >
+              <Button size="sm" disabled={busy} onClick={() => confirmResolve(row.id)}>
                 Confirm resolve
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={busy}
                 onClick={() => {
                   setResolvingId(null)
                   setNote('')
                 }}
-                className="rounded border px-3 py-1 hover:bg-gray-50"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           )
         }
@@ -136,48 +137,46 @@ export default function HostelComplaints() {
         return (
           <div className="flex flex-wrap gap-2">
             {assignedToMe ? (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={busy}
                 onClick={() => patch(row.id, { assigned_to_user_id: null }, 'Complaint unassigned.')}
-                className="rounded border px-3 py-1 hover:bg-gray-50 disabled:opacity-50"
               >
                 Unassign
-              </button>
+              </Button>
             ) : (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={busy || !me}
                 onClick={() =>
                   patch(row.id, { assigned_to_user_id: me.user_id }, 'Complaint assigned to you.')
                 }
-                className="rounded border px-3 py-1 hover:bg-gray-50 disabled:opacity-50"
               >
                 Assign to me
-              </button>
+              </Button>
             )}
             {row.status === 'open' && (
-              <button
-                type="button"
+              <Button
+                size="sm"
                 disabled={busy}
                 onClick={() => patch(row.id, { status: 'in_progress' }, 'Complaint set to in progress.')}
-                className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 Start progress
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
+            <Button
+              size="sm"
               disabled={busy}
               onClick={() => {
                 setResolvingId(row.id)
                 setNote('')
                 setMessage(null)
               }}
-              className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-700 disabled:opacity-50"
             >
               Resolve
-            </button>
+            </Button>
           </div>
         )
       },
@@ -185,40 +184,35 @@ export default function HostelComplaints() {
   ]
 
   return (
-    <div>
-      <h2 className="mb-4 text-xl font-semibold text-gray-900">Hostel Complaints</h2>
+    <div className="space-y-6">
+      <PageHeader title="Complaints" />
 
-      <div className="mb-4">
-        <label className="text-sm text-gray-700">
-          Status{' '}
-          <select
-            value={statusFilter}
-            onChange={(e) => changeFilter(e.target.value)}
-            className="rounded border px-2 py-1"
-          >
+      <Card>
+        <div className="max-w-xs">
+          <Select label="Status" value={statusFilter} onChange={(e) => changeFilter(e.target.value)}>
             {FILTERS.map((f) => (
               <option key={f.value} value={f.value}>
                 {f.label}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </div>
+      </Card>
 
       {message && (
         <p
           role={message.type === 'error' ? 'alert' : 'status'}
-          className={`mb-4 rounded border p-3 text-sm ${
+          className={`rounded-lg border p-3 text-sm ${
             message.type === 'error'
-              ? 'border-red-300 bg-red-50 text-red-800'
-              : 'border-green-300 bg-green-50 text-green-800'
+              ? 'border-danger-600 bg-danger-50 text-danger-800'
+              : 'border-success-600 bg-success-50 text-success-800'
           }`}
         >
           {message.text}
         </p>
       )}
 
-      <ResourceState loading={loading} error={error} onRetry={reload}>
+      <ResourceState loading={loading} error={error} onRetry={reload} skeleton="table">
         <DataTable columns={columns} data={data ?? []} emptyMessage="No complaints found." />
       </ResourceState>
     </div>

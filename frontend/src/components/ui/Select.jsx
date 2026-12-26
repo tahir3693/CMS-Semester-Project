@@ -1,0 +1,45 @@
+import { useId } from 'react'
+
+const BASE =
+  'block w-full min-h-10 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 ' +
+  'disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-600'
+
+export default function Select({ id, label, error, hint, ariaLabel, className = '', children, ...rest }) {
+  const generatedId = useId()
+  const fieldId = id ?? generatedId
+  const hintId = hint ? `${fieldId}-hint` : null
+  const errorId = error ? `${fieldId}-error` : null
+  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
+  const stateClass = error ? 'border-danger-600' : ''
+
+  return (
+    <div className="space-y-1">
+      {label && (
+        <label htmlFor={fieldId} className="block text-sm font-medium text-neutral-700">
+          {label}
+        </label>
+      )}
+      <select
+        {...rest}
+        id={fieldId}
+        aria-label={ariaLabel}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        className={`${BASE} ${stateClass} ${className}`.replace(/\s+/g, ' ').trim()}
+      >
+        {children}
+      </select>
+      {hint && (
+        <p id={hintId} className="text-sm text-neutral-600">
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={errorId} role="alert" className="text-sm text-danger-700">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}

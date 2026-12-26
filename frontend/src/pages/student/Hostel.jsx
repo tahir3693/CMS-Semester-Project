@@ -1,8 +1,11 @@
-import { useState } from 'react'
-import DashboardCard from '../../components/DashboardCard'
+﻿import { useState } from 'react'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
 import SubmitButton from '../../components/SubmitButton'
+import Card from '../../components/ui/Card'
+import Select from '../../components/ui/Select'
+import Textarea from '../../components/ui/Textarea'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -52,14 +55,14 @@ export default function Hostel() {
   const allocation = data?.allocation ?? null
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Hostel</h2>
-      <ResourceState loading={loading} error={error} onRetry={reload}>
+    <div className="space-y-6">
+      <PageHeader title="Hostel" />
+      <ResourceState loading={loading} error={error} onRetry={reload} skeleton="cards">
         {data && (
-          <>
-            <DashboardCard title="Application status">
+          <div className="space-y-6">
+            <Card title="Application status">
               {application ? (
-                <div className="space-y-2 text-sm text-gray-700">
+                <div className="space-y-2 text-sm text-neutral-700">
                   <p className="flex min-w-0 items-center gap-2">
                     <span>Status:</span>
                     <StatusBadge status={application.status} />
@@ -68,63 +71,47 @@ export default function Hostel() {
                   {application.remarks && <p>Remarks: {application.remarks}</p>}
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">No application submitted</p>
+                <p className="text-sm text-neutral-600">No application submitted</p>
               )}
-            </DashboardCard>
-
+            </Card>
             {allocation && (
-              <DashboardCard title="Allocated room">
-                <div className="space-y-1 text-sm text-gray-700">
+              <Card title="Allocated room">
+                <div className="space-y-1 text-sm text-neutral-700">
                   <p>Room number: {allocation.room_number}</p>
                   <p>Bed: {allocation.bed_label}</p>
                 </div>
-              </DashboardCard>
+              </Card>
             )}
-
             {data.can_apply && (
-              <DashboardCard title="Apply for hostel">
-                <form onSubmit={handleSubmit} className="space-y-3">
-                  <div>
-                    <label htmlFor="preferred_room_type" className="block text-sm font-medium text-gray-700">
-                      Room type
-                    </label>
-                    <select
-                      id="preferred_room_type"
-                      value={roomType}
-                      onChange={(e) => setRoomType(e.target.value)}
-                      className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
-                    >
-                      {ROOM_TYPES.map((t) => (
-                        <option key={t.value} value={t.value}>
-                          {t.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="special_requirements" className="block text-sm font-medium text-gray-700">
-                      Special requirements (optional)
-                    </label>
-                    <textarea
-                      id="special_requirements"
-                      rows={3}
-                      value={specialRequirements}
-                      onChange={(e) => setSpecialRequirements(e.target.value)}
-                      className="mt-1 w-full rounded border border-gray-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-                  {submitError && (
-                    <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">
-                      {submitError}
-                    </p>
-                  )}
+              <Card title="Apply for hostel">
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <Select
+                    id="preferred_room_type"
+                    label="Room type"
+                    value={roomType}
+                    onChange={(e) => setRoomType(e.target.value)}
+                  >
+                    {ROOM_TYPES.map((t) => (
+                      <option key={t.value} value={t.value}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </Select>
+                  <Textarea
+                    id="special_requirements"
+                    label="Special requirements (optional)"
+                    rows={3}
+                    value={specialRequirements}
+                    onChange={(e) => setSpecialRequirements(e.target.value)}
+                    error={submitError || undefined}
+                  />
                   <SubmitButton pending={submitting} pendingLabel="Submitting...">
                     Submit application
                   </SubmitButton>
                 </form>
-              </DashboardCard>
+              </Card>
             )}
-          </>
+          </div>
         )}
       </ResourceState>
     </div>

@@ -1,7 +1,11 @@
 ﻿import { useState } from 'react'
 import DataTable from '../../components/DataTable'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
+import Card from '../../components/ui/Card'
+import Input from '../../components/ui/Input'
+import Textarea from '../../components/ui/Textarea'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -49,55 +53,47 @@ export default function HostelAnnouncements() {
   ]
 
   return (
-    <div>
-      <h2 className="mb-4 text-xl font-semibold text-gray-900">Hostel Announcements</h2>
+    <div className="space-y-6">
+      <PageHeader title="Announcements" />
 
-      <form onSubmit={submit} className="mb-6 space-y-3 rounded border p-4">
-        <div>
-          <label className="block text-sm text-gray-700" htmlFor="announcement-title">
-            Title
-          </label>
-          <input
+      <Card>
+        <form onSubmit={submit} className="space-y-4">
+          <Input
             id="announcement-title"
+            label="Title"
             type="text"
             maxLength={200}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded border px-2 py-1"
           />
-        </div>
-        <div>
-          <label className="block text-sm text-gray-700" htmlFor="announcement-body">
-            Body
-          </label>
-          <textarea
+          <Textarea
             id="announcement-body"
+            label="Body"
             rows={4}
             maxLength={5000}
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full rounded border px-2 py-1"
           />
-        </div>
-        <SubmitButton pending={submitting} pendingLabel="Posting...">
-          Post announcement
-        </SubmitButton>
-      </form>
+          <SubmitButton pending={submitting} pendingLabel="Posting...">
+            Post announcement
+          </SubmitButton>
+        </form>
+      </Card>
 
       {message && (
         <p
           role={message.type === 'error' ? 'alert' : 'status'}
-          className={`mb-4 rounded border p-3 text-sm ${
+          className={`rounded-lg border p-3 text-sm ${
             message.type === 'error'
-              ? 'border-red-300 bg-red-50 text-red-800'
-              : 'border-green-300 bg-green-50 text-green-800'
+              ? 'border-danger-600 bg-danger-50 text-danger-800'
+              : 'border-success-600 bg-success-50 text-success-800'
           }`}
         >
           {message.text}
         </p>
       )}
 
-      <ResourceState loading={loading} error={error} onRetry={reload}>
+      <ResourceState loading={loading} error={error} onRetry={reload} skeleton="table">
         <DataTable columns={columns} data={data ?? []} emptyMessage="No announcements yet." />
       </ResourceState>
     </div>

@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react'
+import ChartCard from '../../components/charts/ChartCard'
+import MarksChart from '../../components/charts/MarksChart'
 import CourseSelect from '../../components/CourseSelect'
 import DashboardCard from '../../components/DashboardCard'
 import DataTable from '../../components/DataTable'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
+import Select from '../../components/ui/Select'
 import api from '../../services/api'
+import { summarizeSeries, toSeries } from '../../utils/chartData'
 
 const STATUS_OPTIONS = ['Normal', 'Needs Attention', 'At Risk']
 
@@ -52,6 +57,19 @@ export default function Insights() {
     .filter((s) => !statusFilter || s.status === statusFilter)
     .map((s) => ({ ...s, id: s.student_id }))
 
+  const attendanceSeries = toSeries(rows, 'full_name', 'attendance_percentage')
+  const marksSeries = toSeries(rows, 'full_name', 'average_marks_percentage')
+  const chartRows = rows
+    .filter(
+      (s) => Number.isFinite(s.attendance_percentage) || Number.isFinite(s.average_marks_percentage),
+    )
+    .map((s) => ({
+      name: s.full_name,
+      attendance: Number.isFinite(s.attendance_percentage) ? s.attendance_percentage : undefined,
+      marks: Number.isFinite(s.average_marks_percentage) ? s.average_marks_percentage : undefined,
+    }))
+  const chartSummary = `Attendance: ${summarizeSeries(attendanceSeries) || 'no data.'} Average marks: ${summarizeSeries(marksSeries) || 'no data.'}`
+
   const columns = [
     { key: 'roll_number', header: 'Roll number' },
     { key: 'full_name', header: 'Name' },
@@ -69,8 +87,8 @@ export default function Insights() {
   ]
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Insights</h2>
+    <div className="space-y-6">
+      <PageHeader title="Insights" />
       <DashboardCard>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <CourseSelect
@@ -80,35 +98,50 @@ export default function Insights() {
               setStatusFilter('')
             }}
           />
-          <label className="block text-sm text-gray-700">
-            Status
-            <select
-              className="mt-1 block w-full rounded border px-2 py-1"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              <option value="">All</option>
-              {STATUS_OPTIONS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select label="Status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="">All</option>
+            {STATUS_OPTIONS.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </Select>
         </div>
       </DashboardCard>
 
       {courseId && (
         <DashboardCard title="Student performance">
-          <ResourceState loading={loading} error={error} onRetry={() => setTick((t) => t + 1)}>
+          <ResourceState
+            loading={loading}
+            error={error}
+            onRetry={() => setTick((t) => t + 1)}
+            skeleton="table"
+          >
             <DataTable
               columns={columns}
               data={rows}
               emptyMessage="No students match the selected status."
             />
-            <p className="mt-3 text-xs text-gray-500">
+            <p className="mt-3 text-sm text-neutral-600">
               Decision support only. Review each student before taking any action.
             </p>
+            <div className="mt-4">
+              <ChartCard
+                title="Attendance and average marks"
+                data={chartRows}
+                summary={chartSummary}
+                emptyTitle="performance data"
+              >
+                <MarksChart
+                  rows={chartRows}
+                  labelKey="name"
+                  series={[
+                    { key: 'attendance', name: 'Attendance %' },
+                    { key: 'marks', name: 'Average marks %' },
+                  ]}
+                />
+              </ChartCard>
+            </div>
           </ResourceState>
         </DashboardCard>
       )}

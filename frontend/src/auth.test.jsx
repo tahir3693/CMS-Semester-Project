@@ -77,7 +77,7 @@ describe('ProtectedRoute and routing', () => {
   it('redirects a disallowed role to its own dashboard', () => {
     seedSession('faculty')
     renderAt('/student')
-    expect(screen.getByText('Faculty Dashboard')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
   })
 
   it('shows the student dashboard to a student', () => {
@@ -129,16 +129,16 @@ describe('PortalShell sidebar toggle', () => {
       </AuthProvider>,
     )
     const sidebar = document.getElementById('portal-sidebar')
-    expect(sidebar.className).toMatch(/(^| )hidden( |$)/)
+    expect(sidebar.className).toMatch(/(^| )invisible( |$)/)
     const toggle = screen.getByRole('button', { name: 'Menu' })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
 
     await userEvent.click(toggle)
-    expect(sidebar.className).not.toMatch(/(^| )hidden( |$)/)
+    expect(sidebar.className).not.toMatch(/(^| )invisible( |$)/)
     expect(screen.getByRole('button', { name: 'Close menu' })).toHaveAttribute('aria-expanded', 'true')
 
     await userEvent.click(screen.getByRole('button', { name: 'Close menu' }))
-    expect(sidebar.className).toMatch(/(^| )hidden( |$)/)
+    expect(sidebar.className).toMatch(/(^| )invisible( |$)/)
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false')
   })
 })

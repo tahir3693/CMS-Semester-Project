@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react'
+import ChartCard from '../../components/charts/ChartCard'
+import MarksChart from '../../components/charts/MarksChart'
 import CourseSelect from '../../components/CourseSelect'
 import DashboardCard from '../../components/DashboardCard'
 import DataTable from '../../components/DataTable'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
+import SubmitButton from '../../components/SubmitButton'
+import Button from '../../components/ui/Button'
+import Input from '../../components/ui/Input'
+import Select from '../../components/ui/Select'
 import api from '../../services/api'
+import { summarizeSeries, toSeries } from '../../utils/chartData'
 
 const ASSESSMENT_TYPES = ['quiz', 'assignment', 'midterm', 'final']
 
@@ -154,23 +162,18 @@ export default function Marks() {
       key: 'score',
       header: `Obtained (${assessmentType})`,
       render: (row) => (
-        <div>
-          <input
+        <div className="w-32">
+          <Input
             type="number"
             step="0.01"
-            aria-label={`Marks for ${row.full_name}`}
-            className="w-24 rounded border px-2 py-1"
+            ariaLabel={`Marks for ${row.full_name}`}
+            error={fieldErrors[row.student_id]}
             value={scores[row.student_id] ?? ''}
             onChange={(e) => {
               setScores((prev) => ({ ...prev, [row.student_id]: e.target.value }))
               setSuccess('')
             }}
           />
-          {fieldErrors[row.student_id] && (
-            <p role="alert" className="mt-1 text-xs text-red-700">
-              {fieldErrors[row.student_id]}
-            </p>
-          )}
         </div>
       ),
     },
@@ -195,55 +198,52 @@ export default function Marks() {
     },
   ]
 
+  const percentageSeries = toSeries(students, 'full_name', 'percentage')
   const busy = saving || publishing
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Marks</h2>
+    <div className="space-y-6">
+      <PageHeader title="Marks" />
       <DashboardCard>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <CourseSelect value={courseId} onChange={changeCourse} />
-          <label className="block text-sm text-gray-700">
-            Assessment type
-            <select
-              className="mt-1 block w-full rounded border px-2 py-1 capitalize"
-              value={assessmentType}
-              onChange={(e) => {
-                setAssessmentType(e.target.value)
-                setSuccess('')
-              }}
-            >
-              {ASSESSMENT_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-sm text-gray-700">
-            Total marks
-            <input
-              type="number"
-              step="0.01"
-              className="mt-1 block w-full rounded border px-2 py-1"
-              value={maxScore}
-              onChange={(e) => {
-                setMaxScore(e.target.value)
-                setSuccess('')
-              }}
-            />
-            {fieldErrors.maxScore && (
-              <span role="alert" className="mt-1 block text-xs text-red-700">
-                {fieldErrors.maxScore}
-              </span>
-            )}
-          </label>
+          <Select
+            label="Assessment type"
+            className="capitalize"
+            value={assessmentType}
+            onChange={(e) => {
+              setAssessmentType(e.target.value)
+              setSuccess('')
+            }}
+          >
+            {ASSESSMENT_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </Select>
+          <Input
+            label="Total marks"
+            type="number"
+            step="0.01"
+            value={maxScore}
+            error={fieldErrors.maxScore}
+            onChange={(e) => {
+              setMaxScore(e.target.value)
+              setSuccess('')
+            }}
+          />
         </div>
       </DashboardCard>
 
       {courseId && (
         <DashboardCard title="Students">
-          <ResourceState loading={loading} error={loadError} onRetry={() => setTick((t) => t + 1)}>
+          <ResourceState
+            loading={loading}
+            error={loadError}
+            onRetry={() => setTick((t) => t + 1)}
+            skeleton="table"
+          >
             <DataTable
               columns={columns}
               data={students.map((s) => ({ ...s, id: s.student_id }))}
@@ -252,43 +252,52 @@ export default function Marks() {
             {students.length > 0 && (
               <div className="mt-4 space-y-2">
                 {actionError && (
-                  <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-danger-600 bg-danger-50 p-2 text-sm text-danger-800"
+                  >
                     {actionError}
                   </p>
                 )}
                 {success && (
-                  <p role="status" className="rounded border border-green-300 bg-green-50 p-2 text-sm text-green-800">
+                  <p
+                    role="status"
+                    className="rounded-lg border border-success-600 bg-success-50 p-2 text-sm text-success-800"
+                  >
                     {success}
                   </p>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={handleSave}
-                    disabled={busy}
-                    className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
-                  >
-                    {saving ? 'Saving...' : 'Save marks'}
-                  </button>
-                  <button
-                    type="button"
+                  <SubmitButton type="button" onClick={handleSave} pending={saving} disabled={busy}>
+                    Save marks
+                  </SubmitButton>
+                  <Button
+                    variant="secondary"
                     onClick={() => handlePublish({ assessment_type: assessmentType }, assessmentType)}
                     disabled={busy}
-                    className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50"
                   >
                     {publishing ? 'Publishing...' : 'Publish selected type'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handlePublish({}, 'all types')}
-                    disabled={busy}
-                    className="rounded bg-green-800 px-4 py-2 text-white hover:bg-green-900 disabled:opacity-50"
-                  >
+                  </Button>
+                  <Button variant="secondary" onClick={() => handlePublish({}, 'all types')} disabled={busy}>
                     {publishing ? 'Publishing...' : 'Publish all'}
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
+            <div className="mt-4">
+              <ChartCard
+                title="Percentage by student"
+                data={percentageSeries}
+                summary={summarizeSeries(percentageSeries)}
+                emptyTitle="marks"
+              >
+                <MarksChart
+                  rows={percentageSeries}
+                  labelKey="label"
+                  series={[{ key: 'value', name: 'Percentage' }]}
+                />
+              </ChartCard>
+            </div>
           </ResourceState>
         </DashboardCard>
       )}

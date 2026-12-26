@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import DataTable from '../../components/DataTable'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
+import StatusBadge from '../../components/StatusBadge'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import Input from '../../components/ui/Input'
+import Select from '../../components/ui/Select'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -21,9 +27,25 @@ function errorDetail(err) {
 function Field({ label, children }) {
   return (
     <div>
-      <dt className="text-xs uppercase text-gray-500">{label}</dt>
-      <dd className="text-sm text-gray-900">{children ?? '-'}</dd>
+      <dt className="text-xs uppercase text-neutral-600">{label}</dt>
+      <dd className="text-sm text-neutral-900">{children ?? '-'}</dd>
     </div>
+  )
+}
+
+function MessageBanner({ message }) {
+  if (!message) return null
+  return (
+    <p
+      role={message.type === 'error' ? 'alert' : 'status'}
+      className={`rounded-lg border p-3 text-sm ${
+        message.type === 'error'
+          ? 'border-danger-600 bg-danger-50 text-danger-800'
+          : 'border-success-600 bg-success-50 text-success-800'
+      }`}
+    >
+      {message.text}
+    </p>
   )
 }
 
@@ -61,35 +83,34 @@ function ApplicationDetail({ id, onChanged, onClose }) {
   const alloc = data?.allocation
 
   return (
-    <section aria-label="Application detail" className="mb-6 rounded border bg-white p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-gray-900">Application detail</h3>
-        <button type="button" onClick={onClose} className="rounded border px-3 py-1 hover:bg-gray-50">
+    <section
+      aria-label="Application detail"
+      className="space-y-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-card sm:p-6"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold text-neutral-900">Application detail</h2>
+        <Button variant="secondary" size="sm" onClick={onClose}>
           Close
-        </button>
+        </Button>
       </div>
 
-      {message && (
-        <p
-          role={message.type === 'error' ? 'alert' : 'status'}
-          className={`mb-3 rounded border p-3 text-sm ${
-            message.type === 'error'
-              ? 'border-red-300 bg-red-50 text-red-800'
-              : 'border-green-300 bg-green-50 text-green-800'
-          }`}
-        >
-          {message.text}
-        </p>
-      )}
+      <MessageBanner message={message} />
 
-      <ResourceState loading={loading && !data} error={data ? null : error} onRetry={reload}>
+      <ResourceState
+        loading={loading && !data}
+        error={data ? null : error}
+        onRetry={reload}
+        skeleton="form"
+      >
         {data && (
           <>
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Student name">{data.student_full_name}</Field>
               <Field label="Roll number">{data.student_roll_number}</Field>
               <Field label="Program">{data.student_program}</Field>
-              <Field label="Status">{data.status}</Field>
+              <Field label="Status">
+                <StatusBadge status={data.status} />
+              </Field>
               <Field label="Submitted">{new Date(data.submitted_at).toLocaleString()}</Field>
               <Field label="Preferred room type">{data.preferred_room_type}</Field>
               <Field label="Special requirements">{data.special_requirements}</Field>
@@ -102,53 +123,40 @@ function ApplicationDetail({ id, onChanged, onClose }) {
             </dl>
 
             {data.status === 'pending' && (
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              <div className="mt-4 flex flex-wrap items-end gap-2">
                 {rejecting ? (
                   <>
-                    <input
+                    <Input
                       type="text"
-                      aria-label="Detail rejection reason"
+                      ariaLabel="Detail rejection reason"
                       placeholder="Reason"
                       maxLength={500}
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
-                      className="rounded border px-2 py-1 text-sm"
+                      className="w-56"
                     />
-                    <button
-                      type="button"
+                    <Button
+                      variant="danger"
                       disabled={busy || !reason.trim()}
                       onClick={confirmReject}
-                      className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700 disabled:opacity-50"
                     >
                       Confirm reject (detail)
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => setRejecting(false)}
-                      className="rounded border px-3 py-1 hover:bg-gray-50"
-                    >
+                    </Button>
+                    <Button variant="secondary" disabled={busy} onClick={() => setRejecting(false)}>
                       Cancel reject
-                    </button>
+                    </Button>
                   </>
                 ) : (
                   <>
-                    <button
-                      type="button"
+                    <Button
                       disabled={busy}
                       onClick={() => submit({ status: 'approved' }, 'Application approved.')}
-                      className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-700 disabled:opacity-50"
                     >
                       Approve (detail)
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => setRejecting(true)}
-                      className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700 disabled:opacity-50"
-                    >
+                    </Button>
+                    <Button variant="danger" disabled={busy} onClick={() => setRejecting(true)}>
                       Reject (detail)
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
@@ -213,9 +221,9 @@ export default function Applications() {
       header: 'Status',
       render: (row) => (
         <span>
-          {row.status}
+          <StatusBadge status={row.status} />
           {row.status === 'rejected' && row.rejection_reason && (
-            <span className="block text-xs text-gray-500">{row.rejection_reason}</span>
+            <span className="block text-xs text-neutral-600">{row.rejection_reason}</span>
           )}
         </span>
       ),
@@ -235,7 +243,7 @@ export default function Applications() {
             e.preventDefault()
             setSelectedId(row.id)
           }}
-          className="text-blue-700 underline"
+          className="text-primary-700 underline"
         >
           View
         </a>
@@ -250,59 +258,58 @@ export default function Applications() {
         if (rejectingId === row.id) {
           return (
             <div className="flex flex-wrap items-center gap-2">
-              <input
+              <Input
                 type="text"
-                aria-label="Rejection reason"
+                ariaLabel="Rejection reason"
                 placeholder="Reason"
                 maxLength={500}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="rounded border px-2 py-1 text-sm"
+                className="w-48"
               />
-              <button
-                type="button"
+              <Button
+                variant="danger"
+                size="sm"
                 disabled={busy || !reason.trim()}
                 onClick={() => confirmReject(row.id)}
-                className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700 disabled:opacity-50"
               >
                 Confirm reject
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={busy}
                 onClick={() => {
                   setRejectingId(null)
                   setReason('')
                 }}
-                className="rounded border px-3 py-1 hover:bg-gray-50"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           )
         }
         return (
           <div className="flex gap-2">
-            <button
-              type="button"
+            <Button
+              size="sm"
               disabled={busy}
               onClick={() => review(row.id, { status: 'approved' }, 'Application approved.')}
-              className="rounded bg-green-600 px-3 py-1 text-white hover:bg-green-700 disabled:opacity-50"
             >
               Approve
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
               disabled={busy}
               onClick={() => {
                 setRejectingId(row.id)
                 setReason('')
                 setMessage(null)
               }}
-              className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700 disabled:opacity-50"
             >
               Reject
-            </button>
+            </Button>
           </div>
         )
       },
@@ -310,38 +317,22 @@ export default function Applications() {
   ]
 
   return (
-    <div>
-      <h2 className="mb-4 text-xl font-semibold text-gray-900">Hostel Applications</h2>
+    <div className="space-y-6">
+      <PageHeader title="Applications" />
 
-      <div className="mb-4">
-        <label className="text-sm text-gray-700">
-          Status{' '}
-          <select
-            value={statusFilter}
-            onChange={(e) => changeFilter(e.target.value)}
-            className="rounded border px-2 py-1"
-          >
+      <Card>
+        <div className="max-w-xs">
+          <Select label="Status" value={statusFilter} onChange={(e) => changeFilter(e.target.value)}>
             {FILTERS.map((f) => (
               <option key={f.value} value={f.value}>
                 {f.label}
               </option>
             ))}
-          </select>
-        </label>
-      </div>
+          </Select>
+        </div>
+      </Card>
 
-      {message && (
-        <p
-          role={message.type === 'error' ? 'alert' : 'status'}
-          className={`mb-4 rounded border p-3 text-sm ${
-            message.type === 'error'
-              ? 'border-red-300 bg-red-50 text-red-800'
-              : 'border-green-300 bg-green-50 text-green-800'
-          }`}
-        >
-          {message.text}
-        </p>
-      )}
+      <MessageBanner message={message} />
 
       {selectedId !== null && (
         <ApplicationDetail
@@ -355,7 +346,7 @@ export default function Applications() {
         />
       )}
 
-      <ResourceState loading={loading} error={error} onRetry={reload}>
+      <ResourceState loading={loading} error={error} onRetry={reload} skeleton="table">
         <DataTable columns={columns} data={rows} emptyMessage="No applications found." />
       </ResourceState>
     </div>

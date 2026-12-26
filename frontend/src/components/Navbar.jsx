@@ -1,5 +1,8 @@
+import { Menu, X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import IconButton from './ui/IconButton'
+import Button from './ui/Button'
 
 const ROLE_LABELS = {
   student: 'Student',
@@ -8,7 +11,11 @@ const ROLE_LABELS = {
   system_admin: 'System Admin',
 }
 
-export default function Navbar() {
+/**
+ * Top bar. Renders no h1 (each page owns its Page_Title). The menu button is
+ * shown only when `onMenuClick` is provided and only below the lg breakpoint.
+ */
+export default function Navbar({ onMenuClick, menuOpen = false, menuControlsId, menuButtonRef }) {
   const { role, user, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -18,18 +25,32 @@ export default function Navbar() {
   }
 
   return (
-    <header className="flex items-center justify-between bg-indigo-700 px-6 py-3 text-white">
-      <h1 className="text-lg font-semibold">University CMS</h1>
-      <div className="flex items-center gap-4 text-sm">
-        <span data-testid="navbar-role">{ROLE_LABELS[role] ?? role}</span>
-        {user?.email && <span className="hidden sm:inline opacity-80">{user.email}</span>}
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="rounded bg-white/20 px-3 py-1 hover:bg-white/30"
+    <header className="flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-2 sm:px-6">
+      <div className="flex items-center gap-2">
+        {onMenuClick && (
+          <IconButton
+            ref={menuButtonRef}
+            icon={menuOpen ? X : Menu}
+            label={menuOpen ? 'Close menu' : 'Menu'}
+            onClick={onMenuClick}
+            aria-expanded={menuOpen}
+            aria-controls={menuControlsId}
+            className="lg:hidden"
+          />
+        )}
+        <p className="text-lg font-semibold text-primary-700">University CMS</p>
+      </div>
+      <div className="flex items-center gap-3 text-sm text-neutral-700">
+        <span
+          data-testid="navbar-role"
+          className="rounded-full bg-primary-50 px-3 py-1 font-medium text-primary-700"
         >
+          {ROLE_LABELS[role] ?? role}
+        </span>
+        {user?.email && <span className="hidden text-neutral-600 sm:inline">{user.email}</span>}
+        <Button type="button" variant="secondary" size="sm" onClick={handleLogout}>
           Logout
-        </button>
+        </Button>
       </div>
     </header>
   )

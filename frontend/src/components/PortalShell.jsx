@@ -1,40 +1,43 @@
-import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import Navbar from './Navbar'
 import Sidebar from './Sidebar'
 import { useAuth } from '../context/AuthContext'
+import useDrawer from '../hooks/useDrawer'
 import { PORTAL_TITLES, sidebarItemsFor } from '../config/sidebarItems'
 
 /**
  * Shared portal layout. Sidebar items come from the per-role config.
- * From 768px (md:) the sidebar sits beside the content; below that it is
- * hidden behind a toggle. Page content is rendered through <Outlet />.
+ * From 1024px (lg:) the sidebar sits beside the content; below that it is an
+ * off-canvas drawer opened from the Navbar menu button. Page content is
+ * rendered through <Outlet />.
  */
 export default function PortalShell() {
   const { role } = useAuth()
-  const [open, setOpen] = useState(false)
+  const { open, toggle, close, drawerRef, menuButtonRef } = useDrawer()
   const items = sidebarItemsFor(role)
   const title = PORTAL_TITLES[role]
 
   return (
     <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <div className="border-b bg-gray-50 px-4 py-2 md:hidden">
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-          aria-controls="portal-sidebar"
-          className="rounded border px-3 py-1 text-sm text-gray-700"
+      <Navbar onMenuClick={toggle} menuOpen={open} menuControlsId="portal-sidebar" menuButtonRef={menuButtonRef} />
+      <div className="flex flex-1">
+        {open && (
+          <div
+            className="fixed inset-0 z-30 bg-neutral-900/50 lg:hidden"
+            onClick={close}
+            aria-hidden="true"
+          />
+        )}
+        <div
+          id="portal-sidebar"
+          ref={drawerRef}
+          className={`fixed inset-y-0 left-0 z-40 w-64 transition-drawer duration-200 motion-reduce:transition-none lg:static lg:z-auto lg:translate-x-0 lg:visible ${
+            open ? 'translate-x-0 visible' : '-translate-x-full invisible'
+          }`}
         >
-          {open ? 'Close menu' : 'Menu'}
-        </button>
-      </div>
-      <div className="flex flex-1 flex-col md:flex-row">
-        <div id="portal-sidebar" className={`${open ? 'block' : 'hidden'} md:block`}>
-          <Sidebar title={title} items={items} onNavigate={() => setOpen(false)} />
+          <Sidebar title={title} items={items} onNavigate={close} variant="drawer" />
         </div>
-        <main className="min-w-0 flex-1 p-4 md:p-6">
+        <main className="min-w-0 flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
       </div>

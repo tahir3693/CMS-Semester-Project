@@ -62,7 +62,7 @@ describe('Hostel Applications page', () => {
     await renderPage()
     api.patch.mockResolvedValue({ data: { ...rows[0], status: 'approved' } })
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }))
-    await waitFor(() => expect(within(rowOf('Ali Khan')).getByText('approved')).toBeInTheDocument())
+    await waitFor(() => expect(within(rowOf('Ali Khan')).getByText('Approved')).toBeInTheDocument())
     expect(api.patch).toHaveBeenCalledWith('/hostel/applications/1', { status: 'approved' })
     expect(within(rowOf('Ali Khan')).queryByRole('button')).not.toBeInTheDocument()
   })

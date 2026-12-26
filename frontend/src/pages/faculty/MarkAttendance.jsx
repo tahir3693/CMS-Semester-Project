@@ -1,9 +1,18 @@
 import { useEffect, useState } from 'react'
+import AttendanceChart from '../../components/charts/AttendanceChart'
+import ChartCard from '../../components/charts/ChartCard'
 import DashboardCard from '../../components/DashboardCard'
 import DataTable from '../../components/DataTable'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
+import SubmitButton from '../../components/SubmitButton'
+import Button from '../../components/ui/Button'
+import Input from '../../components/ui/Input'
+import Radio from '../../components/ui/Radio'
+import Select from '../../components/ui/Select'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
+import { summarizeSeries, toSeries } from '../../utils/chartData'
 
 const STATUSES = ['present', 'absent', 'leave']
 
@@ -141,16 +150,14 @@ export default function MarkAttendance() {
       render: (row) => (
         <div className="flex gap-3">
           {STATUSES.map((status) => (
-            <label key={status} className="flex items-center gap-1 capitalize">
-              <input
-                type="radio"
-                name={`status-${row.student_id}`}
-                value={status}
-                checked={statuses[row.student_id] === status}
-                onChange={() => setStatus(row.student_id, status)}
-              />
-              {status}
-            </label>
+            <Radio
+              key={status}
+              label={status}
+              name={`status-${row.student_id}`}
+              value={status}
+              checked={statuses[row.student_id] === status}
+              onChange={() => setStatus(row.student_id, status)}
+            />
           ))}
         </div>
       ),
@@ -166,13 +173,9 @@ export default function MarkAttendance() {
       key: 'select',
       header: 'Action',
       render: (row) => (
-        <button
-          type="button"
-          className="text-blue-600 hover:underline"
-          onClick={() => setDate(row.attendance_date)}
-        >
+        <Button variant="ghost" size="sm" onClick={() => setDate(row.attendance_date)}>
           Edit {row.attendance_date}
-        </button>
+        </Button>
       ),
     },
   ]
@@ -191,37 +194,34 @@ export default function MarkAttendance() {
     },
   ]
 
+  const attendanceSeries = toSeries(summary?.students ?? [], 'full_name', 'attendance_percentage')
+
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Mark Attendance</h2>
-      <ResourceState loading={courses.loading} error={courses.error} onRetry={courses.reload}>
+    <div className="space-y-6">
+      <PageHeader title="Mark Attendance" />
+      <ResourceState
+        loading={courses.loading}
+        error={courses.error}
+        onRetry={courses.reload}
+        skeleton="form"
+      >
         <DashboardCard>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="block text-sm text-gray-700">
-              Course
-              <select
-                className="mt-1 block w-full rounded border px-2 py-1"
-                value={courseId}
-                onChange={(e) => setCourseId(e.target.value)}
-              >
-                <option value="">Select a course</option>
-                {(courses.data ?? []).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} - {c.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-sm text-gray-700">
-              Date
-              <input
-                type="date"
-                className="mt-1 block w-full rounded border px-2 py-1"
-                value={date}
-                max={today}
-                onChange={(e) => setDate(e.target.value)}
-              />
-            </label>
+            <Select label="Course" value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+              <option value="">Select a course</option>
+              {(courses.data ?? []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.code} - {c.title}
+                </option>
+              ))}
+            </Select>
+            <Input
+              label="Date"
+              type="date"
+              value={date}
+              max={today}
+              onChange={(e) => setDate(e.target.value)}
+            />
           </div>
         </DashboardCard>
 
@@ -231,21 +231,32 @@ export default function MarkAttendance() {
               loading={overviewLoading}
               error={overviewError}
               onRetry={() => setOverviewTick((t) => t + 1)}
+              skeleton="table"
             >
-              <h4 className="mb-2 text-sm font-medium text-gray-700">Recorded dates</h4>
+              <h3 className="mb-2 text-sm font-medium text-neutral-700">Recorded dates</h3>
               <DataTable
                 columns={dateColumns}
                 data={dates.map((d) => ({ ...d, id: d.attendance_date }))}
                 emptyMessage="No attendance recorded yet."
               />
-              <h4 className="mb-2 mt-4 text-sm font-medium text-gray-700">
+              <h3 className="mb-2 mt-4 text-sm font-medium text-neutral-700">
                 Summary ({summary?.total_classes_held ?? 0} classes held)
-              </h4>
+              </h3>
               <DataTable
                 columns={summaryColumns}
                 data={(summary?.students ?? []).map((s) => ({ ...s, id: s.student_id }))}
                 emptyMessage="No students enrolled in this course."
               />
+              <div className="mt-4">
+                <ChartCard
+                  title="Attendance by student"
+                  data={attendanceSeries}
+                  summary={summarizeSeries(attendanceSeries)}
+                  emptyTitle="attendance data"
+                >
+                  <AttendanceChart rows={attendanceSeries} labelKey="label" valueKey="value" />
+                </ChartCard>
+              </div>
             </ResourceState>
           </DashboardCard>
         )}
@@ -256,6 +267,7 @@ export default function MarkAttendance() {
               loading={rosterLoading}
               error={rosterError}
               onRetry={() => setRosterTick((t) => t + 1)}
+              skeleton="table"
             >
               <DataTable
                 columns={columns}
@@ -265,23 +277,24 @@ export default function MarkAttendance() {
               {roster.length > 0 && (
                 <div className="mt-4 space-y-2">
                   {saveError && (
-                    <p role="alert" className="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-800">
+                    <p
+                      role="alert"
+                      className="rounded-lg border border-danger-600 bg-danger-50 p-2 text-sm text-danger-800"
+                    >
                       {saveError}
                     </p>
                   )}
                   {success && (
-                    <p role="status" className="rounded border border-green-300 bg-green-50 p-2 text-sm text-green-800">
+                    <p
+                      role="status"
+                      className="rounded-lg border border-success-600 bg-success-50 p-2 text-sm text-success-800"
+                    >
                       {success}
                     </p>
                   )}
-                  <button
-                    type="button"
-                    onClick={handleSave}
-                    disabled={saving}
-                    className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
-                  >
-                    {saving ? 'Saving...' : 'Save'}
-                  </button>
+                  <SubmitButton type="button" onClick={handleSave} pending={saving}>
+                    Save
+                  </SubmitButton>
                 </div>
               )}
             </ResourceState>

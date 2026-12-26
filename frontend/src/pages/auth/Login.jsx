@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { dashboardPathFor, useAuth } from '../../context/AuthContext'
+import Input from '../../components/ui/Input'
+import SubmitButton from '../../components/SubmitButton'
 
 export default function Login() {
   const { login, token, role } = useAuth()
@@ -27,40 +29,37 @@ export default function Login() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-100">
-      <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-lg bg-white p-6 shadow">
-        <h1 className="text-xl font-semibold">University CMS Login</h1>
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium">Email</label>
-          <input
-            id="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded border px-3 py-2"
-          />
-        </div>
-        <div>
-          <label htmlFor="password" className="block text-sm font-medium">Password</label>
-          <input
-            id="password"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded border px-3 py-2"
-          />
-        </div>
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded bg-indigo-700 py-2 text-white hover:bg-indigo-800 disabled:opacity-60"
-        >
-          {submitting ? 'Signing in...' : 'Sign in'}
-        </button>
+    <main className="flex min-h-screen items-center justify-center bg-neutral-50 p-4">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-sm space-y-4 rounded-xl border border-neutral-200 bg-white p-6 shadow-card"
+      >
+        <h1>University CMS Login</h1>
+        <Input
+          id="email"
+          label="Email"
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <Input
+          id="password"
+          label="Password"
+          type="password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        {error && (
+          <p role="alert" className="text-sm text-danger-700">
+            {error}
+          </p>
+        )}
+        <SubmitButton pending={submitting} pendingLabel="Signing in..." className="w-full">
+          Sign in
+        </SubmitButton>
       </form>
-    </div>
+    </main>
   )
 }

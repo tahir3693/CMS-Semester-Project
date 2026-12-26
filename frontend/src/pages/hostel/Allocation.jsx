@@ -1,7 +1,11 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import DataTable from '../../components/DataTable'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import Select from '../../components/ui/Select'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -96,81 +100,90 @@ export default function HostelAllocation() {
       key: 'actions',
       header: 'Actions',
       render: (row) => (
-        <button
-          type="button"
+        <Button
+          variant="danger"
+          size="sm"
           disabled={releasingId === row.id}
           onClick={() => release(row.id)}
-          className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700 disabled:opacity-50"
         >
           Release
-        </button>
+        </Button>
       ),
     },
   ]
-
   return (
-    <div>
-      <h2 className="mb-4 text-xl font-semibold text-gray-900">Hostel Allocation</h2>
-
+    <div className="space-y-6">
+      <PageHeader title="Allocation" />
       {message && (
         <p
           role={message.type === 'error' ? 'alert' : 'status'}
-          className={`mb-4 rounded border p-3 text-sm ${
+          className={`rounded-lg border p-3 text-sm ${
             message.type === 'error'
-              ? 'border-red-300 bg-red-50 text-red-800'
-              : 'border-green-300 bg-green-50 text-green-800'
+              ? 'border-danger-600 bg-danger-50 text-danger-800'
+              : 'border-success-600 bg-success-50 text-success-800'
           }`}
         >
           {message.text}
         </p>
       )}
-
-      <ResourceState loading={loading} error={error} onRetry={reloadAll}>
-        <form onSubmit={submit} className="mb-6 flex flex-wrap items-end gap-4">
-          <label className="min-w-0 text-sm text-gray-700">
-            Approved application
-            <select
-              value={applicationId}
-              onChange={(e) => setApplicationId(e.target.value)}
-              className="mt-1 block rounded border px-2 py-1"
-            >
-              <option value="">Select application</option>
-              {unallocated.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.student_full_name} ({a.student_roll_number})
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="min-w-0 text-sm text-gray-700">
-            Available bed
-            <select
-              value={bedId}
-              onChange={(e) => setBedId(e.target.value)}
-              className="mt-1 block rounded border px-2 py-1"
-            >
-              <option value="">Select bed</option>
-              {beds.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <SubmitButton
-            pending={submitting}
-            pendingLabel="Allocating..."
-            disabled={!applicationId || !bedId}
-          >
-            Allocate
-          </SubmitButton>
-        </form>
-        {unallocated.length === 0 && (
-          <p className="mb-4 text-sm text-gray-500">No approved applications awaiting allocation.</p>
-        )}
-
-        <h3 className="mb-2 text-lg font-medium text-gray-900">Active allocations</h3>
-        <DataTable columns={columns} data={allocations} emptyMessage="No active allocations." />
+      <ResourceState
+        loading={loading}
+        error={error}
+        onRetry={reloadAll}
+        skeleton="cards-table"
+      >
+        <div className="space-y-6">
+          <form onSubmit={submit}>
+            <Card as="div" title="Allocate a bed">
+              <div className="flex flex-wrap items-end gap-4">
+                <div className="min-w-0 flex-1">
+                  <Select
+                    label="Approved application"
+                    value={applicationId}
+                    onChange={(e) => setApplicationId(e.target.value)}
+                  >
+                    <option value="">Select application</option>
+                    {unallocated.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.student_full_name} ({a.student_roll_number})
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <Select
+                    label="Available bed"
+                    value={bedId}
+                    onChange={(e) => setBedId(e.target.value)}
+                  >
+                    <option value="">Select bed</option>
+                    {beds.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.label}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+                <SubmitButton
+                  pending={submitting}
+                  pendingLabel="Allocating..."
+                  disabled={!applicationId || !bedId}
+                >
+                  Allocate
+                </SubmitButton>
+              </div>
+              {unallocated.length === 0 && (
+                <p className="mt-4 text-sm text-neutral-600">
+                  No approved applications awaiting allocation.
+                </p>
+              )}
+            </Card>
+          </form>
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold text-neutral-900">Active allocations</h2>
+            <DataTable columns={columns} data={allocations} emptyMessage="No active allocations." />
+          </section>
+        </div>
       </ResourceState>
     </div>
   )

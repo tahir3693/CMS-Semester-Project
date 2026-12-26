@@ -1,6 +1,11 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
+import Button from '../../components/ui/Button'
+import Card from '../../components/ui/Card'
+import Input from '../../components/ui/Input'
+import Select from '../../components/ui/Select'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -12,9 +17,9 @@ function errorDetail(err) {
 }
 
 const STATUS_STYLES = {
-  available: 'bg-green-100 text-green-800',
-  occupied: 'bg-blue-100 text-blue-800',
-  unavailable: 'bg-gray-200 text-gray-700',
+  available: 'bg-success-100 text-success-800',
+  occupied: 'bg-primary-100 text-primary-800',
+  unavailable: 'bg-neutral-100 text-neutral-700',
 }
 
 export default function HostelRooms() {
@@ -71,79 +76,66 @@ export default function HostelRooms() {
     )
   }
 
-  const inputClass = 'rounded border px-2 py-1 text-sm'
-
   return (
-    <div>
-      <h2 className="mb-4 text-xl font-semibold text-gray-900">Hostel Rooms</h2>
-
+    <div className="space-y-6">
+      <PageHeader title="Rooms" />
       {message && (
         <p
           role={message.type === 'error' ? 'alert' : 'status'}
-          className={`mb-4 rounded border p-3 text-sm ${
+          className={`rounded-lg border p-3 text-sm ${
             message.type === 'error'
-              ? 'border-red-300 bg-red-50 text-red-800'
-              : 'border-green-300 bg-green-50 text-green-800'
+              ? 'border-danger-600 bg-danger-50 text-danger-800'
+              : 'border-success-600 bg-success-50 text-success-800'
           }`}
         >
           {message.text}
         </p>
       )}
-
-      <div className="mb-6 grid gap-4 md:grid-cols-2">
-        <form onSubmit={createRoom} className="rounded border bg-white p-4" aria-label="Create room">
-          <h3 className="mb-2 font-medium text-gray-900">Create room</h3>
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="text-sm text-gray-700">
-              Building
-              <input
+      <div className="grid gap-4 md:grid-cols-2">
+        <form onSubmit={createRoom} aria-label="Create room">
+          <Card as="div" title="Create room">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Input
+                label="Building"
                 type="text"
                 required
                 maxLength={50}
                 value={roomForm.building}
                 onChange={(e) => setRoomForm({ ...roomForm, building: e.target.value })}
-                className={`${inputClass} mt-1 block`}
               />
-            </label>
-            <label className="text-sm text-gray-700">
-              Room number
-              <input
+              <Input
+                label="Room number"
                 type="text"
                 required
                 maxLength={20}
                 value={roomForm.room_number}
                 onChange={(e) => setRoomForm({ ...roomForm, room_number: e.target.value })}
-                className={`${inputClass} mt-1 block`}
               />
-            </label>
-            <label className="text-sm text-gray-700">
-              Capacity
-              <input
+              <Input
+                label="Capacity"
                 type="number"
                 required
                 min={1}
                 max={20}
                 value={roomForm.capacity}
                 onChange={(e) => setRoomForm({ ...roomForm, capacity: e.target.value })}
-                className={`${inputClass} mt-1 block w-24`}
               />
-            </label>
-            <SubmitButton pending={busy} pendingLabel="Saving...">
-              Create room
-            </SubmitButton>
-          </div>
+              <div className="flex items-end">
+                <SubmitButton pending={busy} pendingLabel="Saving...">
+                  Create room
+                </SubmitButton>
+              </div>
+            </div>
+          </Card>
         </form>
-
-        <form onSubmit={addBed} className="rounded border bg-white p-4" aria-label="Add bed">
-          <h3 className="mb-2 font-medium text-gray-900">Add bed</h3>
-          <div className="flex flex-wrap items-end gap-2">
-            <label className="text-sm text-gray-700">
-              Room
-              <select
+        <form onSubmit={addBed} aria-label="Add bed">
+          <Card as="div" title="Add bed">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Select
+                label="Room"
                 required
                 value={bedForm.room_id}
                 onChange={(e) => setBedForm({ ...bedForm, room_id: e.target.value })}
-                className={`${inputClass} mt-1 block`}
               >
                 <option value="">Select room</option>
                 {rooms.map((room) => (
@@ -151,26 +143,24 @@ export default function HostelRooms() {
                     {room.building} {room.room_number}
                   </option>
                 ))}
-              </select>
-            </label>
-            <label className="text-sm text-gray-700">
-              Bed label
-              <input
+              </Select>
+              <Input
+                label="Bed label"
                 type="text"
                 required
                 maxLength={20}
                 value={bedForm.bed_label}
                 onChange={(e) => setBedForm({ ...bedForm, bed_label: e.target.value })}
-                className={`${inputClass} mt-1 block`}
               />
-            </label>
-            <SubmitButton pending={busy} pendingLabel="Saving...">
-              Add bed
-            </SubmitButton>
-          </div>
+              <div className="flex items-end">
+                <SubmitButton pending={busy} pendingLabel="Saving...">
+                  Add bed
+                </SubmitButton>
+              </div>
+            </div>
+          </Card>
         </form>
       </div>
-
       <ResourceState
         loading={loading}
         error={error}
@@ -178,51 +168,52 @@ export default function HostelRooms() {
         empty={rooms.length === 0}
         emptyTitle="hostel rooms"
         emptyHint="Use the Create room form above to add one."
+        skeleton="table"
       >
         {rooms.length > 0 && (
-          <div className="overflow-x-auto rounded border bg-white">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-gray-50 text-gray-700">
+          <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+            <table className="min-w-full divide-y divide-neutral-200 text-left text-sm">
+              <thead className="bg-neutral-50 text-sm font-medium text-neutral-600">
                 <tr>
-                  <th className="px-3 py-2">Building</th>
-                  <th className="px-3 py-2">Room number</th>
-                  <th className="px-3 py-2">Capacity</th>
-                  <th className="px-3 py-2">Beds</th>
+                  <th className="px-4 py-3">Building</th>
+                  <th className="px-4 py-3">Room number</th>
+                  <th className="px-4 py-3">Capacity</th>
+                  <th className="px-4 py-3">Beds</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-neutral-200">
                 {rooms.map((room) => (
-                  <tr key={room.id} className="border-t align-top">
-                    <td className="px-3 py-2">{room.building}</td>
-                    <td className="px-3 py-2">{room.room_number}</td>
-                    <td className="px-3 py-2">{room.capacity}</td>
-                    <td className="px-3 py-2">
+                  <tr key={room.id} className="align-top hover:bg-neutral-50">
+                    <td className="px-4 py-3">{room.building}</td>
+                    <td className="px-4 py-3">{room.room_number}</td>
+                    <td className="px-4 py-3">{room.capacity}</td>
+                    <td className="px-4 py-3">
                       {room.beds.length === 0 ? (
-                        <span className="text-gray-500">No beds</span>
+                        <span className="text-neutral-600">No beds</span>
                       ) : (
-                        <ul className="space-y-1">
+                        <ul className="space-y-2">
                           {room.beds.map((bed) => (
                             <li key={bed.id} className="flex min-w-0 flex-wrap items-center gap-2">
                               <span>{bed.bed_label}</span>
                               <span
-                                className={`rounded px-2 py-0.5 text-xs ${STATUS_STYLES[bed.status] ?? ''}`}
+                                className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[bed.status] ?? 'bg-neutral-100 text-neutral-700'}`}
                               >
                                 {bed.status}
                               </span>
                               {bed.resident_full_name && (
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs text-neutral-600">
                                   {bed.resident_full_name}
                                 </span>
                               )}
                               {bed.status !== 'occupied' && (
-                                <button
-                                  type="button"
+                                <Button
+                                  variant="secondary"
+                                  size="sm"
                                   disabled={busy}
                                   onClick={() => toggleUnavailable(bed)}
-                                  className="rounded border px-2 py-0.5 text-xs hover:bg-gray-50 disabled:opacity-50"
                                 >
                                   {bed.is_unavailable ? 'Mark available' : 'Mark unavailable'}
-                                </button>
+                                </Button>
                               )}
                             </li>
                           ))}

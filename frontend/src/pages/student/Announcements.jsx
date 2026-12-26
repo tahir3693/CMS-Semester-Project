@@ -1,4 +1,6 @@
-import DashboardCard from '../../components/DashboardCard'
+﻿import { Megaphone } from 'lucide-react'
+import Card from '../../components/ui/Card'
+import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import useApiResource from '../../hooks/useApiResource'
 
@@ -6,23 +8,28 @@ export default function Announcements() {
   const { data, loading, error, reload } = useApiResource('/students/me/announcements')
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Announcements</h2>
-      <ResourceState loading={loading} error={error} onRetry={reload}>
+    <div className="space-y-6">
+      <PageHeader title="Announcements" />
+      <ResourceState loading={loading} error={error} onRetry={reload} skeleton="list">
         {data &&
           (data.length === 0 ? (
-            <DashboardCard>
-              <p className="py-4 text-center text-sm text-gray-500">No announcements.</p>
-            </DashboardCard>
+            <Card>
+              <div className="flex flex-col items-center py-4 text-center">
+                <Megaphone className="h-10 w-10 text-neutral-400" aria-hidden="true" />
+                <p className="mt-3 text-sm text-neutral-600">No announcements.</p>
+              </div>
+            </Card>
           ) : (
-            data.map((a) => (
-              <DashboardCard key={a.id} title={a.title}>
-                <p className="text-sm text-gray-700 whitespace-pre-line">{a.body}</p>
-                <p className="mt-2 text-xs text-gray-500">
-                  {a.course_code ?? 'University'} · {new Date(a.created_at).toLocaleString()}
-                </p>
-              </DashboardCard>
-            ))
+            <div className="space-y-4">
+              {data.map((a) => (
+                <Card key={a.id} title={a.title}>
+                  <p className="whitespace-pre-line text-sm text-neutral-700">{a.body}</p>
+                  <p className="mt-2 text-xs text-neutral-600">
+                    {a.course_code ?? 'University'} · {new Date(a.created_at).toLocaleString()}
+                  </p>
+                </Card>
+              ))}
+            </div>
           ))}
       </ResourceState>
     </div>

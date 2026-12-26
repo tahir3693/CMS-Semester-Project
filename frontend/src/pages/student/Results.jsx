@@ -1,7 +1,12 @@
-import DashboardCard from '../../components/DashboardCard'
+import { FileX } from 'lucide-react'
+import PageHeader from '../../components/PageHeader'
 import DataTable from '../../components/DataTable'
 import ResourceState from '../../components/ResourceState'
+import Card from '../../components/ui/Card'
 import useApiResource from '../../hooks/useApiResource'
+import ChartCard from '../../components/charts/ChartCard'
+import MarksChart from '../../components/charts/MarksChart'
+import { summarizeSeries } from '../../utils/chartData'
 
 function formatPercent(value) {
   const n = Number(value)
@@ -17,24 +22,43 @@ const columns = [
 export default function Results() {
   const { data, loading, error, reload } = useApiResource('/students/me/results')
 
+  const chartRows = data
+    ? data.courses
+        .map((c) => ({ course_code: c.course_code, percentage: Number(c.percentage) }))
+        .filter((r) => Number.isFinite(r.percentage))
+    : []
+
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-semibold text-gray-900">Results</h2>
-      <ResourceState loading={loading} error={error} onRetry={reload}>
+    <div className="space-y-6">
+      <PageHeader title="Results" />
+      <ResourceState loading={loading} error={error} onRetry={reload} skeleton="list">
+        {data && chartRows.length > 0 && (
+          <ChartCard
+            title="Percentage by course"
+            data={chartRows}
+            summary={summarizeSeries(chartRows.map((r) => ({ label: r.course_code, value: r.percentage })))}
+            emptyTitle="results"
+          >
+            <MarksChart rows={chartRows} labelKey="course_code" series={[{ key: 'percentage', name: 'Percentage' }]} />
+          </ChartCard>
+        )}
         {data &&
           (data.courses.length === 0 ? (
-            <DashboardCard>
-              <p className="py-4 text-center text-sm text-gray-500">No results have been published yet.</p>
-            </DashboardCard>
+            <Card>
+              <div className="flex flex-col items-center py-4 text-center">
+                <FileX className="h-10 w-10 text-neutral-400" aria-hidden="true" />
+                <p className="mt-3 text-sm text-neutral-600">No results have been published yet.</p>
+              </div>
+            </Card>
           ) : (
             data.courses.map((c) => (
-              <DashboardCard key={c.course_id} title={`${c.course_code} - ${c.course_title}`}>
+              <Card key={c.course_id} title={`${c.course_code} - ${c.course_title}`}>
                 <DataTable
                   columns={columns}
                   data={c.results.map((r, i) => ({ ...r, id: `${c.course_id}-${i}` }))}
                   emptyMessage="No results have been published yet."
                 />
-                <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-700">
+                <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-neutral-700">
                   <div>
                     <dt className="inline font-medium">Total: </dt>
                     <dd className="inline">
@@ -50,7 +74,7 @@ export default function Results() {
                     <dd className="inline">{c.grade}</dd>
                   </div>
                 </dl>
-              </DashboardCard>
+              </Card>
             ))
           ))}
       </ResourceState>

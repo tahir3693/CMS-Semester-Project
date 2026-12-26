@@ -1,16 +1,30 @@
-const STATUS_STYLES = {
-  pending: 'bg-yellow-100 text-yellow-800',
-  approved: 'bg-green-100 text-green-800',
-  rejected: 'bg-red-100 text-red-800',
-  open: 'bg-blue-100 text-blue-800',
-  in_progress: 'bg-orange-100 text-orange-800',
-  resolved: 'bg-teal-100 text-teal-800',
-  Normal: 'bg-green-100 text-green-800',
-  'Needs Attention': 'bg-yellow-100 text-yellow-800',
-  'At Risk': 'bg-red-100 text-red-800',
+const STATUS_TONE = {
+  approved: 'success',
+  resolved: 'success',
+  present: 'success',
+  Normal: 'success',
+  pending: 'warning',
+  in_progress: 'warning',
+  leave: 'warning',
+  'Needs Attention': 'warning',
+  rejected: 'danger',
+  open: 'danger',
+  absent: 'danger',
+  'At Risk': 'danger',
 }
 
-const FALLBACK_STYLE = 'bg-gray-100 text-gray-700'
+export const TONE_CLASS = {
+  success: 'bg-success-100 text-success-800',
+  warning: 'bg-warning-100 text-warning-800',
+  danger: 'bg-danger-100 text-danger-800',
+  neutral: 'bg-neutral-100 text-neutral-700',
+}
+
+export function toneForStatus(status) {
+  return Object.prototype.hasOwnProperty.call(STATUS_TONE, status)
+    ? STATUS_TONE[status]
+    : 'neutral'
+}
 
 function formatLabel(status) {
   const text = String(status ?? '').replace(/_/g, ' ').trim()
@@ -19,7 +33,7 @@ function formatLabel(status) {
 }
 
 export default function StatusBadge({ status }) {
-  const style = STATUS_STYLES[status] ?? FALLBACK_STYLE
+  const style = TONE_CLASS[toneForStatus(status)]
   return (
     <span
       className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${style}`}

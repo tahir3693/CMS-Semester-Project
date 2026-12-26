@@ -132,7 +132,7 @@ describe('Marks page', () => {
 
   it('prefills scores and total marks and shows grade and published state', async () => {
     await openMarks()
-    expect(screen.getByLabelText('Marks for Ali Khan')).toHaveValue(8)
+    await waitFor(() => expect(screen.getByLabelText('Marks for Ali Khan')).toHaveValue(8))
     expect(screen.getByLabelText('Marks for Sara Ahmed')).toHaveValue(null)
     expect(screen.getByLabelText('Total marks')).toHaveValue(10)
     expect(screen.getByText('A')).toBeInTheDocument()

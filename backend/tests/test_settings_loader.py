@@ -9,7 +9,10 @@ import pytest
 from app.core import config
 from app.core.config import ConfigError, Settings, get_settings
 
-REQUIRED = ["DATABASE_URL", "JWT_SECRET", "GEMINI_API_KEY"]
+# GEMINI_API_KEY is optional since the ai-assistant spec (design, Requirement 11.4):
+# a missing key loads as "" and the assistant returns its fallback message.
+REQUIRED = ["DATABASE_URL", "JWT_SECRET"]
+OPTIONAL = ["GEMINI_API_KEY"]
 VALUES = {
     "DATABASE_URL": "postgresql://user:pw@localhost:5432/test_db",
     "JWT_SECRET": "unit-test-secret",
@@ -19,7 +22,7 @@ VALUES = {
 
 @pytest.fixture(autouse=True)
 def clean_settings(monkeypatch):
-    for name in [*REQUIRED, "JWT_EXPIRE_MINUTES"]:
+    for name in [*REQUIRED, *OPTIONAL, "JWT_EXPIRE_MINUTES"]:
         monkeypatch.delenv(name, raising=False)
     get_settings.cache_clear()
     yield
@@ -81,3 +84,10 @@ def test_missing_required_setting_raises_error_naming_it(missing, tmp_path, monk
     for other in REQUIRED:
         if other != missing:
             assert other not in message
+
+
+def test_missing_gemini_api_key_loads_as_empty_string(tmp_path, monkeypatch):
+    values = {k: v for k, v in VALUES.items() if k != "GEMINI_API_KEY"}
+    _use_env_file(monkeypatch, _write_env(tmp_path / "root.env", values))
+
+    assert get_settings().gemini_api_key == ""

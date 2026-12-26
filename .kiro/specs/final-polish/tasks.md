@@ -123,7 +123,7 @@ Backend work runs inside `backend/venv` (Python 3.13). Frontend tests run with `
     - Walk the 8 demo steps through the API with `fake_gemini` on freshly seeded data and assert each expected status
     - _Requirements: 8.3, 8.6_
 
-- [-] 11. Final checkpoint
+- [x] 11. Final checkpoint
   - Run full `pytest` in `backend/venv` and `npm test -- --run` in `frontend`; fix failures in the code, not the tests; do the manual 375 px pass and one run of `docs/demo-script.md` with a real `GEMINI_API_KEY`; ask the user if questions arise.
   - _Requirements: 5.1, 5.10, 6.2, 8.6_
 

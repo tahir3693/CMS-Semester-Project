@@ -94,7 +94,7 @@ const expectOneTitle = (title) => {
 describe('Login page', () => {
   it('shows exactly one h1 with its own title', () => {
     renderPage(Login)
-    expectOneTitle('University CMS Login')
+    expectOneTitle('Sign in')
   })
 })
 

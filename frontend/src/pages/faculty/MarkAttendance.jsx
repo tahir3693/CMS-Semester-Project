@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import AttendanceChart from '../../components/charts/AttendanceChart'
 import ChartCard from '../../components/charts/ChartCard'
 import DashboardCard from '../../components/DashboardCard'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
@@ -10,9 +10,11 @@ import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import Radio from '../../components/ui/Radio'
 import Select from '../../components/ui/Select'
+import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 import { summarizeSeries, toSeries } from '../../utils/chartData'
+import { getErrorMessage } from '../../utils/errorMessage'
 
 const STATUSES = ['present', 'absent', 'leave']
 
@@ -21,13 +23,6 @@ function todayString() {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
   return `${now.getFullYear()}-${month}-${day}`
-}
-
-function errorDetail(err) {
-  const detail = err.response?.data?.detail
-  if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) return detail.map((d) => d.msg).filter(Boolean).join('; ') || 'Request failed.'
-  return 'Could not save attendance. Please try again.'
 }
 
 export default function MarkAttendance() {
@@ -40,8 +35,7 @@ export default function MarkAttendance() {
   const [rosterError, setRosterError] = useState(null)
   const [rosterTick, setRosterTick] = useState(0)
   const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState('')
-  const [success, setSuccess] = useState('')
+  const toast = useToast()
   const [dates, setDates] = useState([])
   const [summary, setSummary] = useState(null)
   const [overviewLoading, setOverviewLoading] = useState(false)
@@ -92,8 +86,6 @@ export default function MarkAttendance() {
     let cancelled = false
     setRosterLoading(true)
     setRosterError(null)
-    setSaveError('')
-    setSuccess('')
     api
       .get(`/courses/${courseId}/attendance`, { params: { date } })
       .then((res) => {
@@ -120,17 +112,15 @@ export default function MarkAttendance() {
 
   async function handleSave() {
     setSaving(true)
-    setSaveError('')
-    setSuccess('')
     try {
       await api.post(`/courses/${courseId}/attendance`, {
         attendance_date: date,
         records: roster.map((s) => ({ student_id: s.student_id, status: statuses[s.student_id] })),
       })
-      setSuccess('Attendance saved successfully.')
+      toast.success('Attendance saved successfully.')
       setOverviewTick((t) => t + 1)
     } catch (err) {
-      setSaveError(errorDetail(err))
+      toast.error(getErrorMessage(err).message)
     } finally {
       setSaving(false)
     }
@@ -138,15 +128,15 @@ export default function MarkAttendance() {
 
   function setStatus(studentId, status) {
     setStatuses((prev) => ({ ...prev, [studentId]: status }))
-    setSuccess('')
   }
 
   const columns = [
-    { key: 'roll_number', header: 'Roll number' },
-    { key: 'full_name', header: 'Name' },
+    { key: 'roll_number', header: 'Roll number', sortable: true },
+    { key: 'full_name', header: 'Name', sortable: true },
     {
       key: 'status',
       header: 'Status',
+      searchable: false,
       render: (row) => (
         <div className="flex gap-3">
           {STATUSES.map((status) => (
@@ -165,13 +155,14 @@ export default function MarkAttendance() {
   ]
 
   const dateColumns = [
-    { key: 'attendance_date', header: 'Date' },
-    { key: 'present_count', header: 'Present' },
-    { key: 'absent_count', header: 'Absent' },
-    { key: 'leave_count', header: 'Leave' },
+    { key: 'attendance_date', header: 'Date', sortable: true },
+    { key: 'present_count', header: 'Present', sortable: true, type: 'number' },
+    { key: 'absent_count', header: 'Absent', sortable: true, type: 'number' },
+    { key: 'leave_count', header: 'Leave', sortable: true, type: 'number' },
     {
       key: 'select',
       header: 'Action',
+      searchable: false,
       render: (row) => (
         <Button variant="ghost" size="sm" onClick={() => setDate(row.attendance_date)}>
           Edit {row.attendance_date}
@@ -181,15 +172,17 @@ export default function MarkAttendance() {
   ]
 
   const summaryColumns = [
-    { key: 'roll_number', header: 'Roll number' },
-    { key: 'full_name', header: 'Name' },
-    { key: 'present_count', header: 'Present' },
-    { key: 'absent_count', header: 'Absent' },
-    { key: 'leave_count', header: 'Leave' },
-    { key: 'total_classes', header: 'Total' },
+    { key: 'roll_number', header: 'Roll number', sortable: true },
+    { key: 'full_name', header: 'Name', sortable: true },
+    { key: 'present_count', header: 'Present', sortable: true, type: 'number' },
+    { key: 'absent_count', header: 'Absent', sortable: true, type: 'number' },
+    { key: 'leave_count', header: 'Leave', sortable: true, type: 'number' },
+    { key: 'total_classes', header: 'Total', sortable: true, type: 'number' },
     {
       key: 'attendance_percentage',
       header: 'Attendance %',
+      sortable: true,
+      type: 'number',
       render: (row) => (row.attendance_percentage == null ? '-' : `${row.attendance_percentage}%`),
     },
   ]
@@ -234,16 +227,18 @@ export default function MarkAttendance() {
               skeleton="table"
             >
               <h3 className="mb-2 text-sm font-medium text-neutral-700">Recorded dates</h3>
-              <DataTable
+              <DataList
                 columns={dateColumns}
+                searchLabel="Search recorded dates"
                 data={dates.map((d) => ({ ...d, id: d.attendance_date }))}
                 emptyMessage="No attendance recorded yet."
               />
               <h3 className="mb-2 mt-4 text-sm font-medium text-neutral-700">
                 Summary ({summary?.total_classes_held ?? 0} classes held)
               </h3>
-              <DataTable
+              <DataList
                 columns={summaryColumns}
+                searchLabel="Search attendance summary"
                 data={(summary?.students ?? []).map((s) => ({ ...s, id: s.student_id }))}
                 emptyMessage="No students enrolled in this course."
               />
@@ -269,29 +264,14 @@ export default function MarkAttendance() {
               onRetry={() => setRosterTick((t) => t + 1)}
               skeleton="table"
             >
-              <DataTable
+              <DataList
                 columns={columns}
+                searchLabel="Search roster"
                 data={roster.map((s) => ({ ...s, id: s.student_id }))}
                 emptyMessage="No students enrolled in this course."
               />
               {roster.length > 0 && (
                 <div className="mt-4 space-y-2">
-                  {saveError && (
-                    <p
-                      role="alert"
-                      className="rounded-lg border border-danger-600 bg-danger-50 p-2 text-sm text-danger-800"
-                    >
-                      {saveError}
-                    </p>
-                  )}
-                  {success && (
-                    <p
-                      role="status"
-                      className="rounded-lg border border-success-600 bg-success-50 p-2 text-sm text-success-800"
-                    >
-                      {success}
-                    </p>
-                  )}
                   <SubmitButton type="button" onClick={handleSave} pending={saving}>
                     Save
                   </SubmitButton>

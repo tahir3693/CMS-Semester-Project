@@ -1,11 +1,14 @@
 import { useState } from 'react'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
+import StatusBadge from '../../components/StatusBadge'
 import SubmitButton from '../../components/SubmitButton'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
+import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -16,31 +19,24 @@ function errorDetail(err) {
   return 'Something went wrong. Please try again.'
 }
 
-const STATUS_STYLES = {
-  available: 'bg-success-100 text-success-800',
-  occupied: 'bg-primary-100 text-primary-800',
-  unavailable: 'bg-neutral-100 text-neutral-700',
-}
-
 export default function HostelRooms() {
+  const toast = useToast()
   const { data, loading, error, reload } = useApiResource('/hostel/rooms')
   const rooms = data ?? []
 
   const [roomForm, setRoomForm] = useState({ building: '', room_number: '', capacity: '' })
   const [bedForm, setBedForm] = useState({ room_id: '', bed_label: '' })
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState(null) // { type: 'success' | 'error', text }
 
   async function submit(request, successText, onSuccess) {
     setBusy(true)
-    setMessage(null)
     try {
       await request()
-      setMessage({ type: 'success', text: successText })
+      toast.success(successText)
       onSuccess?.()
       reload()
     } catch (err) {
-      setMessage({ type: 'error', text: errorDetail(err) })
+      toast.error(errorDetail(err))
     } finally {
       setBusy(false)
     }
@@ -76,21 +72,47 @@ export default function HostelRooms() {
     )
   }
 
+  const columns = [
+    { key: 'building', header: 'Building', sortable: true },
+    { key: 'room_number', header: 'Room number', sortable: true },
+    { key: 'capacity', header: 'Capacity', sortable: true, type: 'number' },
+    {
+      key: 'beds',
+      header: 'Beds',
+      searchValue: (room) =>
+        (room.beds ?? []).map((bed) => `${bed.bed_label} ${bed.status} ${bed.resident_full_name ?? ''}`).join(' '),
+      render: (room) =>
+        (room.beds ?? []).length === 0 ? (
+          <span className="text-neutral-600">No beds</span>
+        ) : (
+          <ul className="space-y-2">
+            {room.beds.map((bed) => (
+              <li key={bed.id} className="flex min-w-0 flex-wrap items-center gap-2">
+                <span>{bed.bed_label}</span>
+                <StatusBadge status={bed.status} />
+                {bed.resident_full_name && (
+                  <span className="text-xs text-neutral-600">{bed.resident_full_name}</span>
+                )}
+                {bed.status !== 'occupied' && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => toggleUnavailable(bed)}
+                  >
+                    {bed.is_unavailable ? 'Mark available' : 'Mark unavailable'}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ),
+    },
+  ]
+
   return (
     <div className="space-y-6">
       <PageHeader title="Rooms" />
-      {message && (
-        <p
-          role={message.type === 'error' ? 'alert' : 'status'}
-          className={`rounded-lg border p-3 text-sm ${
-            message.type === 'error'
-              ? 'border-danger-600 bg-danger-50 text-danger-800'
-              : 'border-success-600 bg-success-50 text-success-800'
-          }`}
-        >
-          {message.text}
-        </p>
-      )}
       <div className="grid gap-4 md:grid-cols-2">
         <form onSubmit={createRoom} aria-label="Create room">
           <Card as="div" title="Create room">
@@ -171,60 +193,13 @@ export default function HostelRooms() {
         skeleton="table"
       >
         {rooms.length > 0 && (
-          <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white">
-            <table className="min-w-full divide-y divide-neutral-200 text-left text-sm">
-              <thead className="bg-neutral-50 text-sm font-medium text-neutral-600">
-                <tr>
-                  <th className="px-4 py-3">Building</th>
-                  <th className="px-4 py-3">Room number</th>
-                  <th className="px-4 py-3">Capacity</th>
-                  <th className="px-4 py-3">Beds</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-200">
-                {rooms.map((room) => (
-                  <tr key={room.id} className="align-top hover:bg-neutral-50">
-                    <td className="px-4 py-3">{room.building}</td>
-                    <td className="px-4 py-3">{room.room_number}</td>
-                    <td className="px-4 py-3">{room.capacity}</td>
-                    <td className="px-4 py-3">
-                      {room.beds.length === 0 ? (
-                        <span className="text-neutral-600">No beds</span>
-                      ) : (
-                        <ul className="space-y-2">
-                          {room.beds.map((bed) => (
-                            <li key={bed.id} className="flex min-w-0 flex-wrap items-center gap-2">
-                              <span>{bed.bed_label}</span>
-                              <span
-                                className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLES[bed.status] ?? 'bg-neutral-100 text-neutral-700'}`}
-                              >
-                                {bed.status}
-                              </span>
-                              {bed.resident_full_name && (
-                                <span className="text-xs text-neutral-600">
-                                  {bed.resident_full_name}
-                                </span>
-                              )}
-                              {bed.status !== 'occupied' && (
-                                <Button
-                                  variant="secondary"
-                                  size="sm"
-                                  disabled={busy}
-                                  onClick={() => toggleUnavailable(bed)}
-                                >
-                                  {bed.is_unavailable ? 'Mark available' : 'Mark unavailable'}
-                                </Button>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataList
+            columns={columns}
+            data={rooms}
+            emptyMessage="No rooms found."
+            searchLabel="Search rooms"
+            getRowKey={(row) => row.id}
+          />
         )}
       </ResourceState>
     </div>

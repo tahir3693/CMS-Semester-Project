@@ -3,6 +3,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import { dashboardPathFor, useAuth } from './context/AuthContext'
 import Login from './pages/auth/Login'
 import NoPortal from './pages/auth/NoPortal'
+import NotFound from './pages/NotFound'
 import PortalShell from './components/PortalShell'
 import StudentDashboard from './pages/student/Dashboard'
 import StudentAttendance from './pages/student/Attendance'
@@ -37,6 +38,7 @@ function Home() {
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route
         path="/student"
@@ -87,7 +89,7 @@ export default function App() {
         path="/no-portal"
         element={<ProtectedRoute allowedRoles={['system_admin']}><NoPortal /></ProtectedRoute>}
       />
-      <Route path="*" element={<Home />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

@@ -1,12 +1,8 @@
 ﻿import ChatAssistant from '../../components/ChatAssistant'
 import PageHeader from '../../components/PageHeader'
+import { suggestionsFor } from '../../config/assistantSuggestions'
 
-const SUGGESTIONS = [
-  'What is my attendance in each course?',
-  'How many classes can I still miss in each course?',
-  'What are my latest results?',
-  'What is my hostel application status?',
-]
+const SUGGESTIONS = suggestionsFor('student')
 
 export default function Assistant() {
   return (

@@ -1,5 +1,5 @@
-import { CalendarX } from 'lucide-react'
 import DashboardCard from '../../components/DashboardCard'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import useApiResource from '../../hooks/useApiResource'
@@ -10,51 +10,72 @@ function formatTime(value) {
   return String(value ?? '').slice(0, 5)
 }
 
-export function groupByDay(slots) {
-  return DAYS.map((day) => ({
-    day,
-    slots: slots
-      .filter((s) => String(s.day_of_week).toLowerCase() === day.toLowerCase())
-      .sort((a, b) => String(a.start_time).localeCompare(String(b.start_time))),
-  })).filter((g) => g.slots.length > 0)
+function dayIndex(slot) {
+  return DAYS.findIndex((d) => d.toLowerCase() === String(slot.day_of_week).toLowerCase())
 }
+
+function dayLabel(slot) {
+  const i = dayIndex(slot)
+  return i >= 0 ? DAYS[i] : String(slot.day_of_week ?? '')
+}
+
+function timeLabel(slot) {
+  return `${formatTime(slot.start_time)} - ${formatTime(slot.end_time)}`
+}
+
+/** Slots in weekday order, then by start time. */
+function orderedRows(slots) {
+  return slots
+    .filter((s) => dayIndex(s) >= 0)
+    .sort((a, b) => dayIndex(a) - dayIndex(b) || String(a.start_time).localeCompare(String(b.start_time)))
+    .map((s, i) => ({ ...s, id: `${s.course_id}-${s.day_of_week}-${s.start_time}-${i}` }))
+}
+
+const columns = [
+  {
+    key: 'day_of_week',
+    header: 'Day',
+    sortable: true,
+    type: 'number',
+    sortValue: dayIndex,
+    render: dayLabel,
+    searchValue: dayLabel,
+  },
+  {
+    key: 'start_time',
+    header: 'Time',
+    sortable: true,
+    sortValue: (s) => String(s.start_time ?? ''),
+    render: timeLabel,
+    searchValue: timeLabel,
+  },
+  {
+    key: 'course_code',
+    header: 'Course',
+    sortable: true,
+    render: (s) => `${s.course_code} - ${s.course_title}`,
+    searchValue: (s) => `${s.course_code} ${s.course_title}`,
+  },
+]
 
 export default function Timetable() {
   const { data, loading, error, reload } = useApiResource('/faculty/me/timetable')
-  const groups = data ? groupByDay(data) : []
+  const rows = data ? orderedRows(data) : []
 
   return (
     <div className="space-y-6">
       <PageHeader title="Timetable" />
       <ResourceState loading={loading} error={error} onRetry={reload} skeleton="list">
-        {data &&
-          (groups.length === 0 ? (
-            <DashboardCard title="Weekly schedule">
-              <div className="flex flex-col items-center py-4 text-center">
-                <CalendarX className="h-10 w-10 text-neutral-400" aria-hidden="true" />
-                <p className="mt-3 text-sm text-neutral-600">No teaching slots are scheduled for you.</p>
-              </div>
-            </DashboardCard>
-          ) : (
-            <div className="space-y-6">
-              {groups.map((g) => (
-                <DashboardCard key={g.day} title={g.day}>
-                  <ul className="divide-y divide-neutral-200 text-sm">
-                    {g.slots.map((s, i) => (
-                      <li key={`${s.course_id}-${s.start_time}-${i}`} className="flex gap-4 py-2">
-                        <span className="w-28 shrink-0 font-medium text-neutral-700">
-                          {formatTime(s.start_time)} - {formatTime(s.end_time)}
-                        </span>
-                        <span className="min-w-0 text-neutral-900">
-                          {s.course_code} - {s.course_title}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </DashboardCard>
-              ))}
-            </div>
-          ))}
+        {data && (
+          <DashboardCard title="Weekly schedule">
+            <DataList
+              columns={columns}
+              data={rows}
+              emptyMessage="No teaching slots are scheduled for you."
+              searchLabel="Search timetable"
+            />
+          </DashboardCard>
+        )}
       </ResourceState>
     </div>
   )

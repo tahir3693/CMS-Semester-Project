@@ -6,8 +6,10 @@ import SubmitButton from '../../components/SubmitButton'
 import Card from '../../components/ui/Card'
 import Select from '../../components/ui/Select'
 import Textarea from '../../components/ui/Textarea'
+import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
+import { getErrorMessage } from '../../utils/errorMessage'
 
 const ROOM_TYPES = [
   { value: 'single', label: 'Single' },
@@ -15,27 +17,17 @@ const ROOM_TYPES = [
   { value: 'shared', label: 'Shared' },
 ]
 
-function errorMessage(err) {
-  const detail = err?.response?.data?.detail
-  if (typeof detail === 'string' && detail) return detail
-  if (Array.isArray(detail) && detail.length) {
-    return detail.map((d) => d?.msg ?? String(d)).join('; ')
-  }
-  return 'Could not submit the application. Please try again.'
-}
-
 export default function Hostel() {
   const { data, loading, error, reload } = useApiResource('/students/me/hostel')
   const [roomType, setRoomType] = useState('single')
   const [specialRequirements, setSpecialRequirements] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState(null)
+  const toast = useToast()
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (submitting) return
     setSubmitting(true)
-    setSubmitError(null)
     try {
       const trimmed = specialRequirements.trim()
       await api.post('/students/me/hostel/application', {
@@ -43,9 +35,10 @@ export default function Hostel() {
         special_requirements: trimmed || null,
       })
       setSpecialRequirements('')
+      toast.success('Hostel application submitted.')
       reload()
     } catch (err) {
-      setSubmitError(errorMessage(err))
+      toast.error(getErrorMessage(err).message)
     } finally {
       setSubmitting(false)
     }
@@ -103,7 +96,6 @@ export default function Hostel() {
                     rows={3}
                     value={specialRequirements}
                     onChange={(e) => setSpecialRequirements(e.target.value)}
-                    error={submitError || undefined}
                   />
                   <SubmitButton pending={submitting} pendingLabel="Submitting...">
                     Submit application

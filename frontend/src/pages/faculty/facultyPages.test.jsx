@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import api from '../../services/api'
 import StatusBadge from '../../components/StatusBadge'
+import { ToastProvider } from '../../components/ui/Toast'
 import Courses from './Courses'
 import Marks from './Marks'
 import Announcements from './Announcements'
@@ -117,14 +118,14 @@ describe('Marks page', () => {
 
   async function openMarks() {
     mockGet(routes)
-    render(<Marks />)
+    render(<Marks />, { wrapper: ToastProvider })
     await pickCourse()
     await screen.findByText('Ali Khan')
   }
 
   it('shows 403 without any student data', async () => {
     mockGet({ ...routes, '/courses/5/marks': httpError(403) })
-    render(<Marks />)
+    render(<Marks />, { wrapper: ToastProvider })
     await pickCourse()
     expect(await screen.findByText(/do not have permission/i)).toBeInTheDocument()
     expect(screen.queryByText('Ali Khan')).not.toBeInTheDocument()
@@ -186,7 +187,7 @@ describe('Marks page', () => {
   it('keeps entered values and shows the error when saving fails', async () => {
     await openMarks()
     fireEvent.change(screen.getByLabelText('Marks for Sara Ahmed'), { target: { value: '7' } })
-    api.post.mockRejectedValue(httpError(409, 'Conflict while saving'))
+    api.post.mockRejectedValue(httpError(422, 'Conflict while saving'))
     fireEvent.click(screen.getByRole('button', { name: 'Save marks' }))
     expect(await screen.findByText('Conflict while saving')).toBeInTheDocument()
     expect(screen.getByLabelText('Marks for Sara Ahmed')).toHaveValue(7)
@@ -205,6 +206,7 @@ describe('Marks page', () => {
     await openMarks()
     api.patch.mockResolvedValue({ data: { course_id: 5, published_count: 0 } })
     fireEvent.click(screen.getByRole('button', { name: 'Publish all' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Confirm publish' }))
     expect(await screen.findByText(/0 mark\(s\) published/)).toBeInTheDocument()
     expect(api.patch).toHaveBeenCalledWith('/courses/5/marks/publish', {})
   })
@@ -222,14 +224,14 @@ describe('Announcements page', () => {
 
   async function openPage() {
     mockGet(routes)
-    render(<Announcements />)
+    render(<Announcements />, { wrapper: ToastProvider })
     await pickCourse()
     await screen.findByText('Quiz Monday')
   }
 
   it('shows 403 without announcements', async () => {
     mockGet({ ...routes, '/courses/5/announcements': httpError(403) })
-    render(<Announcements />)
+    render(<Announcements />, { wrapper: ToastProvider })
     await pickCourse()
     expect(await screen.findAllByText(/do not have permission/i)).not.toHaveLength(0)
     expect(screen.queryByText('Quiz Monday')).not.toBeInTheDocument()
@@ -263,7 +265,7 @@ describe('Announcements page', () => {
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Keep me' } })
     fireEvent.change(screen.getByLabelText('Body'), { target: { value: 'Body text' } })
     fireEvent.click(screen.getByRole('button', { name: 'Post announcement' }))
-    expect(await screen.findByText(/Could not post the announcement/)).toBeInTheDocument()
+    expect(await screen.findByText(/Something went wrong on our side/)).toBeInTheDocument()
     expect(screen.getByLabelText('Title')).toHaveValue('Keep me')
     expect(screen.getByLabelText('Body')).toHaveValue('Body text')
   })
@@ -277,7 +279,7 @@ describe('Timetable page', () => {
     day_of_week: day, start_time: start, end_time: end,
   })
 
-  it('groups slots by weekday in weekday order, sorted by start time', async () => {
+  it('lists slots in weekday order, sorted by start time', async () => {
     mockGet({
       '/faculty/me/timetable': [
         slot(1, 'Wednesday', '10:00:00', '11:00:00', 'WED1'),
@@ -286,12 +288,12 @@ describe('Timetable page', () => {
       ],
     })
     render(<Timetable />)
-    const monday = (await screen.findByText('Monday')).closest('div')
-    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
-    expect(headings).toEqual(['Monday', 'Wednesday'])
-    const items = within(monday.parentElement).getAllByRole('listitem').map((li) => li.textContent)
-    expect(items[0]).toContain('MON1')
-    expect(items[1]).toContain('MON2')
+    await screen.findByText('MON1 - Title MON1')
+    const rows = screen.getAllByRole('row').slice(1).map((r) => r.textContent)
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toContain('MON1')
+    expect(rows[1]).toContain('MON2')
+    expect(rows[2]).toContain('WED1')
     expect(screen.getByText(/08:00 - 09:00/)).toBeInTheDocument()
   })
 

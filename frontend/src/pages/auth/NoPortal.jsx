@@ -1,7 +1,9 @@
 import Navbar from '../../components/Navbar'
 import Card from '../../components/ui/Card'
+import useDocumentTitle from '../../hooks/useDocumentTitle'
 
 export default function NoPortal() {
+  useDocumentTitle('No portal available')
   return (
     <div className="min-h-screen bg-neutral-50">
       <Navbar />

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import api from '../../services/api'
+import { ToastProvider } from '../../components/ui/Toast'
 import MarkAttendance from './MarkAttendance'
 
 vi.mock('../../services/api', () => ({
@@ -42,7 +43,7 @@ async function openRoster() {
     }
     return Promise.resolve({ data: roster })
   })
-  render(<MarkAttendance />)
+  render(<MarkAttendance />, { wrapper: ToastProvider })
   await screen.findByText('CS101 - Intro')
   fireEvent.change(screen.getByLabelText('Course'), { target: { value: '5' } })
   fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2024-01-10' } })
@@ -57,7 +58,7 @@ describe('Faculty MarkAttendance page', () => {
 
   it('sets today as the max date', async () => {
     api.get.mockResolvedValue({ data: [] })
-    render(<MarkAttendance />)
+    render(<MarkAttendance />, { wrapper: ToastProvider })
     expect(await screen.findByLabelText('Date')).toHaveAttribute('max', today())
   })
 

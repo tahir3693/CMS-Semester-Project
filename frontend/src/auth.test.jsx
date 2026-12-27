@@ -71,7 +71,7 @@ describe('API client', () => {
 describe('ProtectedRoute and routing', () => {
   it('redirects to login when there is no token', () => {
     renderAt('/student')
-    expect(screen.getByText('University CMS Login')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
   })
 
   it('redirects a disallowed role to its own dashboard', () => {

@@ -1,13 +1,15 @@
 ﻿import { useState } from 'react'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
 import SubmitButton from '../../components/SubmitButton'
 import Card from '../../components/ui/Card'
 import Textarea from '../../components/ui/Textarea'
+import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
+import { getErrorMessage } from '../../utils/errorMessage'
 
 const MAX_LENGTH = 1000
 
@@ -18,37 +20,41 @@ function formatDate(value) {
 }
 
 const columns = [
-  { key: 'description', header: 'Description' },
-  { key: 'status', header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
-  { key: 'created_at', header: 'Created', render: (r) => formatDate(r.created_at) },
+  { key: 'description', header: 'Description', sortable: true },
+  {
+    key: 'status',
+    header: 'Status',
+    sortable: true,
+    render: (r) => <StatusBadge status={r.status} />,
+    searchValue: (r) => String(r.status ?? '').replace('_', ' '),
+  },
+  {
+    key: 'created_at',
+    header: 'Created',
+    sortable: true,
+    render: (r) => formatDate(r.created_at),
+    sortValue: (r) => new Date(r.created_at).getTime() || 0,
+    type: 'number',
+  },
 ]
-
-function errorMessage(err) {
-  const detail = err?.response?.data?.detail
-  if (typeof detail === 'string' && detail) return detail
-  if (Array.isArray(detail) && detail.length > 0) {
-    return detail.map((d) => d?.msg).filter(Boolean).join('; ') || 'Could not submit the complaint.'
-  }
-  return 'Could not submit the complaint. Please try again.'
-}
 
 export default function Complaints() {
   const { data, loading, error, reload } = useApiResource('/students/me/complaints')
   const [description, setDescription] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [submitError, setSubmitError] = useState('')
+  const toast = useToast()
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (submitting) return
     setSubmitting(true)
-    setSubmitError('')
     try {
       await api.post('/students/me/complaints', { description })
       setDescription('')
+      toast.success('Complaint submitted.')
       reload()
     } catch (err) {
-      setSubmitError(errorMessage(err))
+      toast.error(getErrorMessage(err).message)
     } finally {
       setSubmitting(false)
     }
@@ -68,7 +74,6 @@ export default function Complaints() {
             rows={4}
             required
             hint={`${description.length}/${MAX_LENGTH}`}
-            error={submitError || undefined}
           />
           <SubmitButton pending={submitting} pendingLabel="Submitting...">
             Submit complaint
@@ -78,7 +83,12 @@ export default function Complaints() {
       <ResourceState loading={loading} error={error} onRetry={reload} skeleton="table">
         {data && (
           <Card title="Your complaints">
-            <DataTable columns={columns} data={data} emptyMessage="You have not submitted any complaints." />
+            <DataList
+              columns={columns}
+              data={data}
+              emptyMessage="You have not submitted any complaints."
+              searchLabel="Search complaints"
+            />
           </Card>
         )}
       </ResourceState>

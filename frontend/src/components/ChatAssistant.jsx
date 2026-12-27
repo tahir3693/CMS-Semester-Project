@@ -1,16 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
-import { Send } from 'lucide-react'
+import { Bot, Send, Trash2, User, X } from 'lucide-react'
 import api from '../services/api'
 import Button from './ui/Button'
+import IconButton from './ui/IconButton'
 import Input from './ui/Input'
+import TypingIndicator from './TypingIndicator'
 
 export const MAX_QUESTION_LENGTH = 500
 
 /**
  * Shared AI assistant chat UI. History lives in component state only.
  * A 401 is handled by the Axios interceptor in services/api.js.
+ * variant: 'page' (bordered card) or 'panel' (embedded in the floating widget).
  */
-export default function ChatAssistant({ suggestions = [], title = 'AI Campus Assistant' }) {
+export default function ChatAssistant({
+  suggestions = [],
+  title = 'AI Campus Assistant',
+  variant = 'page',
+  autoFocus = false,
+  onClose,
+}) {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
@@ -24,6 +33,8 @@ export default function ChatAssistant({ suggestions = [], title = 'AI Campus Ass
   }, [messages, loading])
 
   const newId = () => nextId.current++
+
+  const clearConversation = () => setMessages([])
 
   const ask = async (rawQuestion, retryOfId = null) => {
     const question = rawQuestion.trim().slice(0, MAX_QUESTION_LENGTH)
@@ -65,19 +76,40 @@ export default function ChatAssistant({ suggestions = [], title = 'AI Campus Ass
 
   const handleChange = (e) => setInput(e.target.value.slice(0, MAX_QUESTION_LENGTH))
 
+  const isPanel = variant === 'panel'
+
   return (
-    <section className="flex h-full flex-col rounded-xl border border-neutral-200 bg-white shadow-sm">
-      <header className="border-b border-neutral-200 p-4">
-        <h2 className="text-lg font-semibold text-neutral-900">{title}</h2>
-        <p className="mt-1 text-sm text-neutral-600">
-          Decision support only, cannot change records.
-        </p>
+    <section
+      data-variant={variant}
+      className={`flex h-full flex-col bg-surface ${
+        isPanel ? '' : 'rounded-xl border border-neutral-200 shadow-sm'
+      }`}
+    >
+      <header className="flex items-start justify-between gap-2 border-b border-neutral-200 p-4">
+        <div>
+          <h2 className="text-lg font-semibold text-neutral-900">{title}</h2>
+          <p className="mt-1 text-sm text-neutral-600">
+            Decision support only, cannot change records.
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <IconButton
+            icon={Trash2}
+            label="Clear conversation"
+            onClick={clearConversation}
+            disabled={loading || messages.length === 0}
+          />
+          {onClose && <IconButton icon={X} label="Close assistant" onClick={onClose} />}
+        </div>
       </header>
 
       <div
-        className="flex-1 space-y-3 overflow-y-auto p-4"
-        style={{ minHeight: '16rem', maxHeight: '28rem' }}
+        className={`flex-1 space-y-3 overflow-y-auto p-4 ${
+          isPanel ? 'min-h-48' : 'min-h-64 max-h-96'
+        }`}
+        role="log"
         aria-live="polite"
+        aria-label="Conversation"
         data-testid="chat-history"
       >
         {messages.length === 0 && !loading && (
@@ -86,10 +118,16 @@ export default function ChatAssistant({ suggestions = [], title = 'AI Campus Ass
         {messages.map((m) => {
           if (m.role === 'user') {
             return (
-              <div key={m.id} className="flex justify-end">
+              <div key={m.id} className="flex items-end justify-end gap-2">
                 <p className="max-w-[80%] whitespace-pre-wrap break-words rounded-lg bg-primary-600 px-3 py-2 text-white">
                   {m.text}
                 </p>
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-neutral-700"
+                  aria-hidden="true"
+                >
+                  <User className="h-4 w-4" />
+                </span>
               </div>
             )
           }
@@ -115,7 +153,13 @@ export default function ChatAssistant({ suggestions = [], title = 'AI Campus Ass
             )
           }
           return (
-            <div key={m.id} className="flex justify-start">
+            <div key={m.id} className="flex items-end justify-start gap-2">
+              <span
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700"
+                aria-hidden="true"
+              >
+                <Bot className="h-4 w-4" />
+              </span>
               <div className="max-w-[80%] rounded-lg bg-neutral-100 px-3 py-2 text-neutral-900">
                 {m.fallback && (
                   <p className="mb-1 inline-block rounded bg-warning-100 px-2 py-0.5 text-xs font-medium text-warning-800">
@@ -127,12 +171,7 @@ export default function ChatAssistant({ suggestions = [], title = 'AI Campus Ass
             </div>
           )
         })}
-        {loading && (
-          <div role="status" className="flex items-center gap-2 text-sm text-neutral-600">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-neutral-300 border-t-primary-600" />
-            Assistant is thinking...
-          </div>
-        )}
+        {loading && <TypingIndicator />}
         <div ref={endRef} />
       </div>
 
@@ -161,6 +200,7 @@ export default function ChatAssistant({ suggestions = [], title = 'AI Campus Ass
             maxLength={MAX_QUESTION_LENGTH}
             placeholder="Type your question"
             ariaLabel="Question"
+            autoFocus={autoFocus}
           />
         </div>
         <Button type="submit" leftIcon={Send} disabled={loading || !input.trim()}>

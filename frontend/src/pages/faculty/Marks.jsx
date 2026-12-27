@@ -3,27 +3,32 @@ import ChartCard from '../../components/charts/ChartCard'
 import MarksChart from '../../components/charts/MarksChart'
 import CourseSelect from '../../components/CourseSelect'
 import DashboardCard from '../../components/DashboardCard'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
+import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
+import { useToast } from '../../components/ui/Toast'
 import api from '../../services/api'
 import { summarizeSeries, toSeries } from '../../utils/chartData'
+import { getErrorMessage } from '../../utils/errorMessage'
 
 const ASSESSMENT_TYPES = ['quiz', 'assignment', 'midterm', 'final']
 
-function errorDetail(err, fallback) {
-  const detail = err.response?.data?.detail
-  if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) return detail.map((d) => d.msg).filter(Boolean).join('; ') || fallback
-  return fallback
-}
-
 function isNumber(value) {
   return value !== '' && value !== null && value !== undefined && Number.isFinite(Number(value))
+}
+
+function publishedLabel(row) {
+  const marks = row.marks ?? []
+  if (marks.length === 0) return '-'
+  const published = marks.filter((m) => m.is_published).length
+  if (published === marks.length) return 'Published'
+  if (published === 0) return 'Unpublished'
+  return `${published}/${marks.length} published`
 }
 
 export default function Marks() {
@@ -38,8 +43,8 @@ export default function Marks() {
   const [fieldErrors, setFieldErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [publishing, setPublishing] = useState(false)
-  const [actionError, setActionError] = useState('')
-  const [success, setSuccess] = useState('')
+  const [confirmPublishAll, setConfirmPublishAll] = useState(false)
+  const toast = useToast()
 
   // Load the course marks.
   useEffect(() => {
@@ -86,8 +91,6 @@ export default function Marks() {
 
   function changeCourse(id) {
     setCourseId(id)
-    setSuccess('')
-    setActionError('')
     setMaxScore('')
   }
 
@@ -112,8 +115,6 @@ export default function Marks() {
   }
 
   async function handleSave() {
-    setSuccess('')
-    setActionError('')
     const errors = validate()
     setFieldErrors(errors)
     if (Object.keys(errors).length > 0) return
@@ -121,7 +122,7 @@ export default function Marks() {
       .filter((s) => scores[s.student_id] !== '' && scores[s.student_id] !== undefined)
       .map((s) => ({ student_id: s.student_id, score: Number(scores[s.student_id]) }))
     if (records.length === 0) {
-      setActionError('Enter marks for at least one student.')
+      toast.error('Enter marks for at least one student.')
       return
     }
     setSaving(true)
@@ -131,36 +132,41 @@ export default function Marks() {
         max_score: Number(maxScore),
         records,
       })
-      setSuccess('Marks saved successfully.')
+      toast.success('Marks saved successfully.')
       setTick((t) => t + 1)
     } catch (err) {
-      setActionError(errorDetail(err, 'Could not save marks. Please try again.'))
+      // Entered scores stay in state so the user can retry.
+      toast.error(getErrorMessage(err).message)
     } finally {
       setSaving(false)
     }
   }
 
   async function handlePublish(body, label) {
-    setSuccess('')
-    setActionError('')
     setPublishing(true)
     try {
       const res = await api.patch(`/courses/${courseId}/marks/publish`, body)
-      setSuccess(`${res.data.published_count} mark(s) published (${label}).`)
+      toast.success(`${res.data.published_count} mark(s) published (${label}).`)
       setTick((t) => t + 1)
     } catch (err) {
-      setActionError(errorDetail(err, 'Could not publish marks. Please try again.'))
+      toast.error(getErrorMessage(err).message)
     } finally {
       setPublishing(false)
     }
   }
 
+  async function confirmPublishAllMarks() {
+    setConfirmPublishAll(false)
+    await handlePublish({}, 'all types')
+  }
+
   const columns = [
-    { key: 'roll_number', header: 'Roll number' },
-    { key: 'full_name', header: 'Name' },
+    { key: 'roll_number', header: 'Roll number', sortable: true },
+    { key: 'full_name', header: 'Name', sortable: true },
     {
       key: 'score',
       header: `Obtained (${assessmentType})`,
+      searchable: false,
       render: (row) => (
         <div className="w-32">
           <Input
@@ -171,7 +177,6 @@ export default function Marks() {
             value={scores[row.student_id] ?? ''}
             onChange={(e) => {
               setScores((prev) => ({ ...prev, [row.student_id]: e.target.value }))
-              setSuccess('')
             }}
           />
         </div>
@@ -180,21 +185,27 @@ export default function Marks() {
     {
       key: 'total',
       header: 'Total',
+      sortable: true,
+      type: 'number',
+      sortValue: (row) => Number(row.total_score),
+      searchValue: (row) => `${row.total_score} / ${row.total_max_score}`,
       render: (row) => `${row.total_score} / ${row.total_max_score}`,
     },
-    { key: 'percentage', header: 'Percentage', render: (row) => `${row.percentage}%` },
-    { key: 'grade', header: 'Grade' },
+    {
+      key: 'percentage',
+      header: 'Percentage',
+      sortable: true,
+      type: 'number',
+      sortValue: (row) => Number(row.percentage),
+      searchValue: (row) => `${row.percentage}%`,
+      render: (row) => `${row.percentage}%`,
+    },
+    { key: 'grade', header: 'Grade', sortable: true },
     {
       key: 'published',
       header: 'Published',
-      render: (row) => {
-        const marks = row.marks ?? []
-        if (marks.length === 0) return '-'
-        const published = marks.filter((m) => m.is_published).length
-        if (published === marks.length) return 'Published'
-        if (published === 0) return 'Unpublished'
-        return `${published}/${marks.length} published`
-      },
+      searchValue: publishedLabel,
+      render: publishedLabel,
     },
   ]
 
@@ -213,7 +224,6 @@ export default function Marks() {
             value={assessmentType}
             onChange={(e) => {
               setAssessmentType(e.target.value)
-              setSuccess('')
             }}
           >
             {ASSESSMENT_TYPES.map((t) => (
@@ -230,7 +240,6 @@ export default function Marks() {
             error={fieldErrors.maxScore}
             onChange={(e) => {
               setMaxScore(e.target.value)
-              setSuccess('')
             }}
           />
         </div>
@@ -244,29 +253,14 @@ export default function Marks() {
             onRetry={() => setTick((t) => t + 1)}
             skeleton="table"
           >
-            <DataTable
+            <DataList
               columns={columns}
               data={students.map((s) => ({ ...s, id: s.student_id }))}
               emptyMessage="No students enrolled in this course."
+              searchLabel="Search students"
             />
             {students.length > 0 && (
               <div className="mt-4 space-y-2">
-                {actionError && (
-                  <p
-                    role="alert"
-                    className="rounded-lg border border-danger-600 bg-danger-50 p-2 text-sm text-danger-800"
-                  >
-                    {actionError}
-                  </p>
-                )}
-                {success && (
-                  <p
-                    role="status"
-                    className="rounded-lg border border-success-600 bg-success-50 p-2 text-sm text-success-800"
-                  >
-                    {success}
-                  </p>
-                )}
                 <div className="flex flex-wrap gap-2">
                   <SubmitButton type="button" onClick={handleSave} pending={saving} disabled={busy}>
                     Save marks
@@ -278,7 +272,7 @@ export default function Marks() {
                   >
                     {publishing ? 'Publishing...' : 'Publish selected type'}
                   </Button>
-                  <Button variant="secondary" onClick={() => handlePublish({}, 'all types')} disabled={busy}>
+                  <Button variant="secondary" onClick={() => setConfirmPublishAll(true)} disabled={busy}>
                     {publishing ? 'Publishing...' : 'Publish all'}
                   </Button>
                 </div>
@@ -301,6 +295,25 @@ export default function Marks() {
           </ResourceState>
         </DashboardCard>
       )}
+
+      <Modal
+        open={confirmPublishAll}
+        onClose={() => setConfirmPublishAll(false)}
+        title="Publish all marks?"
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirmPublishAll(false)}>
+              Cancel
+            </Button>
+            <Button onClick={confirmPublishAllMarks}>Confirm publish</Button>
+          </>
+        }
+      >
+        <p className="text-sm">
+          Marks of every assessment type for this course become visible to students.
+        </p>
+      </Modal>
     </div>
   )
 }

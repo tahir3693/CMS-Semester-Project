@@ -1,12 +1,14 @@
 ﻿import { useState } from 'react'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Input from '../../components/ui/Input'
+import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
+import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -25,6 +27,7 @@ function errorDetail(err) {
 }
 
 export default function HostelComplaints() {
+  const toast = useToast()
   const [statusFilter, setStatusFilter] = useState('')
   const url = statusFilter
     ? `/hostel/complaints?status=${encodeURIComponent(statusFilter)}`
@@ -35,20 +38,21 @@ export default function HostelComplaints() {
   const [resolvingId, setResolvingId] = useState(null)
   const [note, setNote] = useState('')
   const [busyId, setBusyId] = useState(null)
-  const [message, setMessage] = useState(null) // { type: 'success' | 'error', text }
+
+  const rows = data ?? []
+  const resolvingRow = rows.find((row) => row.id === resolvingId)
 
   async function patch(id, payload, successText) {
     setBusyId(id)
-    setMessage(null)
     try {
       await api.patch(`/hostel/complaints/${id}`, payload)
-      setMessage({ type: 'success', text: successText })
+      toast.success(successText)
       setResolvingId(null)
       setNote('')
       reload()
     } catch (err) {
-      // Form values (note, resolving state) are kept so the admin can correct and retry.
-      setMessage({ type: 'error', text: errorDetail(err) })
+      // Note and resolve dialog are kept so the admin can correct and retry.
+      toast.error(errorDetail(err))
     } finally {
       setBusyId(null)
     }
@@ -61,24 +65,30 @@ export default function HostelComplaints() {
     patch(id, payload, 'Complaint resolved.')
   }
 
-  function changeFilter(value) {
-    setStatusFilter(value)
+  function closeResolve() {
     setResolvingId(null)
     setNote('')
   }
 
+  function changeFilter(value) {
+    setStatusFilter(value)
+    closeResolve()
+  }
+
   const columns = [
-    { key: 'student_full_name', header: 'Student' },
-    { key: 'student_roll_number', header: 'Roll number' },
+    { key: 'student_full_name', header: 'Student', sortable: true },
+    { key: 'student_roll_number', header: 'Roll number', sortable: true },
     {
       key: 'room',
       header: 'Room / bed',
       render: (row) => (row.room_number ? `${row.room_number} / ${row.bed_label ?? '-'}` : '-'),
+      searchValue: (row) => `${row.room_number ?? ''} ${row.bed_label ?? ''}`,
     },
     { key: 'description', header: 'Description' },
     {
       key: 'status',
       header: 'Status',
+      sortable: true,
       render: (row) => (
         <span>
           <StatusBadge status={row.status} />
@@ -87,52 +97,27 @@ export default function HostelComplaints() {
           )}
         </span>
       ),
+      searchValue: (row) => `${row.status} ${row.resolution_note ?? ''}`,
     },
     {
       key: 'assigned_to',
       header: 'Assigned to',
       render: (row) => row.assigned_to?.full_name ?? 'Unassigned',
+      searchValue: (row) => row.assigned_to?.full_name ?? 'Unassigned',
     },
     {
       key: 'created_at',
       header: 'Created',
+      sortable: true,
       render: (row) => new Date(row.created_at).toLocaleDateString(),
     },
     {
       key: 'actions',
       header: 'Actions',
+      searchable: false,
       render: (row) => {
         if (row.status === 'resolved') return null
         const busy = busyId === row.id
-        if (resolvingId === row.id) {
-          return (
-            <div className="flex flex-wrap items-center gap-2">
-              <Input
-                type="text"
-                ariaLabel="Resolution note"
-                placeholder="Note (optional)"
-                maxLength={500}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                className="w-48"
-              />
-              <Button size="sm" disabled={busy} onClick={() => confirmResolve(row.id)}>
-                Confirm resolve
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={() => {
-                  setResolvingId(null)
-                  setNote('')
-                }}
-              >
-                Cancel
-              </Button>
-            </div>
-          )
-        }
         const assignedToMe = me && row.assigned_to?.id === me.user_id
         return (
           <div className="flex flex-wrap gap-2">
@@ -172,7 +157,6 @@ export default function HostelComplaints() {
               onClick={() => {
                 setResolvingId(row.id)
                 setNote('')
-                setMessage(null)
               }}
             >
               Resolve
@@ -199,21 +183,49 @@ export default function HostelComplaints() {
         </div>
       </Card>
 
-      {message && (
-        <p
-          role={message.type === 'error' ? 'alert' : 'status'}
-          className={`rounded-lg border p-3 text-sm ${
-            message.type === 'error'
-              ? 'border-danger-600 bg-danger-50 text-danger-800'
-              : 'border-success-600 bg-success-50 text-success-800'
-          }`}
-        >
-          {message.text}
-        </p>
-      )}
+      <Modal
+        open={Boolean(resolvingRow)}
+        onClose={closeResolve}
+        title="Resolve complaint"
+        size="sm"
+        footer={
+          resolvingRow && (
+            <>
+              <Button variant="secondary" disabled={busyId === resolvingRow.id} onClick={closeResolve}>
+                Cancel
+              </Button>
+              <Button disabled={busyId === resolvingRow.id} onClick={() => confirmResolve(resolvingRow.id)}>
+                Confirm resolve
+              </Button>
+            </>
+          )
+        }
+      >
+        {resolvingRow && (
+          <div className="space-y-3">
+            <p className="text-sm">
+              Resolve the complaint from {resolvingRow.student_full_name}. A note is optional.
+            </p>
+            <Input
+              type="text"
+              ariaLabel="Resolution note"
+              placeholder="Note (optional)"
+              maxLength={500}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </div>
+        )}
+      </Modal>
 
       <ResourceState loading={loading} error={error} onRetry={reload} skeleton="table">
-        <DataTable columns={columns} data={data ?? []} emptyMessage="No complaints found." />
+        <DataList
+          columns={columns}
+          data={rows}
+          emptyMessage="No complaints found."
+          searchLabel="Search complaints"
+          getRowKey={(row) => row.id}
+        />
       </ResourceState>
     </div>
   )

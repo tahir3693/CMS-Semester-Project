@@ -1,5 +1,5 @@
 const BASE_CLASSES =
-  'rounded-xl border border-neutral-200 bg-white shadow-card p-4 sm:p-6'
+  'rounded-xl border border-neutral-200 bg-surface shadow-card p-4 sm:p-6'
 
 export default function Card({
   as: Component = 'section',

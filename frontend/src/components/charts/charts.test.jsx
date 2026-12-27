@@ -1,8 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { cloneElement } from 'react'
 import { render, screen } from '@testing-library/react'
-import resolveConfig from 'tailwindcss/resolveConfig'
-import tailwindConfig from '../../../tailwind.config.js'
+import { palette, darkPalette } from '../../../tailwind.config.js'
 
 vi.mock('recharts', async () => {
   const actual = await vi.importActual('recharts')
@@ -19,7 +18,9 @@ vi.mock('recharts', async () => {
 import ChartCard from './ChartCard'
 import AttendanceChart from './AttendanceChart'
 import MarksChart from './MarksChart'
-import chartColors from '../../lib/chartColors'
+import TrendChart from './TrendChart'
+import OccupancyChart from './OccupancyChart'
+import chartColors, { getChartColors } from '../../lib/chartColors'
 
 const attendanceRows = [
   { course: 'Algorithms', attendance_percentage: 82 },
@@ -80,17 +81,46 @@ describe('chart components', () => {
   })
 })
 
+describe('new chart components', () => {
+  it('renders TrendChart for percentageTrend items', () => {
+    const data = [
+      { label: 'CS101', value: 80, percentage: 80 },
+      { label: 'CS102', value: 65, percentage: 65 },
+    ]
+    const { container } = render(
+      <ChartCard title="Percentage by course" data={data} summary="s">
+        <TrendChart data={data} />
+      </ChartCard>,
+    )
+    expect(container.querySelector('.recharts-wrapper')).not.toBeNull()
+  })
+  it('renders OccupancyChart for bed counts', () => {
+    const counts = { occupied: 3, available: 5, unavailable: 1, total: 9 }
+    const { container } = render(
+      <ChartCard title="Bed occupancy" data={[counts]} summary="s">
+        <OccupancyChart counts={counts} />
+      </ChartCard>,
+    )
+    expect(container.querySelector('.recharts-wrapper')).not.toBeNull()
+  })
+})
 describe('chartColors', () => {
-  it('equals values resolved from tailwind.config.js', () => {
-    const { colors } = resolveConfig(tailwindConfig).theme
+  it('equals values read from the palette exported by tailwind.config.js', () => {
     expect(chartColors).toEqual({
-      primary: colors.primary[600],
-      success: colors.success[600],
-      warning: colors.warning[500],
-      danger: colors.danger[600],
-      grid: colors.neutral[200],
-      axis: colors.neutral[500],
+      primary: palette.primary[600],
+      success: palette.success[600],
+      warning: palette.warning[500],
+      danger: palette.danger[600],
+      grid: palette.neutral[200],
+      axis: palette.neutral[500],
     })
-    expect(chartColors.primary).toBe(tailwindConfig.theme.extend.colors.primary[600])
+    expect(getChartColors('light')).toEqual(chartColors)
+  })
+
+  it('uses the dark palette neutrals for grid and axis in the dark theme', () => {
+    const dark = getChartColors('dark')
+    expect(dark.grid).toBe(darkPalette.neutral[200])
+    expect(dark.axis).toBe(darkPalette.neutral[500])
+    expect(dark.primary).toBe(palette.primary[600])
   })
 })

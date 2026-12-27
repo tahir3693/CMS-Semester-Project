@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import api from '../../services/api'
+import { ToastProvider } from '../../components/ui/Toast'
+import { UNKNOWN_MESSAGE } from '../../utils/errorMessage'
 import Announcements from './Announcements'
 import Complaints from './Complaints'
 import Courses from './Courses'
@@ -195,11 +197,16 @@ describe('Complaints page', () => {
   it('keeps the description when the server returns 409', async () => {
     api.get.mockResolvedValue({ data: [] })
     api.post.mockRejectedValue({ response: { status: 409, data: { detail: 'No active hostel allocation' } } })
-    render(<Complaints />)
+    render(
+      <ToastProvider>
+        <Complaints />
+      </ToastProvider>,
+    )
     const box = await screen.findByLabelText('Description')
     fireEvent.change(box, { target: { value: 'Broken window' } })
     fireEvent.click(screen.getByRole('button', { name: 'Submit complaint' }))
-    expect(await screen.findByText('No active hostel allocation')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(UNKNOWN_MESSAGE)
+    expect(api.post).toHaveBeenCalledWith('/students/me/complaints', { description: 'Broken window' })
     expect(screen.getByLabelText('Description')).toHaveValue('Broken window')
   })
 })

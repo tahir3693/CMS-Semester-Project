@@ -1,13 +1,13 @@
 import DashboardCard from '../../components/DashboardCard'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import useApiResource from '../../hooks/useApiResource'
 
 const columns = [
-  { key: 'code', header: 'Course code' },
-  { key: 'title', header: 'Title' },
-  { key: 'faculty_full_name', header: 'Faculty' },
+  { key: 'code', header: 'Course code', sortable: true },
+  { key: 'title', header: 'Title', sortable: true },
+  { key: 'faculty_full_name', header: 'Faculty', sortable: true },
 ]
 
 export default function Courses() {
@@ -19,7 +19,12 @@ export default function Courses() {
       <ResourceState loading={loading} error={error} onRetry={reload} skeleton="table">
         {data && (
           <DashboardCard title="Enrolled courses">
-            <DataTable columns={columns} data={data} emptyMessage="You are not enrolled in any courses." />
+            <DataList
+              columns={columns}
+              data={data}
+              emptyMessage="You are not enrolled in any courses."
+              searchLabel="Search courses"
+            />
           </DashboardCard>
         )}
       </ResourceState>

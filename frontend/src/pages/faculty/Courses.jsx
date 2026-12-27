@@ -1,17 +1,24 @@
 import { useEffect, useState } from 'react'
 import CourseSelect from '../../components/CourseSelect'
 import DashboardCard from '../../components/DashboardCard'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import api from '../../services/api'
 
 const COLUMNS = [
-  { key: 'roll_number', header: 'Roll number' },
-  { key: 'full_name', header: 'Name' },
-  { key: 'email', header: 'Email' },
-  { key: 'program', header: 'Program' },
-  { key: 'semester', header: 'Semester', render: (row) => row.semester ?? '-' },
+  { key: 'roll_number', header: 'Roll number', sortable: true },
+  { key: 'full_name', header: 'Name', sortable: true },
+  { key: 'email', header: 'Email', sortable: true },
+  { key: 'program', header: 'Program', sortable: true },
+  {
+    key: 'semester',
+    header: 'Semester',
+    sortable: true,
+    type: 'number',
+    render: (row) => row.semester ?? '-',
+    searchValue: (row) => row.semester ?? '-',
+  },
 ]
 
 export default function Courses() {
@@ -56,8 +63,9 @@ export default function Courses() {
       {courseId && (
         <DashboardCard title="Class list">
           <ResourceState loading={loading} error={error} onRetry={() => setTick((t) => t + 1)} skeleton="table">
-            <DataTable
+            <DataList
               columns={COLUMNS}
+              searchLabel="Search students"
               data={students.map((s) => ({ ...s, id: s.student_id }))}
               emptyMessage="No students enrolled in this course."
             />

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ToastProvider } from '../../components/ui/Toast'
 import api from '../../services/api'
 import Allocation from './Allocation'
 
@@ -43,7 +44,11 @@ async function renderPage() {
     if (url.startsWith('/hostel/allocations')) return Promise.resolve({ data: allocations })
     return Promise.resolve({ data: rooms })
   })
-  render(<Allocation />)
+  render(
+    <ToastProvider>
+      <Allocation />
+    </ToastProvider>,
+  )
   await screen.findByRole('button', { name: 'Allocate' })
 }
 

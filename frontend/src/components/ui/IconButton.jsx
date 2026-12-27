@@ -2,12 +2,12 @@ import { forwardRef } from 'react'
 
 const BASE_CLASSES =
   'inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg p-2 transition-colors ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-50 ' +
   'disabled:cursor-not-allowed disabled:opacity-60'
 
 const VARIANT_CLASSES = {
   ghost: 'text-neutral-700 hover:bg-neutral-100',
-  secondary: 'bg-white text-neutral-700 border border-neutral-300 hover:bg-neutral-50',
+  secondary: 'bg-surface text-neutral-700 border border-neutral-300 hover:bg-neutral-50',
 }
 
 const IconButton = forwardRef(function IconButton(

@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Select from '../../components/ui/Select'
+import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -17,6 +18,7 @@ function errorDetail(err) {
 }
 
 export default function HostelAllocation() {
+  const toast = useToast()
   const approved = useApiResource('/hostel/applications?status=approved')
   const active = useApiResource('/hostel/allocations?active=true')
   const rooms = useApiResource('/hostel/rooms?bed_status=available')
@@ -25,7 +27,6 @@ export default function HostelAllocation() {
   const [bedId, setBedId] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [releasingId, setReleasingId] = useState(null)
-  const [message, setMessage] = useState(null) // { type: 'success' | 'error', text }
 
   const loading = approved.loading || active.loading || rooms.loading
   const error = approved.error || active.error || rooms.error
@@ -53,19 +54,18 @@ export default function HostelAllocation() {
     e.preventDefault()
     if (!applicationId || !bedId) return
     setSubmitting(true)
-    setMessage(null)
     try {
       await api.post('/hostel/allocations', {
         application_id: Number(applicationId),
         bed_id: Number(bedId),
       })
-      setMessage({ type: 'success', text: 'Bed allocated.' })
+      toast.success('Bed allocated.')
       setApplicationId('')
       setBedId('')
       reloadAll()
     } catch (err) {
       // Keep form values so the admin can adjust and retry.
-      setMessage({ type: 'error', text: errorDetail(err) })
+      toast.error(errorDetail(err))
     } finally {
       setSubmitting(false)
     }
@@ -73,32 +73,33 @@ export default function HostelAllocation() {
 
   async function release(id) {
     setReleasingId(id)
-    setMessage(null)
     try {
       await api.patch(`/hostel/allocations/${id}`, { active: false })
-      setMessage({ type: 'success', text: 'Allocation released.' })
+      toast.success('Allocation released.')
       reloadAll()
     } catch (err) {
-      setMessage({ type: 'error', text: errorDetail(err) })
+      toast.error(errorDetail(err))
     } finally {
       setReleasingId(null)
     }
   }
 
   const columns = [
-    { key: 'student_full_name', header: 'Name' },
-    { key: 'student_roll_number', header: 'Roll number' },
-    { key: 'room_building', header: 'Building' },
-    { key: 'room_number', header: 'Room' },
+    { key: 'student_full_name', header: 'Name', sortable: true },
+    { key: 'student_roll_number', header: 'Roll number', sortable: true },
+    { key: 'room_building', header: 'Building', sortable: true },
+    { key: 'room_number', header: 'Room', sortable: true },
     { key: 'bed_label', header: 'Bed' },
     {
       key: 'allocated_at',
       header: 'Allocated',
+      sortable: true,
       render: (row) => new Date(row.allocated_at).toLocaleDateString(),
     },
     {
       key: 'actions',
       header: 'Actions',
+      searchable: false,
       render: (row) => (
         <Button
           variant="danger"
@@ -114,18 +115,6 @@ export default function HostelAllocation() {
   return (
     <div className="space-y-6">
       <PageHeader title="Allocation" />
-      {message && (
-        <p
-          role={message.type === 'error' ? 'alert' : 'status'}
-          className={`rounded-lg border p-3 text-sm ${
-            message.type === 'error'
-              ? 'border-danger-600 bg-danger-50 text-danger-800'
-              : 'border-success-600 bg-success-50 text-success-800'
-          }`}
-        >
-          {message.text}
-        </p>
-      )}
       <ResourceState
         loading={loading}
         error={error}
@@ -181,7 +170,13 @@ export default function HostelAllocation() {
           </form>
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-neutral-900">Active allocations</h2>
-            <DataTable columns={columns} data={allocations} emptyMessage="No active allocations." />
+            <DataList
+              columns={columns}
+              data={allocations}
+              emptyMessage="No active allocations."
+              searchLabel="Search allocations"
+              getRowKey={(row) => row.id}
+            />
           </section>
         </div>
       </ResourceState>

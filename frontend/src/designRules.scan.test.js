@@ -43,7 +43,37 @@ describe('design rules scan', () => {
   })
 
   it('has no hardcoded colors', () => {
-    expect(collect(findHardcodedColors)).toEqual([])
+    // The theme-color meta tag may carry a literal (it must equal palette.primary[600]).
+    const withoutThemeColorMeta = (text) =>
+      findHardcodedColors(
+        text
+          .split('\n')
+          .filter((line) => !/<meta\s+name="theme-color"/.test(line))
+          .join('\n'),
+      )
+    expect(collect(withoutThemeColorMeta)).toEqual([])
+  })
+
+  it('has no bg-white in non-test files', () => {
+    const hits = []
+    for (const f of files) {
+      if (/(^|[\s"'`:])bg-white(?![\w-])/.test(f.text)) hits.push(f.rel)
+    }
+    expect(hits).toEqual([])
+  })
+
+  it('allows color literals only in tailwind.config.js and the theme-color meta line', () => {
+    // The scanned set excludes tailwind.config.js (outside src), so every hit is a violation.
+    expect(files.some((f) => f.rel === 'tailwind.config.js')).toBe(false)
+    const hits = []
+    for (const f of files) {
+      const lines = f.text.split('\n')
+      lines.forEach((line, i) => {
+        if (/<meta\s+name="theme-color"/.test(line)) return
+        for (const m of findHardcodedColors(line)) hits.push(`${f.rel}:${i + 1}: ${m}`)
+      })
+    }
+    expect(hits).toEqual([])
   })
 
   it('has no arbitrary spacing values', () => {

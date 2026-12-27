@@ -1,6 +1,6 @@
 import { FileX } from 'lucide-react'
 import PageHeader from '../../components/PageHeader'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import ResourceState from '../../components/ResourceState'
 import Card from '../../components/ui/Card'
 import useApiResource from '../../hooks/useApiResource'
@@ -14,9 +14,9 @@ function formatPercent(value) {
 }
 
 const columns = [
-  { key: 'assessment_type', header: 'Assessment type' },
-  { key: 'score', header: 'Score' },
-  { key: 'max_score', header: 'Max score' },
+  { key: 'assessment_type', header: 'Assessment type', sortable: true },
+  { key: 'score', header: 'Score', sortable: true, type: 'number' },
+  { key: 'max_score', header: 'Max score', sortable: true, type: 'number' },
 ]
 
 export default function Results() {
@@ -53,10 +53,12 @@ export default function Results() {
           ) : (
             data.courses.map((c) => (
               <Card key={c.course_id} title={`${c.course_code} - ${c.course_title}`}>
-                <DataTable
+                <DataList
                   columns={columns}
                   data={c.results.map((r, i) => ({ ...r, id: `${c.course_id}-${i}` }))}
                   emptyMessage="No results have been published yet."
+                  searchLabel={`Search ${c.course_code} results`}
+                  searchable={false}
                 />
                 <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-neutral-700">
                   <div>

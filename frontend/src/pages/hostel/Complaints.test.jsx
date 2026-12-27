@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ToastProvider } from '../../components/ui/Toast'
 import api from '../../services/api'
 import Complaints from './Complaints'
 
@@ -53,7 +54,11 @@ async function renderPage() {
   api.get.mockImplementation((url) =>
     Promise.resolve({ data: url === '/hostel/me' ? { user_id: 5 } : complaints }),
   )
-  render(<Complaints />)
+  render(
+    <ToastProvider>
+      <Complaints />
+    </ToastProvider>,
+  )
   await screen.findByText('Ali Khan')
   await waitFor(() => expect(within(rowOf('Ali Khan')).getByRole('button', { name: 'Assign to me' })).toBeEnabled())
 }

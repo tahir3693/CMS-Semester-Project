@@ -1,8 +1,37 @@
-﻿import { Megaphone } from 'lucide-react'
-import Card from '../../components/ui/Card'
+﻿import DashboardCard from '../../components/DashboardCard'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import useApiResource from '../../hooks/useApiResource'
+
+function formatDateTime(value) {
+  const d = new Date(value)
+  return Number.isNaN(d.getTime()) ? String(value ?? '') : d.toLocaleString()
+}
+
+const columns = [
+  { key: 'title', header: 'Title', sortable: true },
+  {
+    key: 'body',
+    header: 'Message',
+    render: (a) => <span className="whitespace-pre-line">{a.body}</span>,
+  },
+  {
+    key: 'course_code',
+    header: 'From',
+    sortable: true,
+    render: (a) => a.course_code ?? 'University',
+    searchValue: (a) => a.course_code ?? 'University',
+    sortValue: (a) => a.course_code ?? 'University',
+  },
+  {
+    key: 'created_at',
+    header: 'Posted',
+    sortable: true,
+    render: (a) => formatDateTime(a.created_at),
+    sortValue: (a) => new Date(a.created_at).getTime() || 0,
+  },
+]
 
 export default function Announcements() {
   const { data, loading, error, reload } = useApiResource('/students/me/announcements')
@@ -11,26 +40,16 @@ export default function Announcements() {
     <div className="space-y-6">
       <PageHeader title="Announcements" />
       <ResourceState loading={loading} error={error} onRetry={reload} skeleton="list">
-        {data &&
-          (data.length === 0 ? (
-            <Card>
-              <div className="flex flex-col items-center py-4 text-center">
-                <Megaphone className="h-10 w-10 text-neutral-400" aria-hidden="true" />
-                <p className="mt-3 text-sm text-neutral-600">No announcements.</p>
-              </div>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              {data.map((a) => (
-                <Card key={a.id} title={a.title}>
-                  <p className="whitespace-pre-line text-sm text-neutral-700">{a.body}</p>
-                  <p className="mt-2 text-xs text-neutral-600">
-                    {a.course_code ?? 'University'} · {new Date(a.created_at).toLocaleString()}
-                  </p>
-                </Card>
-              ))}
-            </div>
-          ))}
+        {data && (
+          <DashboardCard title="All announcements">
+            <DataList
+              columns={columns}
+              data={data}
+              emptyMessage="No announcements."
+              searchLabel="Search announcements"
+            />
+          </DashboardCard>
+        )}
       </ResourceState>
     </div>
   )

@@ -2,7 +2,7 @@ import { useId } from 'react'
 
 const BASE =
   'h-4 w-4 shrink-0 accent-primary-600 ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-50 ' +
   'disabled:cursor-not-allowed'
 
 export default function Radio({ id, label, className = '', ...rest }) {

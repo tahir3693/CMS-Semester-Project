@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ToastProvider } from '../../components/ui/Toast'
 import api from '../../services/api'
 import Rooms from './Rooms'
 
@@ -31,7 +32,11 @@ const roomLoads = () => api.get.mock.calls.filter(([url]) => url === '/hostel/ro
 
 async function renderPage() {
   api.get.mockResolvedValue({ data: rooms })
-  render(<Rooms />)
+  render(
+    <ToastProvider>
+      <Rooms />
+    </ToastProvider>,
+  )
   await screen.findByText('A-101')
 }
 
@@ -42,11 +47,11 @@ describe('Hostel Rooms page', () => {
     await renderPage()
     const row = screen.getByText('A-101').closest('tr')
     expect(within(row).getByText('Main')).toBeInTheDocument()
-    expect(within(row).getByText('available')).toBeInTheDocument()
-    expect(within(row).getByText('occupied')).toBeInTheDocument()
+    expect(within(row).getByText('Available')).toBeInTheDocument()
+    expect(within(row).getByText('Occupied')).toBeInTheDocument()
     expect(within(row).getByText('Ali Khan')).toBeInTheDocument()
     const north = screen.getByText('N-201').closest('tr')
-    expect(within(north).getByText('unavailable')).toBeInTheDocument()
+    expect(within(north).getByText('Unavailable')).toBeInTheDocument()
     expect(within(row).queryByRole('button', { name: 'Mark available' })).not.toBeInTheDocument()
   })
 

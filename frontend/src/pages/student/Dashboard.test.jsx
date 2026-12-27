@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import api from '../../services/api'
 import Dashboard from './Dashboard'
@@ -18,7 +19,7 @@ const base = {
 
 function load(overrides) {
   api.get.mockResolvedValue({ data: { ...base, ...overrides } })
-  render(<Dashboard />)
+  render(<MemoryRouter><Dashboard /></MemoryRouter>)
 }
 
 describe('Student Dashboard page', () => {

@@ -6,17 +6,12 @@ import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
 import Input from '../../components/ui/Input'
 import Textarea from '../../components/ui/Textarea'
+import { useToast } from '../../components/ui/Toast'
 import api from '../../services/api'
+import { getErrorMessage } from '../../utils/errorMessage'
 
 const TITLE_MAX = 200
 const BODY_MAX = 5000
-
-function errorDetail(err) {
-  const detail = err.response?.data?.detail
-  if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) return detail.map((d) => d.msg).filter(Boolean).join('; ') || 'Request failed.'
-  return 'Could not post the announcement. Please try again.'
-}
 
 export default function Announcements() {
   const [courseId, setCourseId] = useState('')
@@ -28,8 +23,7 @@ export default function Announcements() {
   const [body, setBody] = useState('')
   const [fieldErrors, setFieldErrors] = useState({})
   const [posting, setPosting] = useState(false)
-  const [postError, setPostError] = useState('')
-  const [success, setSuccess] = useState('')
+  const toast = useToast()
 
   useEffect(() => {
     setItems([])
@@ -53,12 +47,6 @@ export default function Announcements() {
     }
   }, [courseId, tick])
 
-  function handleCourseChange(id) {
-    setCourseId(id)
-    setSuccess('')
-    setPostError('')
-  }
-
   async function handleSubmit(e) {
     e.preventDefault()
     const errs = {}
@@ -69,20 +57,18 @@ export default function Announcements() {
     if (!b) errs.body = 'Body is required.'
     else if (b.length > BODY_MAX) errs.body = `Body must be at most ${BODY_MAX} characters.`
     setFieldErrors(errs)
-    setPostError('')
-    setSuccess('')
     if (Object.keys(errs).length > 0) return
 
     setPosting(true)
     try {
       await api.post(`/courses/${courseId}/announcements`, { title: t, body: b })
-      setSuccess('Announcement posted successfully.')
+      toast.success('Announcement posted successfully.')
       setTitle('')
       setBody('')
       setTick((n) => n + 1)
     } catch (err) {
       // Keep the entered values so the user can retry.
-      setPostError(errorDetail(err))
+      toast.error(getErrorMessage(err).message)
     } finally {
       setPosting(false)
     }
@@ -92,7 +78,7 @@ export default function Announcements() {
     <div className="space-y-6">
       <PageHeader title="Announcements" />
       <DashboardCard>
-        <CourseSelect value={courseId} onChange={handleCourseChange} />
+        <CourseSelect value={courseId} onChange={setCourseId} />
       </DashboardCard>
       {courseId && (
         <>
@@ -112,16 +98,6 @@ export default function Announcements() {
                 onChange={(e) => setBody(e.target.value)}
                 error={fieldErrors.body}
               />
-              {postError && (
-                <p role="alert" className="rounded-lg border border-danger-600 bg-danger-100 p-2 text-sm text-danger-800">
-                  {postError}
-                </p>
-              )}
-              {success && (
-                <p role="status" className="rounded-lg border border-success-600 bg-success-100 p-2 text-sm text-success-800">
-                  {success}
-                </p>
-              )}
               <SubmitButton pending={posting} pendingLabel="Posting...">
                 Post announcement
               </SubmitButton>

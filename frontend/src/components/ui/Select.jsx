@@ -1,8 +1,8 @@
 import { useId } from 'react'
 
 const BASE =
-  'block w-full min-h-10 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 ' +
+  'block w-full min-h-10 rounded-lg border border-neutral-300 bg-surface px-3 py-2 text-sm text-neutral-900 ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-50 ' +
   'disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-600'
 
 export default function Select({ id, label, error, hint, ariaLabel, className = '', children, ...rest }) {
@@ -36,7 +36,7 @@ export default function Select({ id, label, error, hint, ariaLabel, className = 
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-sm text-danger-700">
+        <p id={errorId} role="alert" className="text-sm text-danger-700 dark:text-danger-100">
           {error}
         </p>
       )}

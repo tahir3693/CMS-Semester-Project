@@ -3,7 +3,7 @@ import ChartCard from '../../components/charts/ChartCard'
 import MarksChart from '../../components/charts/MarksChart'
 import CourseSelect from '../../components/CourseSelect'
 import DashboardCard from '../../components/DashboardCard'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
@@ -71,19 +71,30 @@ export default function Insights() {
   const chartSummary = `Attendance: ${summarizeSeries(attendanceSeries) || 'no data.'} Average marks: ${summarizeSeries(marksSeries) || 'no data.'}`
 
   const columns = [
-    { key: 'roll_number', header: 'Roll number' },
-    { key: 'full_name', header: 'Name' },
+    { key: 'roll_number', header: 'Roll number', sortable: true },
+    { key: 'full_name', header: 'Name', sortable: true },
     {
       key: 'attendance_percentage',
       header: 'Attendance %',
+      sortable: true,
+      type: 'number',
       render: (row) => formatPercent(row.attendance_percentage),
+      searchValue: (row) => formatPercent(row.attendance_percentage),
     },
     {
       key: 'average_marks_percentage',
       header: 'Average marks %',
+      sortable: true,
+      type: 'number',
       render: (row) => formatPercent(row.average_marks_percentage),
+      searchValue: (row) => formatPercent(row.average_marks_percentage),
     },
-    { key: 'status', header: 'Status', render: (row) => <StatusBadge status={row.status} /> },
+    {
+      key: 'status',
+      header: 'Status',
+      sortable: true,
+      render: (row) => <StatusBadge status={row.status} />,
+    },
   ]
 
   return (
@@ -117,8 +128,9 @@ export default function Insights() {
             onRetry={() => setTick((t) => t + 1)}
             skeleton="table"
           >
-            <DataTable
+            <DataList
               columns={columns}
+              searchLabel="Search students"
               data={rows}
               emptyMessage="No students match the selected status."
             />

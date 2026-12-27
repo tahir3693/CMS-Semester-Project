@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ToastProvider } from '../../components/ui/Toast'
 import api from '../../services/api'
 import Applications from './Applications'
 
@@ -15,9 +16,16 @@ const rows = [
 
 const rowOf = (name) => screen.getByText(name).closest('tr')
 
+const renderApplications = () =>
+  render(
+    <ToastProvider>
+      <Applications />
+    </ToastProvider>,
+  )
+
 async function renderPage() {
   api.get.mockResolvedValue({ data: rows })
-  render(<Applications />)
+  renderApplications()
   await screen.findByText('Ali Khan')
 }
 
@@ -83,10 +91,10 @@ describe('Hostel Applications page', () => {
       api.get.mockImplementation((url) =>
         Promise.resolve({ data: url === '/hostel/applications/1' ? data : rows }),
       )
-      render(<Applications />)
+      renderApplications()
       await screen.findByText('Ali Khan')
       fireEvent.click(within(rowOf('Ali Khan')).getByText('View'))
-      return screen.findByRole('region', { name: 'Application detail' })
+      return screen.findByRole('dialog', { name: 'Application detail' })
     }
 
     it('shows detail fields and Approve/Reject for a pending application', async () => {
@@ -116,7 +124,7 @@ describe('Hostel Applications page', () => {
       await waitFor(() =>
         expect(api.patch).toHaveBeenCalledWith('/hostel/applications/1', { status: 'approved' }),
       )
-      expect(await within(section).findByText('Application approved.')).toBeInTheDocument()
+      expect(await screen.findByText('Application approved.')).toBeInTheDocument()
       await waitFor(() => expect(detailLoads(1)).toBe(2))
       await waitFor(() =>
         expect(api.get.mock.calls.filter(([url]) => url === '/hostel/applications').length).toBe(2),
@@ -133,7 +141,7 @@ describe('Hostel Applications page', () => {
         target: { value: ' No space ' },
       })
       fireEvent.click(confirm)
-      expect(await within(section).findByRole('alert')).toHaveTextContent('Already reviewed')
+      expect(await screen.findByRole('alert')).toHaveTextContent('Already reviewed')
       expect(api.patch).toHaveBeenCalledWith('/hostel/applications/1', {
         status: 'rejected',
         rejection_reason: 'No space',

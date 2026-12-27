@@ -81,7 +81,7 @@ describe('Assistant sidebar entry and routes (Req 15.1-15.4)', () => {
     'redirects an unauthenticated visitor from %s to login',
     (path) => {
       renderAt(path)
-      expect(screen.getByText('University CMS Login')).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
     },
   )
 })
@@ -202,6 +202,33 @@ describe('Request states and notes (Req 16.7, 16.8, 18.1-18.3, 18.5, 18.6)', () 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     // the question is not duplicated by the retry
     expect(screen.getAllByText('Q1').filter((el) => el.tagName === 'P')).toHaveLength(1)
+  })
+
+  it('exposes the history as a polite log and a labelled typing status', async () => {
+    const d = deferred()
+    vi.spyOn(api, 'post').mockReturnValue(d.promise)
+    render(<ChatAssistant suggestions={['Q1']} />)
+    const log = screen.getByRole('log')
+    expect(log).toHaveAttribute('aria-live', 'polite')
+    expect(log).toBe(screen.getByTestId('chat-history'))
+    await userEvent.click(screen.getByRole('button', { name: 'Q1' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Assistant is thinking...')
+    d.resolve({ data: { answer: 'done', fallback: false } })
+    await screen.findByText('done')
+  })
+
+  it('clears the conversation and calls onClose', async () => {
+    vi.spyOn(api, 'post').mockResolvedValue({ data: { answer: 'done', fallback: false } })
+    const onClose = vi.fn()
+    render(<ChatAssistant suggestions={['Q1']} variant="panel" onClose={onClose} />)
+    const clear = screen.getByRole('button', { name: 'Clear conversation' })
+    expect(clear).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Q1' }))
+    await screen.findByText('done')
+    await userEvent.click(clear)
+    expect(screen.queryByText('done')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Close assistant' }))
+    expect(onClose).toHaveBeenCalled()
   })
 
   it('shows the decision-support note', () => {

@@ -1,54 +1,21 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react'
 import { drawerReducer, initialDrawerState } from './drawerReducer'
+import { useFocusTrap } from './useFocusTrap'
 
 const DESKTOP_QUERY = '(min-width: 1024px)'
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
-function getFocusable(container) {
-  if (!container) return []
-  return Array.from(container.querySelectorAll(FOCUSABLE))
-}
 
 export function useDrawer() {
   const [state, dispatch] = useReducer(drawerReducer, initialDrawerState)
   const { open } = state
   const menuButtonRef = useRef(null)
   const drawerRef = useRef(null)
-  const wasOpen = useRef(false)
 
   const toggle = useCallback(() => dispatch('TOGGLE'), [])
   const close = useCallback(() => dispatch('CLOSE'), [])
+  const onEscape = useCallback(() => dispatch('ESCAPE'), [])
 
-  // Escape closes; Tab and Shift+Tab wrap inside the drawer while open.
-  useEffect(() => {
-    if (!open) return undefined
-    function onKeyDown(event) {
-      if (event.key === 'Escape') {
-        dispatch('ESCAPE')
-        return
-      }
-      if (event.key !== 'Tab') return
-      const items = getFocusable(drawerRef.current)
-      if (items.length === 0) {
-        event.preventDefault()
-        return
-      }
-      const first = items[0]
-      const last = items[items.length - 1]
-      const active = document.activeElement
-      const inside = drawerRef.current?.contains(active)
-      if (event.shiftKey && (!inside || active === first)) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && (!inside || active === last)) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [open])
+  // Focus in, Tab wrap, Escape, scroll lock and focus return to the menu button.
+  useFocusTrap(drawerRef, open, onEscape, { returnFocusRef: menuButtonRef })
 
   // Close when the viewport grows to the desktop breakpoint.
   useEffect(() => {
@@ -70,25 +37,6 @@ export function useDrawer() {
     }
     return undefined
   }, [])
-
-  // Scroll lock with cleanup on close and unmount.
-  useEffect(() => {
-    if (!open) return undefined
-    document.body.classList.add('overflow-hidden')
-    return () => document.body.classList.remove('overflow-hidden')
-  }, [open])
-
-  // Focus into the drawer on open; back to the menu button on close.
-  useEffect(() => {
-    if (open) {
-      const items = getFocusable(drawerRef.current)
-      if (items.length > 0) items[0].focus()
-      wasOpen.current = true
-    } else if (wasOpen.current) {
-      wasOpen.current = false
-      menuButtonRef.current?.focus()
-    }
-  }, [open])
 
   return { open, toggle, close, menuButtonRef, drawerRef }
 }

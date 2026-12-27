@@ -1,12 +1,14 @@
 import { useState } from 'react'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import Input from '../../components/ui/Input'
+import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
+import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 
@@ -33,42 +35,25 @@ function Field({ label, children }) {
   )
 }
 
-function MessageBanner({ message }) {
-  if (!message) return null
-  return (
-    <p
-      role={message.type === 'error' ? 'alert' : 'status'}
-      className={`rounded-lg border p-3 text-sm ${
-        message.type === 'error'
-          ? 'border-danger-600 bg-danger-50 text-danger-800'
-          : 'border-success-600 bg-success-50 text-success-800'
-      }`}
-    >
-      {message.text}
-    </p>
-  )
-}
-
 function ApplicationDetail({ id, onChanged, onClose }) {
+  const toast = useToast()
   const { data, loading, error, reload } = useApiResource(`/hostel/applications/${id}`)
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState(null)
 
   async function submit(payload, successText) {
     setBusy(true)
-    setMessage(null)
     try {
       await api.patch(`/hostel/applications/${id}`, payload)
-      setMessage({ type: 'success', text: successText })
+      toast.success(successText)
       setRejecting(false)
       setReason('')
       reload()
       onChanged()
     } catch (err) {
       // Keep the reason text so the admin can correct and retry.
-      setMessage({ type: 'error', text: errorDetail(err) })
+      toast.error(errorDetail(err))
     } finally {
       setBusy(false)
     }
@@ -81,21 +66,32 @@ function ApplicationDetail({ id, onChanged, onClose }) {
   }
 
   const alloc = data?.allocation
+  const canReview = data?.status === 'pending'
+
+  const footer = canReview ? (
+    rejecting ? (
+      <>
+        <Button variant="secondary" disabled={busy} onClick={() => setRejecting(false)}>
+          Cancel reject
+        </Button>
+        <Button variant="danger" disabled={busy || !reason.trim()} onClick={confirmReject}>
+          Confirm reject (detail)
+        </Button>
+      </>
+    ) : (
+      <>
+        <Button disabled={busy} onClick={() => submit({ status: 'approved' }, 'Application approved.')}>
+          Approve (detail)
+        </Button>
+        <Button variant="danger" disabled={busy} onClick={() => setRejecting(true)}>
+          Reject (detail)
+        </Button>
+      </>
+    )
+  ) : null
 
   return (
-    <section
-      aria-label="Application detail"
-      className="space-y-4 rounded-xl border border-neutral-200 bg-white p-4 shadow-card sm:p-6"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold text-neutral-900">Application detail</h2>
-        <Button variant="secondary" size="sm" onClick={onClose}>
-          Close
-        </Button>
-      </div>
-
-      <MessageBanner message={message} />
-
+    <Modal open onClose={onClose} title="Application detail" size="lg" footer={footer}>
       <ResourceState
         loading={loading && !data}
         error={data ? null : error}
@@ -103,7 +99,7 @@ function ApplicationDetail({ id, onChanged, onClose }) {
         skeleton="form"
       >
         {data && (
-          <>
+          <div className="space-y-4">
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Student name">{data.student_full_name}</Field>
               <Field label="Roll number">{data.student_roll_number}</Field>
@@ -121,54 +117,25 @@ function ApplicationDetail({ id, onChanged, onClose }) {
                   : 'Not allocated'}
               </Field>
             </dl>
-
-            {data.status === 'pending' && (
-              <div className="mt-4 flex flex-wrap items-end gap-2">
-                {rejecting ? (
-                  <>
-                    <Input
-                      type="text"
-                      ariaLabel="Detail rejection reason"
-                      placeholder="Reason"
-                      maxLength={500}
-                      value={reason}
-                      onChange={(e) => setReason(e.target.value)}
-                      className="w-56"
-                    />
-                    <Button
-                      variant="danger"
-                      disabled={busy || !reason.trim()}
-                      onClick={confirmReject}
-                    >
-                      Confirm reject (detail)
-                    </Button>
-                    <Button variant="secondary" disabled={busy} onClick={() => setRejecting(false)}>
-                      Cancel reject
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      disabled={busy}
-                      onClick={() => submit({ status: 'approved' }, 'Application approved.')}
-                    >
-                      Approve (detail)
-                    </Button>
-                    <Button variant="danger" disabled={busy} onClick={() => setRejecting(true)}>
-                      Reject (detail)
-                    </Button>
-                  </>
-                )}
-              </div>
+            {canReview && rejecting && (
+              <Input
+                type="text"
+                ariaLabel="Detail rejection reason"
+                placeholder="Reason"
+                maxLength={500}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
             )}
-          </>
+          </div>
         )}
       </ResourceState>
-    </section>
+    </Modal>
   )
 }
 
 export default function Applications() {
+  const toast = useToast()
   const [statusFilter, setStatusFilter] = useState('')
   const url = statusFilter
     ? `/hostel/applications?status=${encodeURIComponent(statusFilter)}`
@@ -180,21 +147,21 @@ export default function Applications() {
   const [reason, setReason] = useState('')
   const [busyId, setBusyId] = useState(null)
   const [selectedId, setSelectedId] = useState(null)
-  const [message, setMessage] = useState(null) // { type: 'success' | 'error', text }
 
   const rows = (data ?? []).map((row) => updated[row.id] ?? row)
+  const rejectingRow = rows.find((row) => row.id === rejectingId)
 
   async function review(id, payload, successText) {
     setBusyId(id)
-    setMessage(null)
     try {
       const res = await api.patch(`/hostel/applications/${id}`, payload)
       setUpdated((prev) => ({ ...prev, [id]: res.data }))
-      setMessage({ type: 'success', text: successText })
+      toast.success(successText)
       setRejectingId(null)
       setReason('')
     } catch (err) {
-      setMessage({ type: 'error', text: errorDetail(err) })
+      // The reject dialog stays open with its reason so the admin can retry.
+      toast.error(errorDetail(err))
     } finally {
       setBusyId(null)
     }
@@ -206,6 +173,11 @@ export default function Applications() {
     review(id, { status: 'rejected', rejection_reason: trimmed }, 'Application rejected.')
   }
 
+  function closeReject() {
+    setRejectingId(null)
+    setReason('')
+  }
+
   function changeFilter(value) {
     setStatusFilter(value)
     setUpdated({})
@@ -214,11 +186,12 @@ export default function Applications() {
   }
 
   const columns = [
-    { key: 'student_full_name', header: 'Name' },
-    { key: 'student_roll_number', header: 'Roll number' },
+    { key: 'student_full_name', header: 'Name', sortable: true },
+    { key: 'student_roll_number', header: 'Roll number', sortable: true },
     {
       key: 'status',
       header: 'Status',
+      sortable: true,
       render: (row) => (
         <span>
           <StatusBadge status={row.status} />
@@ -227,15 +200,18 @@ export default function Applications() {
           )}
         </span>
       ),
+      searchValue: (row) => `${row.status} ${row.rejection_reason ?? ''}`,
     },
     {
       key: 'submitted_at',
       header: 'Submitted',
+      sortable: true,
       render: (row) => new Date(row.submitted_at).toLocaleDateString(),
     },
     {
       key: 'view',
       header: 'Detail',
+      searchable: false,
       render: (row) => (
         <a
           href={`#application-${row.id}`}
@@ -252,43 +228,10 @@ export default function Applications() {
     {
       key: 'actions',
       header: 'Actions',
+      searchable: false,
       render: (row) => {
         if (row.status !== 'pending') return null
         const busy = busyId === row.id
-        if (rejectingId === row.id) {
-          return (
-            <div className="flex flex-wrap items-center gap-2">
-              <Input
-                type="text"
-                ariaLabel="Rejection reason"
-                placeholder="Reason"
-                maxLength={500}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                className="w-48"
-              />
-              <Button
-                variant="danger"
-                size="sm"
-                disabled={busy || !reason.trim()}
-                onClick={() => confirmReject(row.id)}
-              >
-                Confirm reject
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={() => {
-                  setRejectingId(null)
-                  setReason('')
-                }}
-              >
-                Cancel
-              </Button>
-            </div>
-          )
-        }
         return (
           <div className="flex gap-2">
             <Button
@@ -305,7 +248,6 @@ export default function Applications() {
               onClick={() => {
                 setRejectingId(row.id)
                 setReason('')
-                setMessage(null)
               }}
             >
               Reject
@@ -332,8 +274,6 @@ export default function Applications() {
         </div>
       </Card>
 
-      <MessageBanner message={message} />
-
       {selectedId !== null && (
         <ApplicationDetail
           key={selectedId}
@@ -346,8 +286,54 @@ export default function Applications() {
         />
       )}
 
+      <Modal
+        open={Boolean(rejectingRow)}
+        onClose={closeReject}
+        title="Reject application"
+        size="sm"
+        footer={
+          rejectingRow && (
+            <>
+              <Button variant="secondary" disabled={busyId === rejectingRow.id} onClick={closeReject}>
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                disabled={busyId === rejectingRow.id || !reason.trim()}
+                onClick={() => confirmReject(rejectingRow.id)}
+              >
+                Confirm reject
+              </Button>
+            </>
+          )
+        }
+      >
+        {rejectingRow && (
+          <div className="space-y-3">
+            <p className="text-sm">
+              Reject the application from {rejectingRow.student_full_name} (
+              {rejectingRow.student_roll_number}). Give a reason.
+            </p>
+            <Input
+              type="text"
+              ariaLabel="Rejection reason"
+              placeholder="Reason"
+              maxLength={500}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </div>
+        )}
+      </Modal>
+
       <ResourceState loading={loading} error={error} onRetry={reload} skeleton="table">
-        <DataTable columns={columns} data={rows} emptyMessage="No applications found." />
+        <DataList
+          columns={columns}
+          data={rows}
+          emptyMessage="No applications found."
+          searchLabel="Search applications"
+          getRowKey={(row) => row.id}
+        />
       </ResourceState>
     </div>
   )

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types
 
 from app.core.config import get_settings
@@ -63,13 +64,26 @@ class GoogleGeminiClient:
             api_key=self._api_key,
             http_options=types.HttpOptions(timeout=self._timeout_ms),
         )
-        response = client.models.generate_content(
-            model=self._model,
-            contents=(
-                f"CONTEXT (JSON):\n{context_json}\n\nQUESTION:\n{question}"
-            ),
-            config=types.GenerateContentConfig(system_instruction=system_prompt),
-        )
+        try:
+            response = client.models.generate_content(
+                model=self._model,
+                contents=(
+                    f"CONTEXT (JSON):\n{context_json}\n\nQUESTION:\n{question}"
+                ),
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt
+                ),
+            )
+        except genai_errors.ClientError as exc:
+            # Log only Google's status code and message, never the key or
+            # the user's context/question.
+            logger.error(
+                "Gemini ClientError: status=%s message=%s model=%s",
+                exc.code,
+                exc.message,
+                self._model,
+            )
+            raise
         text = response.text
         if text is None or not text.strip():
             raise AssistantUnavailable("empty reply")

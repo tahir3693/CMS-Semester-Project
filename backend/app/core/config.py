@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60
     # Empty key is allowed: the AI assistant then returns its fallback message.
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     model_config = SettingsConfigDict(
         env_file=ROOT_ENV_PATH,

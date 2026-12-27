@@ -65,9 +65,18 @@ describe('Faculty MarkAttendance page', () => {
   it('shows dates and summary, and picking a date fills the date field', async () => {
     await openRoster()
     expect(await screen.findByText('Zed Summary')).toBeInTheDocument()
-    expect(screen.getByText('75%')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Edit 2024-01-09' }))
+    expect(screen.getByText('Attendance 75 percent, Fair')).toBeInTheDocument()
+    expect(screen.queryByText('Below 75%')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit 9 Jan 2024' }))
     expect(screen.getByLabelText('Date')).toHaveValue('2024-01-09')
+  })
+
+  it('shows formatted dates and capitalised status labels', async () => {
+    await openRoster()
+    expect(screen.getByText('9 Jan 2024')).toBeInTheDocument()
+    expect(screen.getAllByLabelText('Present').length).toBeGreaterThan(0)
+    expect(screen.getAllByLabelText('Absent').length).toBeGreaterThan(0)
+    expect(screen.getAllByLabelText('Leave').length).toBeGreaterThan(0)
   })
 
   it('preselects the saved status and defaults to present', async () => {

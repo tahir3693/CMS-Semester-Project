@@ -74,7 +74,7 @@ describe('Assistant sidebar entry and routes (Req 15.1-15.4)', () => {
   it('redirects a student away from the faculty assistant route', () => {
     seedSession('student')
     renderAt('/faculty/assistant')
-    expect(screen.getByText('Student Dashboard')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
   })
 
   it.each(['/student/assistant', '/faculty/assistant'])(

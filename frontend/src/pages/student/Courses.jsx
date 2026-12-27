@@ -5,7 +5,7 @@ import ResourceState from '../../components/ResourceState'
 import useApiResource from '../../hooks/useApiResource'
 
 const columns = [
-  { key: 'code', header: 'Course code', sortable: true },
+  { key: 'code', header: 'Course code', sortable: true, render: (c) => <span className="font-medium">{c.code}</span> },
   { key: 'title', header: 'Title', sortable: true },
   { key: 'faculty_full_name', header: 'Faculty', sortable: true },
 ]

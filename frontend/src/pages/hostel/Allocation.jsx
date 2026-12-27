@@ -9,6 +9,8 @@ import Select from '../../components/ui/Select'
 import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
+import { formatDate } from '../../utils/formatNumber'
+import { formatLabel } from '../../utils/formatLabel'
 
 function errorDetail(err) {
   const detail = err.response?.data?.detail
@@ -85,20 +87,20 @@ export default function HostelAllocation() {
   }
 
   const columns = [
-    { key: 'student_full_name', header: 'Name', sortable: true },
-    { key: 'student_roll_number', header: 'Roll number', sortable: true },
-    { key: 'room_building', header: 'Building', sortable: true },
-    { key: 'room_number', header: 'Room', sortable: true },
-    { key: 'bed_label', header: 'Bed' },
+    { key: 'student_full_name', header: formatLabel('Name'), sortable: true },
+    { key: 'student_roll_number', header: formatLabel('Roll number'), sortable: true },
+    { key: 'room_building', header: formatLabel('Building'), sortable: true },
+    { key: 'room_number', header: formatLabel('Room'), sortable: true },
+    { key: 'bed_label', header: formatLabel('Bed') },
     {
       key: 'allocated_at',
-      header: 'Allocated',
+      header: formatLabel('Allocated'),
       sortable: true,
-      render: (row) => new Date(row.allocated_at).toLocaleDateString(),
+      render: (row) => formatDate(row.allocated_at),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: formatLabel('Actions'),
       searchable: false,
       render: (row) => (
         <Button
@@ -165,6 +167,9 @@ export default function HostelAllocation() {
                 <p className="mt-4 text-sm text-neutral-600">
                   No approved applications awaiting allocation.
                 </p>
+              )}
+              {beds.length === 0 && (
+                <p className="mt-2 text-sm text-neutral-600">No available beds.</p>
               )}
             </Card>
           </form>

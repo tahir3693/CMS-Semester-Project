@@ -11,6 +11,9 @@ import Select from '../../components/ui/Select'
 import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
+import { occupancyByBuilding } from '../../utils/dashboardData'
+import { formatLabel } from '../../utils/formatLabel'
+import { OccupancyList } from './OccupancyMeter'
 
 function errorDetail(err) {
   const detail = err.response?.data?.detail
@@ -23,6 +26,7 @@ export default function HostelRooms() {
   const toast = useToast()
   const { data, loading, error, reload } = useApiResource('/hostel/rooms')
   const rooms = data ?? []
+  const buildings = occupancyByBuilding(rooms)
 
   const [roomForm, setRoomForm] = useState({ building: '', room_number: '', capacity: '' })
   const [bedForm, setBedForm] = useState({ room_id: '', bed_label: '' })
@@ -73,12 +77,12 @@ export default function HostelRooms() {
   }
 
   const columns = [
-    { key: 'building', header: 'Building', sortable: true },
-    { key: 'room_number', header: 'Room number', sortable: true },
-    { key: 'capacity', header: 'Capacity', sortable: true, type: 'number' },
+    { key: 'building', header: formatLabel('Building'), sortable: true },
+    { key: 'room_number', header: formatLabel('Room number'), sortable: true },
+    { key: 'capacity', header: formatLabel('Capacity'), sortable: true, type: 'number' },
     {
       key: 'beds',
-      header: 'Beds',
+      header: formatLabel('Beds'),
       searchValue: (room) =>
         (room.beds ?? []).map((bed) => `${bed.bed_label} ${bed.status} ${bed.resident_full_name ?? ''}`).join(' '),
       render: (room) =>
@@ -88,10 +92,10 @@ export default function HostelRooms() {
           <ul className="space-y-2">
             {room.beds.map((bed) => (
               <li key={bed.id} className="flex min-w-0 flex-wrap items-center gap-2">
-                <span>{bed.bed_label}</span>
+                <span className="break-words">{bed.bed_label}</span>
                 <StatusBadge status={bed.status} />
                 {bed.resident_full_name && (
-                  <span className="text-xs text-neutral-600">{bed.resident_full_name}</span>
+                  <span className="min-w-0 break-words text-xs text-neutral-600">{bed.resident_full_name}</span>
                 )}
                 {bed.status !== 'occupied' && (
                   <Button
@@ -183,6 +187,12 @@ export default function HostelRooms() {
           </Card>
         </form>
       </div>
+      {buildings.length > 0 && (
+        <Card title="Occupancy by building">
+          <OccupancyList buildings={buildings} />
+        </Card>
+      )}
+
       <ResourceState
         loading={loading}
         error={error}

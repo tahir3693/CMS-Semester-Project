@@ -5,6 +5,10 @@ import Button from './ui/Button'
 import IconButton from './ui/IconButton'
 import Input from './ui/Input'
 import TypingIndicator from './TypingIndicator'
+import { toSentenceCase } from '../config/assistantSuggestions'
+
+// Plain text only (no HTML). Keeps line breaks and wraps long unbroken strings.
+const TEXT_CLASSES = 'min-w-0 whitespace-pre-wrap break-words [overflow-wrap:anywhere]'
 
 export const MAX_QUESTION_LENGTH = 500
 
@@ -81,7 +85,7 @@ export default function ChatAssistant({
   return (
     <section
       data-variant={variant}
-      className={`flex h-full flex-col bg-surface ${
+      className={`flex h-full min-w-0 flex-col bg-surface ${
         isPanel ? '' : 'rounded-xl border border-neutral-200 shadow-sm'
       }`}
     >
@@ -104,7 +108,7 @@ export default function ChatAssistant({
       </header>
 
       <div
-        className={`flex-1 space-y-3 overflow-y-auto p-4 ${
+        className={`min-w-0 flex-1 space-y-3 overflow-y-auto overflow-x-hidden p-4 ${
           isPanel ? 'min-h-48' : 'min-h-64 max-h-96'
         }`}
         role="log"
@@ -118,8 +122,8 @@ export default function ChatAssistant({
         {messages.map((m) => {
           if (m.role === 'user') {
             return (
-              <div key={m.id} className="flex items-end justify-end gap-2">
-                <p className="max-w-[80%] whitespace-pre-wrap break-words rounded-lg bg-primary-600 px-3 py-2 text-white">
+              <div key={m.id} className="flex min-w-0 items-end justify-end gap-2">
+                <p className={`max-w-[80%] ${TEXT_CLASSES} rounded-lg bg-primary-600 px-3 py-2 text-white`}>
                   {m.text}
                 </p>
                 <span
@@ -136,7 +140,7 @@ export default function ChatAssistant({
               <div
                 key={m.id}
                 role="alert"
-                className="rounded-lg border border-danger-600 bg-danger-50 p-3 text-danger-700"
+                className="min-w-0 break-words rounded-lg border border-danger-600 bg-danger-50 p-3 text-danger-700 [overflow-wrap:anywhere]"
               >
                 <p>{m.text}</p>
                 <p className="mt-1 text-sm">Your question: {m.question}</p>
@@ -153,20 +157,20 @@ export default function ChatAssistant({
             )
           }
           return (
-            <div key={m.id} className="flex items-end justify-start gap-2">
+            <div key={m.id} className="flex min-w-0 items-end justify-start gap-2">
               <span
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 text-primary-700"
                 aria-hidden="true"
               >
                 <Bot className="h-4 w-4" />
               </span>
-              <div className="max-w-[80%] rounded-lg bg-neutral-100 px-3 py-2 text-neutral-900">
+              <div className="min-w-0 max-w-[80%] rounded-lg bg-neutral-100 px-3 py-2 text-neutral-900">
                 {m.fallback && (
                   <p className="mb-1 inline-block rounded bg-warning-100 px-2 py-0.5 text-xs font-medium text-warning-800">
                     Temporary service problem
                   </p>
                 )}
-                <p className="whitespace-pre-wrap break-words">{m.text}</p>
+                <p className={TEXT_CLASSES}>{m.text}</p>
               </div>
             </div>
           )
@@ -183,7 +187,7 @@ export default function ChatAssistant({
               type="button"
               disabled={loading}
               onClick={() => ask(s)}
-              className="rounded-full border border-neutral-300 px-3 py-1 text-sm text-neutral-700 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 disabled:opacity-50"
+              className="max-w-full break-words rounded-full border border-neutral-300 px-3 py-1 text-left text-sm text-neutral-700 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 disabled:opacity-50"
             >
               {s}
             </button>
@@ -191,8 +195,8 @@ export default function ChatAssistant({
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="flex gap-2 border-t border-neutral-200 p-3">
-        <div className="flex-1">
+      <form onSubmit={handleSubmit} className="flex min-w-0 gap-2 border-t border-neutral-200 p-3">
+        <div className="min-w-0 flex-1">
           <Input
             type="text"
             value={input}
@@ -210,3 +214,4 @@ export default function ChatAssistant({
     </section>
   )
 }
+

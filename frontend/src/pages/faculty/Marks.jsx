@@ -15,6 +15,10 @@ import { useToast } from '../../components/ui/Toast'
 import api from '../../services/api'
 import { summarizeSeries, toSeries } from '../../utils/chartData'
 import { getErrorMessage } from '../../utils/errorMessage'
+import { formatLabel } from '../../utils/formatLabel'
+import { EMPTY_VALUE, formatPercent, formatScore } from '../../utils/formatNumber'
+import Badge from '../../components/ui/Badge'
+import ToneBadge from '../../components/ToneBadge'
 
 const ASSESSMENT_TYPES = ['quiz', 'assignment', 'midterm', 'final']
 
@@ -22,15 +26,26 @@ function isNumber(value) {
   return value !== '' && value !== null && value !== undefined && Number.isFinite(Number(value))
 }
 
-function publishedLabel(row) {
+function publishedInfo(row) {
   const marks = row.marks ?? []
-  if (marks.length === 0) return '-'
+  if (marks.length === 0) return { text: EMPTY_VALUE, tone: null }
   const published = marks.filter((m) => m.is_published).length
-  if (published === marks.length) return 'Published'
-  if (published === 0) return 'Unpublished'
-  return `${published}/${marks.length} published`
+  if (published === marks.length) return { text: 'Published', tone: 'success' }
+  if (published === 0) return { text: 'Unpublished', tone: 'warning' }
+  return { text: `${published}/${marks.length} published`, tone: 'warning' }
 }
 
+const publishedLabel = (row) => publishedInfo(row).text
+
+function hasMarks(row) {
+  return Number(row.total_max_score) > 0
+}
+
+/** Score as a percentage of the total marks, or null when it cannot be computed. */
+function scorePercent(raw, total) {
+  if (!isNumber(raw) || !isNumber(total) || Number(total) <= 0) return null
+  return (Number(raw) / Number(total)) * 100
+}
 export default function Marks() {
   const [courseId, setCourseId] = useState('')
   const [assessmentType, setAssessmentType] = useState('quiz')
@@ -165,22 +180,27 @@ export default function Marks() {
     { key: 'full_name', header: 'Name', sortable: true },
     {
       key: 'score',
-      header: `Obtained (${assessmentType})`,
+      header: `Obtained (${formatLabel(assessmentType)})`,
       searchable: false,
-      render: (row) => (
-        <div className="w-32">
-          <Input
-            type="number"
-            step="0.01"
-            ariaLabel={`Marks for ${row.full_name}`}
-            error={fieldErrors[row.student_id]}
-            value={scores[row.student_id] ?? ''}
-            onChange={(e) => {
-              setScores((prev) => ({ ...prev, [row.student_id]: e.target.value }))
-            }}
-          />
-        </div>
-      ),
+      render: (row) => {
+        const pct = scorePercent(scores[row.student_id], maxScore)
+        const showTone = pct !== null && !fieldErrors[row.student_id]
+        return (
+          <div className="w-32 space-y-1">
+            <Input
+              type="number"
+              step="0.01"
+              ariaLabel={`Marks for ${row.full_name}`}
+              error={fieldErrors[row.student_id]}
+              value={scores[row.student_id] ?? ''}
+              onChange={(e) => {
+                setScores((prev) => ({ ...prev, [row.student_id]: e.target.value }))
+              }}
+            />
+            {showTone && <ToneBadge kind="score" value={pct} />}
+          </div>
+        )
+      },
     },
     {
       key: 'total',
@@ -188,8 +208,12 @@ export default function Marks() {
       sortable: true,
       type: 'number',
       sortValue: (row) => Number(row.total_score),
-      searchValue: (row) => `${row.total_score} / ${row.total_max_score}`,
-      render: (row) => `${row.total_score} / ${row.total_max_score}`,
+      searchValue: (row) => formatScore(row.total_score, row.total_max_score),
+      render: (row) => (
+        <span className="whitespace-nowrap tabular-nums">
+          {hasMarks(row) ? formatScore(row.total_score, row.total_max_score) : EMPTY_VALUE}
+        </span>
+      ),
     },
     {
       key: 'percentage',
@@ -197,15 +221,25 @@ export default function Marks() {
       sortable: true,
       type: 'number',
       sortValue: (row) => Number(row.percentage),
-      searchValue: (row) => `${row.percentage}%`,
-      render: (row) => `${row.percentage}%`,
+      searchValue: (row) => formatPercent(row.percentage),
+      render: (row) =>
+        hasMarks(row) ? <ToneBadge kind="score" value={row.percentage} /> : EMPTY_VALUE,
     },
-    { key: 'grade', header: 'Grade', sortable: true },
+    {
+      key: 'grade',
+      header: 'Grade',
+      sortable: true,
+      render: (row) =>
+        hasMarks(row) ? <ToneBadge kind="grade" value={row.grade} /> : EMPTY_VALUE,
+    },
     {
       key: 'published',
       header: 'Published',
       searchValue: publishedLabel,
-      render: publishedLabel,
+      render: (row) => {
+        const { text, tone } = publishedInfo(row)
+        return tone ? <Badge tone={tone}>{text}</Badge> : text
+      },
     },
   ]
 
@@ -220,7 +254,6 @@ export default function Marks() {
           <CourseSelect value={courseId} onChange={changeCourse} />
           <Select
             label="Assessment type"
-            className="capitalize"
             value={assessmentType}
             onChange={(e) => {
               setAssessmentType(e.target.value)
@@ -228,7 +261,7 @@ export default function Marks() {
           >
             {ASSESSMENT_TYPES.map((t) => (
               <option key={t} value={t}>
-                {t}
+                {formatLabel(t)}
               </option>
             ))}
           </Select>
@@ -267,7 +300,7 @@ export default function Marks() {
                   </SubmitButton>
                   <Button
                     variant="secondary"
-                    onClick={() => handlePublish({ assessment_type: assessmentType }, assessmentType)}
+                    onClick={() => handlePublish({ assessment_type: assessmentType }, formatLabel(assessmentType))}
                     disabled={busy}
                   >
                     {publishing ? 'Publishing...' : 'Publish selected type'}

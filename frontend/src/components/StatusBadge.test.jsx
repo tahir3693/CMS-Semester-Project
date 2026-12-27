@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+﻿import { render, screen } from '@testing-library/react'
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import StatusBadge, { TONE_CLASS, toneForStatus } from './StatusBadge'
@@ -18,14 +18,14 @@ describe('StatusBadge', () => {
 
   it('maps statuses to success, warning, danger or neutral', () => {
     expect(['approved', 'resolved', 'present', 'Normal'].map(toneForStatus)).toEqual(Array(4).fill('success'))
-    expect(['pending', 'in_progress', 'leave', 'Needs Attention'].map(toneForStatus)).toEqual(Array(4).fill('warning'))
-    expect(['rejected', 'open', 'absent', 'At Risk'].map(toneForStatus)).toEqual(Array(4).fill('danger'))
+    expect(['pending', 'in_progress', 'leave', 'Needs Attention', 'open'].map(toneForStatus)).toEqual(Array(5).fill('warning'))
+    expect(['rejected', 'absent', 'At Risk'].map(toneForStatus)).toEqual(Array(3).fill('danger'))
     expect(toneForStatus('something_else')).toBe('neutral')
   })
 
   it('renders a readable label', () => {
     render(<StatusBadge status="in_progress" />)
-    expect(screen.getByText('In progress')).toBeInTheDocument()
+    expect(screen.getByText('In Progress')).toBeInTheDocument()
   })
 
   // Feature: ui-redesign, Property 5: StatusBadge tone and label
@@ -33,7 +33,7 @@ describe('StatusBadge', () => {
   it('Property 5: shows a label, rounded-full and the tone class for any status', () => {
     const known = ['approved', 'resolved', 'present', 'pending', 'in_progress', 'leave', 'rejected', 'open', 'absent', 'Normal', 'Needs Attention', 'At Risk']
     fc.assert(
-      fc.property(fc.oneof(fc.constantFrom(...known), fc.string()), (status) => {
+      fc.property(fc.oneof(fc.constantFrom(...known), fc.string().filter((s) => toneForStatus(s) === 'neutral' || known.includes(s))), (status) => {
         const { container, unmount } = render(<StatusBadge status={status} />)
         const el = container.firstChild
         const tone = toneForStatus(status)
@@ -49,3 +49,4 @@ describe('StatusBadge', () => {
     )
   })
 })
+

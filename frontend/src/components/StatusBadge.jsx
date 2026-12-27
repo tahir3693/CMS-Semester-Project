@@ -1,37 +1,21 @@
-import Badge, { BADGE_TONES } from './ui/Badge'
-
-const STATUS_TONE = {
-  approved: 'success',
-  resolved: 'success',
-  present: 'success',
-  Normal: 'success',
-  pending: 'warning',
-  in_progress: 'warning',
-  leave: 'warning',
-  'Needs Attention': 'warning',
-  rejected: 'danger',
-  open: 'danger',
-  absent: 'danger',
-  'At Risk': 'danger',
-}
+﻿import Badge, { BADGE_TONES } from './ui/Badge'
+import { getTone } from '../utils/getTone'
+import { formatLabel } from '../utils/formatLabel'
 
 export const TONE_CLASS = BADGE_TONES
 
-export function toneForStatus(status) {
-  return Object.prototype.hasOwnProperty.call(STATUS_TONE, status)
-    ? STATUS_TONE[status]
-    : 'neutral'
-}
+// Badge has no "info" tone; map it to primary.
+const BADGE_TONE = { info: 'primary' }
 
-function formatLabel(status) {
-  const text = String(status ?? '').replace(/_/g, ' ').trim()
-  if (!text) return 'Unknown'
-  return text.charAt(0).toUpperCase() + text.slice(1)
+export function toneForStatus(status) {
+  const tone = getTone('status', status)
+  return tone === 'info' ? 'primary' : tone
 }
 
 export default function StatusBadge({ status }) {
+  const tone = getTone('status', status)
   return (
-    <Badge tone={toneForStatus(status)} data-status={status ?? 'unknown'}>
+    <Badge tone={BADGE_TONE[tone] ?? tone} data-status={status ?? 'unknown'}>
       {formatLabel(status)}
     </Badge>
   )

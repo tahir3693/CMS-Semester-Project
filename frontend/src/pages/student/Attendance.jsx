@@ -1,30 +1,33 @@
 import PageHeader from '../../components/PageHeader'
 import DataTable from '../../components/DataTable'
 import ResourceState from '../../components/ResourceState'
-import StatCard from '../../components/StatCard'
 import Card from '../../components/ui/Card'
 import useApiResource from '../../hooks/useApiResource'
 import ChartCard from '../../components/charts/ChartCard'
 import AttendanceChart from '../../components/charts/AttendanceChart'
+import AttendanceSummary, { AttendanceMeter } from './AttendanceSummary'
 import { summarizeSeries, toSeries } from '../../utils/chartData'
-
-function formatPercent(value) {
-  const n = Number(value)
-  return `${Number.isFinite(n) ? n.toFixed(2) : '0.00'}%`
-}
+import { classesCanMiss, totalsFromCourses } from '../../utils/attendanceDisplay'
 
 const columns = [
-  { key: 'course', header: 'Course', render: (r) => `${r.course_code} - ${r.course_title}` },
-  { key: 'present_count', header: 'Present' },
-  { key: 'absent_count', header: 'Absent' },
-  { key: 'leave_count', header: 'Leave' },
-  { key: 'total_classes', header: 'Total classes' },
-  { key: 'attendance_percentage', header: 'Attendance %', render: (r) => formatPercent(r.attendance_percentage) },
+  {
+    key: 'course',
+    header: 'Course',
+    render: (r) => <span className="break-words">{`${r.course_code} - ${r.course_title}`}</span>,
+  },
+  { key: 'present_count', header: 'Present', align: 'right' },
+  { key: 'absent_count', header: 'Absent', align: 'right' },
+  { key: 'leave_count', header: 'Leave', align: 'right' },
+  { key: 'total_classes', header: 'Total classes', align: 'right' },
+  {
+    key: 'attendance_percentage',
+    header: 'Attendance %',
+    render: (r) => <AttendanceMeter value={r.attendance_percentage} label={`${r.course_code} attendance`} />,
+  },
 ]
 
 export default function Attendance() {
   const { data, loading, error, reload } = useApiResource('/students/me/attendance')
-
   const chartRows = data
     ? toSeries(
         data.courses.map((c) => ({ ...c, attendance_percentage: Number(c.attendance_percentage) })),
@@ -39,9 +42,10 @@ export default function Attendance() {
       <ResourceState loading={loading} error={error} onRetry={reload} skeleton="cards-table">
         {data && (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <StatCard label="Overall attendance" value={formatPercent(data.overall_attendance_percentage)} />
-            </div>
+            <AttendanceSummary
+              value={data.overall_attendance_percentage}
+              missable={classesCanMiss(...Object.values(totalsFromCourses(data.courses)))}
+            />
             {chartRows.length > 0 && (
               <ChartCard
                 title="Attendance by course"
@@ -52,7 +56,7 @@ export default function Attendance() {
                 <AttendanceChart rows={chartRows} labelKey="course_code" />
               </ChartCard>
             )}
-            <Card title="Attendance by course">
+            <Card title="Course breakdown">
               <DataTable
                 columns={columns}
                 data={data.courses.map((c) => ({ ...c, id: c.course_id }))}

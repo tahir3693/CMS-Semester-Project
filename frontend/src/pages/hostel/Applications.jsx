@@ -11,12 +11,15 @@ import Select from '../../components/ui/Select'
 import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
+import { EMPTY_LABEL, formatLabel } from '../../utils/formatLabel'
+import { formatDate, formatDateTime } from '../../utils/formatNumber'
+import { isApplicationOverdue } from './overdue'
 
 const FILTERS = [
-  { value: '', label: 'All' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'approved', label: 'Approved' },
-  { value: 'rejected', label: 'Rejected' },
+  { value: '', label: formatLabel('all') },
+  { value: 'pending', label: formatLabel('pending') },
+  { value: 'approved', label: formatLabel('approved') },
+  { value: 'rejected', label: formatLabel('rejected') },
 ]
 
 function errorDetail(err) {
@@ -28,9 +31,9 @@ function errorDetail(err) {
 
 function Field({ label, children }) {
   return (
-    <div>
+    <div className="min-w-0">
       <dt className="text-xs uppercase text-neutral-600">{label}</dt>
-      <dd className="text-sm text-neutral-900">{children ?? '-'}</dd>
+      <dd className="min-w-0 break-words text-sm text-neutral-900">{children ?? EMPTY_LABEL}</dd>
     </div>
   )
 }
@@ -103,12 +106,15 @@ function ApplicationDetail({ id, onChanged, onClose }) {
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Student name">{data.student_full_name}</Field>
               <Field label="Roll number">{data.student_roll_number}</Field>
-              <Field label="Program">{data.student_program}</Field>
+              <Field label="Program">{data.student_program ? formatLabel(data.student_program) : null}</Field>
               <Field label="Status">
-                <StatusBadge status={data.status} />
+                <span className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status={data.status} />
+                  {isApplicationOverdue(data) && <StatusBadge status="overdue" />}
+                </span>
               </Field>
-              <Field label="Submitted">{new Date(data.submitted_at).toLocaleString()}</Field>
-              <Field label="Preferred room type">{data.preferred_room_type}</Field>
+              <Field label="Submitted">{formatDateTime(data.submitted_at)}</Field>
+              <Field label="Preferred room type">{data.preferred_room_type ? formatLabel(data.preferred_room_type) : null}</Field>
               <Field label="Special requirements">{data.special_requirements}</Field>
               <Field label="Rejection reason">{data.rejection_reason}</Field>
               <Field label="Allocation">
@@ -186,17 +192,20 @@ export default function Applications() {
   }
 
   const columns = [
-    { key: 'student_full_name', header: 'Name', sortable: true },
-    { key: 'student_roll_number', header: 'Roll number', sortable: true },
+    { key: 'student_full_name', header: formatLabel('Name'), sortable: true },
+    { key: 'student_roll_number', header: formatLabel('Roll number'), sortable: true },
     {
       key: 'status',
-      header: 'Status',
+      header: formatLabel('Status'),
       sortable: true,
       render: (row) => (
-        <span>
-          <StatusBadge status={row.status} />
+        <span className="block min-w-0">
+          <span className="inline-flex flex-wrap items-center gap-1">
+            <StatusBadge status={row.status} />
+            {isApplicationOverdue(row) && <StatusBadge status="overdue" />}
+          </span>
           {row.status === 'rejected' && row.rejection_reason && (
-            <span className="block text-xs text-neutral-600">{row.rejection_reason}</span>
+            <span className="block break-words text-xs text-neutral-600">{row.rejection_reason}</span>
           )}
         </span>
       ),
@@ -204,13 +213,13 @@ export default function Applications() {
     },
     {
       key: 'submitted_at',
-      header: 'Submitted',
+      header: formatLabel('Submitted'),
       sortable: true,
-      render: (row) => new Date(row.submitted_at).toLocaleDateString(),
+      render: (row) => formatDate(row.submitted_at),
     },
     {
       key: 'view',
-      header: 'Detail',
+      header: formatLabel('Detail'),
       searchable: false,
       render: (row) => (
         <a
@@ -227,13 +236,13 @@ export default function Applications() {
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: formatLabel('Actions'),
       searchable: false,
       render: (row) => {
         if (row.status !== 'pending') return null
         const busy = busyId === row.id
         return (
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               size="sm"
               disabled={busy}

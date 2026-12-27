@@ -9,6 +9,7 @@ import Textarea from '../../components/ui/Textarea'
 import { useToast } from '../../components/ui/Toast'
 import api from '../../services/api'
 import { getErrorMessage } from '../../utils/errorMessage'
+import { formatDateTime } from '../../utils/formatNumber'
 
 const TITLE_MAX = 200
 const BODY_MAX = 5000
@@ -116,9 +117,9 @@ export default function Announcements() {
               <ul className="space-y-3">
                 {items.map((a) => (
                   <li key={a.id} className="rounded-lg border border-neutral-200 p-3">
-                    <h3 className="font-medium text-neutral-900">{a.title}</h3>
-                    <p className="text-xs text-neutral-600">{new Date(a.created_at).toLocaleString()}</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-700">{a.body}</p>
+                    <h3 className="break-words font-medium text-neutral-900">{a.title}</h3>
+                    <p className="text-xs text-neutral-600">{formatDateTime(a.created_at)}</p>
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm text-neutral-700">{a.body}</p>
                   </li>
                 ))}
               </ul>

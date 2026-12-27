@@ -9,6 +9,7 @@ import AttendanceCountsChart from '../../components/charts/AttendanceCountsChart
 import ChartCard from '../../components/charts/ChartCard'
 import { quickActionsFor } from '../../config/quickActions'
 import useApiResource from '../../hooks/useApiResource'
+import { EMPTY_VALUE, formatDate } from '../../utils/formatNumber'
 
 export default function Dashboard() {
   const { data, loading, error, reload } = useApiResource('/faculty/me/dashboard')
@@ -21,12 +22,13 @@ export default function Dashboard() {
     return course ? `${course.code} - ${course.title}` : courseId
   }
 
+  const count = (value) => <span className="tabular-nums">{value ?? EMPTY_VALUE}</span>
   const columns = [
     { key: 'course', header: 'Course', render: (row) => courseLabel(row.course_id) },
-    { key: 'attendance_date', header: 'Date', render: (row) => row.attendance_date ?? '-' },
-    { key: 'present_count', header: 'Present' },
-    { key: 'absent_count', header: 'Absent' },
-    { key: 'leave_count', header: 'Leave' },
+    { key: 'attendance_date', header: 'Date', render: (row) => formatDate(row.attendance_date) },
+    { key: 'present_count', header: 'Present', render: (row) => count(row.present_count) },
+    { key: 'absent_count', header: 'Absent', render: (row) => count(row.absent_count) },
+    { key: 'leave_count', header: 'Leave', render: (row) => count(row.leave_count) },
   ]
 
   const recent = data?.recent_attendance ?? []
@@ -46,7 +48,7 @@ export default function Dashboard() {
       <ResourceState loading={loading} error={error} onRetry={reload} skeleton="cards-table">
         {data && (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <StatCard label="Assigned courses" value={data.assigned_courses.length} icon={BookOpen} />
               <StatCard label="Total enrolled students" value={data.total_enrolled_students} icon={Users} />
             </div>
@@ -64,7 +66,7 @@ export default function Dashboard() {
             <DashboardCard title="Recent attendance">
               <DataTable
                 columns={columns}
-                data={recent.map((row) => ({ ...row, id: row.course_id }))}
+                data={recent.map((row) => ({ ...row, id: `${row.course_id}-${row.attendance_date}` }))}
                 emptyMessage="No attendance recorded yet."
               />
             </DashboardCard>

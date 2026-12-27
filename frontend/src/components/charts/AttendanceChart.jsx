@@ -11,6 +11,7 @@ import {
 import { getChartColors } from '../../lib/chartColors'
 import { useTheme } from '../../context/ThemeContext'
 import useMediaQuery from '../../hooks/useMediaQuery'
+import { formatPercent } from '../../utils/formatNumber'
 import { ATTENDANCE_THRESHOLD, attendanceColorKey, toSeries } from '../../utils/chartData'
 
 export default function AttendanceChart({ rows, labelKey, valueKey = 'attendance_percentage', ...chartProps }) {
@@ -43,3 +44,4 @@ export default function AttendanceChart({ rows, labelKey, valueKey = 'attendance
     </BarChart>
   )
 }
+

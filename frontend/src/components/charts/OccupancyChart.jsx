@@ -2,6 +2,8 @@ import { Cell, Legend, Pie, PieChart, Tooltip } from 'recharts'
 import { getChartColors } from '../../lib/chartColors'
 import { useTheme } from '../../context/ThemeContext'
 import useMediaQuery from '../../hooks/useMediaQuery'
+import { formatLabel } from '../../utils/formatLabel'
+import { formatNumber } from '../../utils/formatNumber'
 
 const SEGMENTS = [
   { key: 'occupied', name: 'Occupied', color: 'primary' },
@@ -31,8 +33,9 @@ export default function OccupancyChart({ counts, ...chartProps }) {
           <Cell key={s.key} fill={chartColors[s.color]} />
         ))}
       </Pie>
-      <Tooltip />
-      <Legend />
+      <Tooltip formatter={(value, name) => [formatNumber(value), formatLabel(name)]} />
+      <Legend formatter={(value) => formatLabel(value)} />
     </PieChart>
   )
 }
+

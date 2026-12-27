@@ -2,6 +2,8 @@ import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis } from 'rec
 import { getChartColors } from '../../lib/chartColors'
 import { useTheme } from '../../context/ThemeContext'
 import useMediaQuery from '../../hooks/useMediaQuery'
+import { formatLabel } from '../../utils/formatLabel'
+import { formatNumber } from '../../utils/formatNumber'
 
 const SERIES = [
   { key: 'present', name: 'Present', color: 'success' },
@@ -19,8 +21,8 @@ export default function AttendanceCountsChart({ rows, ...chartProps }) {
       <CartesianGrid stroke={chartColors.grid} strokeDasharray="3 3" vertical={false} />
       <XAxis dataKey="label" stroke={chartColors.axis} tick={{ fill: chartColors.axis, fontSize: 12 }} />
       <YAxis allowDecimals={false} stroke={chartColors.axis} tick={{ fill: chartColors.axis, fontSize: 12 }} />
-      <Tooltip />
-      <Legend />
+      <Tooltip formatter={(value, name) => [formatNumber(value), formatLabel(name)]} />
+      <Legend formatter={(value) => formatLabel(value)} />
       {SERIES.map((s) => (
         <Bar
           key={s.key}
@@ -34,3 +36,4 @@ export default function AttendanceCountsChart({ rows, ...chartProps }) {
     </BarChart>
   )
 }
+

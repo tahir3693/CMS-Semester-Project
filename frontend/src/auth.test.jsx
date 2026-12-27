@@ -83,7 +83,7 @@ describe('ProtectedRoute and routing', () => {
   it('shows the student dashboard to a student', () => {
     seedSession('student')
     renderAt('/student')
-    expect(screen.getByText('Student Dashboard')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
     expect(screen.getByTestId('navbar-role')).toHaveTextContent('Student')
   })
 

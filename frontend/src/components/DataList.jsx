@@ -5,6 +5,7 @@ import EmptyState from './ui/EmptyState'
 import Input from './ui/Input'
 import Table from './ui/Table'
 import CardList, { renderCell } from './CardList'
+import { isNumericColumn } from '../utils/tableDisplay'
 import useMediaQuery from '../hooks/useMediaQuery'
 import {
   DEFAULT_PAGE_SIZE,
@@ -40,9 +41,10 @@ export default function DataList({
     () =>
       columns.map((column) => ({
         ...column,
+        numeric: isNumericColumn(column, rows),
         render: (row) => renderCell(column, row),
       })),
-    [columns],
+    [columns, rows],
   )
 
   const filtered = useMemo(() => filterRows(rows, columns, state.query), [rows, columns, state.query])
@@ -114,3 +116,4 @@ export default function DataList({
     </div>
   )
 }
+

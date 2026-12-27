@@ -9,13 +9,14 @@ import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
 import Select from '../../components/ui/Select'
 import api from '../../services/api'
+import { ATTENDANCE_THRESHOLDS } from '../../config/toneThresholds'
 import { summarizeSeries, toSeries } from '../../utils/chartData'
+import { formatLabel } from '../../utils/formatLabel'
+import { formatPercent } from '../../utils/formatNumber'
+import ToneBadge from '../../components/ToneBadge'
+import AttendanceCell, { isBelowAttendanceThreshold } from './AttendanceCell'
 
 const STATUS_OPTIONS = ['Normal', 'Needs Attention', 'At Risk']
-
-function formatPercent(value) {
-  return value === null || value === undefined ? 'N/A' : `${value}%`
-}
 
 export default function Insights() {
   const [courseId, setCourseId] = useState('')
@@ -57,6 +58,7 @@ export default function Insights() {
     .filter((s) => !statusFilter || s.status === statusFilter)
     .map((s) => ({ ...s, id: s.student_id }))
 
+  const lowAttendance = rows.filter((s) => isBelowAttendanceThreshold(s.attendance_percentage))
   const attendanceSeries = toSeries(rows, 'full_name', 'attendance_percentage')
   const marksSeries = toSeries(rows, 'full_name', 'average_marks_percentage')
   const chartRows = rows
@@ -78,7 +80,13 @@ export default function Insights() {
       header: 'Attendance %',
       sortable: true,
       type: 'number',
-      render: (row) => formatPercent(row.attendance_percentage),
+      render: (row) => (
+        <AttendanceCell
+          value={row.attendance_percentage}
+          showBar
+          label={`Attendance for ${row.full_name}`}
+        />
+      ),
       searchValue: (row) => formatPercent(row.attendance_percentage),
     },
     {
@@ -86,7 +94,12 @@ export default function Insights() {
       header: 'Average marks %',
       sortable: true,
       type: 'number',
-      render: (row) => formatPercent(row.average_marks_percentage),
+      render: (row) =>
+        row.average_marks_percentage == null ? (
+          formatPercent(null)
+        ) : (
+          <ToneBadge kind="score" value={row.average_marks_percentage} />
+        ),
       searchValue: (row) => formatPercent(row.average_marks_percentage),
     },
     {
@@ -113,7 +126,7 @@ export default function Insights() {
             <option value="">All</option>
             {STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {formatLabel(s)}
               </option>
             ))}
           </Select>
@@ -128,11 +141,32 @@ export default function Insights() {
             onRetry={() => setTick((t) => t + 1)}
             skeleton="table"
           >
+            {lowAttendance.length > 0 && (
+              <div
+                role="note"
+                className="mb-4 rounded-lg border border-danger-500 bg-danger-50 p-3 text-sm text-danger-800 dark:bg-danger-900 dark:text-danger-100"
+              >
+                <p className="font-medium">
+                  Below {ATTENDANCE_THRESHOLDS.danger}% attendance ({lowAttendance.length})
+                </p>
+                <ul className="mt-1 list-inside list-disc break-words">
+                  {lowAttendance.map((s) => (
+                    <li key={s.id}>
+                      {s.full_name} ({formatPercent(s.attendance_percentage)})
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <DataList
               columns={columns}
               searchLabel="Search students"
               data={rows}
-              emptyMessage="No students match the selected status."
+              emptyMessage={
+                students.length === 0
+                  ? 'No students enrolled in this course.'
+                  : 'No students match the selected status.'
+              }
             />
             <p className="mt-3 text-sm text-neutral-600">
               Decision support only. Review each student before taking any action.

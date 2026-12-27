@@ -6,6 +6,7 @@ import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
+import { EMPTY_LABEL, formatLabel } from '../../utils/formatLabel'
 
 function errorDetail(err) {
   const detail = err.response?.data?.detail
@@ -44,10 +45,10 @@ function ProfileForm({ profile }) {
     <DashboardCard title="My details">
       <form onSubmit={handleSubmit} className="space-y-4">
         <dl className="grid grid-cols-1 gap-3 text-sm text-neutral-700 sm:grid-cols-2">
-          <div><dt className="text-neutral-600">Name</dt><dd>{saved.full_name}</dd></div>
-          <div><dt className="text-neutral-600">Email</dt><dd>{saved.email}</dd></div>
-          <div><dt className="text-neutral-600">Roll number</dt><dd>{saved.roll_number}</dd></div>
-          <div><dt className="text-neutral-600">Program</dt><dd>{saved.program}</dd></div>
+          <div className="min-w-0"><dt className="text-neutral-600">Name</dt><dd className="break-words">{saved.full_name || EMPTY_LABEL}</dd></div>
+          <div className="min-w-0"><dt className="text-neutral-600">Email</dt><dd className="break-words">{saved.email || EMPTY_LABEL}</dd></div>
+          <div className="min-w-0"><dt className="text-neutral-600">Roll number</dt><dd className="break-words">{saved.roll_number || EMPTY_LABEL}</dd></div>
+          <div className="min-w-0"><dt className="text-neutral-600">Program</dt><dd className="break-words">{formatLabel(saved.program)}</dd></div>
         </dl>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

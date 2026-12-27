@@ -5,19 +5,32 @@ import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import api from '../../services/api'
+import { formatLabel } from '../../utils/formatLabel'
+import { formatNumber } from '../../utils/formatNumber'
 
 const COLUMNS = [
   { key: 'roll_number', header: 'Roll number', sortable: true },
   { key: 'full_name', header: 'Name', sortable: true },
-  { key: 'email', header: 'Email', sortable: true },
-  { key: 'program', header: 'Program', sortable: true },
+  {
+    key: 'email',
+    header: 'Email',
+    sortable: true,
+    render: (row) => <span className="break-all">{row.email}</span>,
+  },
+  {
+    key: 'program',
+    header: 'Program',
+    sortable: true,
+    render: (row) => formatLabel(row.program),
+    searchValue: (row) => formatLabel(row.program),
+  },
   {
     key: 'semester',
     header: 'Semester',
     sortable: true,
     type: 'number',
-    render: (row) => row.semester ?? '-',
-    searchValue: (row) => row.semester ?? '-',
+    render: (row) => <span className="tabular-nums">{formatNumber(row.semester, 0)}</span>,
+    searchValue: (row) => formatNumber(row.semester, 0),
   },
 ]
 

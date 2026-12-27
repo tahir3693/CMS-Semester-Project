@@ -1,13 +1,16 @@
 ﻿import { useState } from 'react'
-import DataTable from '../../components/DataTable'
+import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import SubmitButton from '../../components/SubmitButton'
 import Card from '../../components/ui/Card'
 import Input from '../../components/ui/Input'
 import Textarea from '../../components/ui/Textarea'
+import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
+import { formatLabel } from '../../utils/formatLabel'
+import { formatDateTime } from '../../utils/formatNumber'
 
 function errorDetail(err) {
   const detail = err.response?.data?.detail
@@ -17,38 +20,49 @@ function errorDetail(err) {
 }
 
 export default function HostelAnnouncements() {
+  const toast = useToast()
   const { data, loading, error, reload } = useApiResource('/hostel/announcements')
 
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const [message, setMessage] = useState(null) // { type: 'success' | 'error', text }
 
   async function submit(e) {
     e.preventDefault()
     setSubmitting(true)
-    setMessage(null)
     try {
       await api.post('/hostel/announcements', { title, body })
       setTitle('')
       setBody('')
-      setMessage({ type: 'success', text: 'Announcement posted.' })
+      toast.success('Announcement posted.')
       reload()
     } catch (err) {
       // Keep the form values so the admin can correct them.
-      setMessage({ type: 'error', text: errorDetail(err) })
+      toast.error(errorDetail(err))
     } finally {
       setSubmitting(false)
     }
   }
 
   const columns = [
-    { key: 'title', header: 'Title' },
-    { key: 'body', header: 'Body' },
+    {
+      key: 'title',
+      header: formatLabel('Title'),
+      render: (row) => <span className="block min-w-0 break-words font-medium">{row.title}</span>,
+    },
+    {
+      key: 'body',
+      header: formatLabel('Body'),
+      render: (row) => (
+        <span className="block min-w-0 max-w-xl whitespace-pre-line break-words">{row.body}</span>
+      ),
+    },
     {
       key: 'created_at',
-      header: 'Posted',
-      render: (row) => new Date(row.created_at).toLocaleString(),
+      header: formatLabel('Posted'),
+      sortable: true,
+      render: (row) => formatDateTime(row.created_at),
+      searchable: false,
     },
   ]
 
@@ -80,21 +94,14 @@ export default function HostelAnnouncements() {
         </form>
       </Card>
 
-      {message && (
-        <p
-          role={message.type === 'error' ? 'alert' : 'status'}
-          className={`rounded-lg border p-3 text-sm ${
-            message.type === 'error'
-              ? 'border-danger-600 bg-danger-50 text-danger-800'
-              : 'border-success-600 bg-success-50 text-success-800'
-          }`}
-        >
-          {message.text}
-        </p>
-      )}
-
       <ResourceState loading={loading} error={error} onRetry={reload} skeleton="table">
-        <DataTable columns={columns} data={data ?? []} emptyMessage="No announcements yet." />
+        <DataList
+          columns={columns}
+          data={data ?? []}
+          emptyMessage="No announcements yet."
+          searchLabel="Search announcements"
+          getRowKey={(row) => row.id}
+        />
       </ResourceState>
     </div>
   )

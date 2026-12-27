@@ -3,12 +3,10 @@ import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import useApiResource from '../../hooks/useApiResource'
+import { formatLabel } from '../../utils/formatLabel'
+import { formatTime } from '../../utils/formatNumber'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-
-function formatTime(value) {
-  return String(value ?? '').slice(0, 5)
-}
 
 function dayIndex(slot) {
   return DAYS.findIndex((d) => d.toLowerCase() === String(slot.day_of_week).toLowerCase())
@@ -16,7 +14,7 @@ function dayIndex(slot) {
 
 function dayLabel(slot) {
   const i = dayIndex(slot)
-  return i >= 0 ? DAYS[i] : String(slot.day_of_week ?? '')
+  return formatLabel(i >= 0 ? DAYS[i] : slot.day_of_week)
 }
 
 function timeLabel(slot) {

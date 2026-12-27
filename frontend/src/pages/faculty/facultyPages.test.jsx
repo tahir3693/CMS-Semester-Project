@@ -9,6 +9,8 @@ import Announcements from './Announcements'
 import Timetable from './Timetable'
 import Insights from './Insights'
 import MarkAttendance from './MarkAttendance'
+import AttendanceCell, { isBelowAttendanceThreshold } from './AttendanceCell'
+import { ATTENDANCE_THRESHOLDS } from '../../config/toneThresholds'
 
 vi.mock('../../services/api', () => ({
   default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() },
@@ -43,6 +45,29 @@ describe('StatusBadge performance statuses (Req 14.12)', () => {
     const badge = screen.getByText(status)
     expect(badge).toHaveAttribute('data-status', status)
     expect(badge.className).not.toContain('bg-gray-100')
+  })
+})
+
+// --------------------------------------------------------- AttendanceCell
+describe('AttendanceCell below-threshold badge', () => {
+  const below = `Below ${ATTENDANCE_THRESHOLDS.danger}%`
+  it('flags 74.99 as below the threshold with a text label', () => {
+    render(<AttendanceCell value={74.99} showBar label="Attendance" />)
+    expect(screen.getByText(below)).toBeInTheDocument()
+    expect(screen.getByText('Attendance 75 percent, Low')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Attendance' })).toHaveAttribute('aria-valuenow', '75')
+  })
+  it('does not flag exactly 75', () => {
+    render(<AttendanceCell value={75} />)
+    expect(screen.queryByText(below)).not.toBeInTheDocument()
+    expect(screen.getByText('Attendance 75 percent, Fair')).toBeInTheDocument()
+  })
+  it('treats missing values as not below and shows a dash', () => {
+    expect(isBelowAttendanceThreshold(null)).toBe(false)
+    expect(isBelowAttendanceThreshold('74.99')).toBe(true)
+    expect(isBelowAttendanceThreshold('75.00')).toBe(false)
+    render(<AttendanceCell value={null} />)
+    expect(screen.getByText('\u2014')).toBeInTheDocument()
   })
 })
 
@@ -136,8 +161,33 @@ describe('Marks page', () => {
     await waitFor(() => expect(screen.getByLabelText('Marks for Ali Khan')).toHaveValue(8))
     expect(screen.getByLabelText('Marks for Sara Ahmed')).toHaveValue(null)
     expect(screen.getByLabelText('Total marks')).toHaveValue(10)
-    expect(screen.getByText('A')).toBeInTheDocument()
-    expect(screen.getByText('Unpublished')).toBeInTheDocument()
+    expect(screen.getByText('Grade A, Good')).toBeInTheDocument()
+    expect(screen.getByText('Unpublished').className).toContain('bg-warning-100')
+  })
+
+  it('shows totals as obtained / total and a dash when no marks exist', async () => {
+    await openMarks()
+    expect(screen.getByText('8 / 10')).toBeInTheDocument()
+    // Entered-score badge and course percentage badge.
+    expect(screen.getAllByText('Score 80 percent, Good')).toHaveLength(2)
+    expect(screen.queryByText('Grade F, Low')).not.toBeInTheDocument()
+  })
+
+  it('highlights low entered scores with a text label', async () => {
+    await openMarks()
+    fireEvent.change(screen.getByLabelText('Marks for Sara Ahmed'), { target: { value: '4.9' } })
+    expect(await screen.findByText('Score 49 percent, Low')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Marks for Sara Ahmed'), { target: { value: '5' } })
+    expect(await screen.findByText('Score 50 percent, Fair')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Marks for Sara Ahmed'), { target: { value: '7' } })
+    expect(await screen.findByText('Score 70 percent, Good')).toBeInTheDocument()
+  })
+
+  it('shows formatted assessment type labels and keeps raw option values', async () => {
+    await openMarks()
+    const option = screen.getByRole('option', { name: 'Midterm' })
+    expect(option).toHaveValue('midterm')
+    expect(screen.getByText('Obtained (Quiz)')).toBeInTheDocument()
   })
 
   it('shows a field error and sends no request when a score exceeds total', async () => {
@@ -329,10 +379,21 @@ describe('Insights page', () => {
     render(<Insights />)
     await pickCourse()
     expect(await screen.findByText('Ali Khan')).toBeInTheDocument()
-    expect(screen.getByText('90.00%')).toBeInTheDocument()
-    expect(screen.getAllByText('N/A')).toHaveLength(2)
+    expect(screen.getByText('Attendance 90 percent, Good')).toBeInTheDocument()
+    expect(screen.getAllByText('\u2014')).toHaveLength(2)
     const badge = screen.getAllByText('At Risk').find((el) => el.tagName === 'SPAN')
     expect(badge).toHaveAttribute('data-status', 'At Risk')
+  })
+
+  it('lists students below the attendance threshold', async () => {
+    mockGet(routes)
+    render(<Insights />)
+    await pickCourse()
+    const note = await screen.findByRole('note')
+    expect(note).toHaveTextContent(`Below ${ATTENDANCE_THRESHOLDS.danger}% attendance (1)`)
+    expect(within(note).getByText(/Sara Ahmed/)).toBeInTheDocument()
+    expect(within(note).queryByText(/Ali Khan/)).not.toBeInTheDocument()
+    expect(screen.getAllByText(`Below ${ATTENDANCE_THRESHOLDS.danger}%`)).toHaveLength(1)
   })
 
   it('filters rows by status', async () => {

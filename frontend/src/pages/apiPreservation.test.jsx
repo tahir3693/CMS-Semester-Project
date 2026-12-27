@@ -69,7 +69,7 @@ describe('API calls keep original URLs and payloads', () => {
     expect(await screen.findByText('CS101 - Intro')).toBeInTheDocument()
     expect(api.get).toHaveBeenCalledWith('/students/me/attendance', undefined)
     expect(api.get).toHaveBeenCalledTimes(1)
-    expect(screen.getAllByText('80.00%').length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/80%/).length).toBeGreaterThan(0)
   })
 
   it('student Complaints submit POSTs /students/me/complaints with { description }', async () => {

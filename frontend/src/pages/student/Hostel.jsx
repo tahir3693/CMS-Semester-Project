@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import StatusBadge from '../../components/StatusBadge'
@@ -10,6 +10,8 @@ import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 import { getErrorMessage } from '../../utils/errorMessage'
+import { formatLabel } from '../../utils/formatLabel'
+import { formatDate } from '../../utils/formatNumber'
 
 const ROOM_TYPES = [
   { value: 'single', label: 'Single' },
@@ -60,8 +62,9 @@ export default function Hostel() {
                     <span>Status:</span>
                     <StatusBadge status={application.status} />
                   </p>
-                  <p>Preferred room type: {application.preferred_room_type}</p>
-                  {application.remarks && <p>Remarks: {application.remarks}</p>}
+                  <p>Preferred room type: {formatLabel(application.preferred_room_type)}</p>
+                  {application.submitted_at && <p>Submitted: {formatDate(application.submitted_at)}</p>}
+                  {application.remarks && <p className="break-words">Remarks: {application.remarks}</p>}
                 </div>
               ) : (
                 <p className="text-sm text-neutral-600">No application submitted</p>
@@ -72,6 +75,7 @@ export default function Hostel() {
                 <div className="space-y-1 text-sm text-neutral-700">
                   <p>Room number: {allocation.room_number}</p>
                   <p>Bed: {allocation.bed_label}</p>
+                  {allocation.allocated_at && <p>Allocated: {formatDate(allocation.allocated_at)}</p>}
                 </div>
               </Card>
             )}
@@ -86,7 +90,7 @@ export default function Hostel() {
                   >
                     {ROOM_TYPES.map((t) => (
                       <option key={t.value} value={t.value}>
-                        {t.label}
+                        {formatLabel(t.value)}
                       </option>
                     ))}
                   </Select>

@@ -3,22 +3,43 @@ import PageHeader from '../../components/PageHeader'
 import DataList from '../../components/DataList'
 import ResourceState from '../../components/ResourceState'
 import Card from '../../components/ui/Card'
+import ToneBadge from '../../components/ToneBadge'
+import ScoreCell from './ScoreCell'
+import { formatDate, formatScore } from '../../utils/formatNumber'
+import { formatLabel } from '../../utils/formatLabel'
 import useApiResource from '../../hooks/useApiResource'
 import ChartCard from '../../components/charts/ChartCard'
 import MarksChart from '../../components/charts/MarksChart'
 import { summarizeSeries } from '../../utils/chartData'
 
-function formatPercent(value) {
-  const n = Number(value)
-  return `${Number.isFinite(n) ? n.toFixed(2) : '0.00'}%`
-}
-
 const columns = [
-  { key: 'assessment_type', header: 'Assessment type', sortable: true },
-  { key: 'score', header: 'Score', sortable: true, type: 'number' },
-  { key: 'max_score', header: 'Max score', sortable: true, type: 'number' },
+  {
+    key: 'assessment_type',
+    header: 'Assessment type',
+    sortable: true,
+    render: (r) => formatLabel(r.assessment_type),
+    searchValue: (r) => formatLabel(r.assessment_type),
+    sortValue: (r) => formatLabel(r.assessment_type),
+  },
+  {
+    key: 'score',
+    header: 'Score',
+    sortable: true,
+    align: 'right',
+    type: 'number',
+    render: (r) => <ScoreCell score={r.score} max={r.max_score} />,
+    searchValue: (r) => formatScore(r.score, r.max_score),
+    sortValue: (r) => Number(r.score),
+  },
+  {
+    key: 'published_at',
+    header: 'Published',
+    sortable: true,
+    render: (r) => formatDate(r.published_at),
+    searchValue: (r) => formatDate(r.published_at),
+    sortValue: (r) => new Date(r.published_at).getTime() || 0,
+  },
 ]
-
 export default function Results() {
   const { data, loading, error, reload } = useApiResource('/students/me/results')
 
@@ -60,20 +81,22 @@ export default function Results() {
                   searchLabel={`Search ${c.course_code} results`}
                   searchable={false}
                 />
-                <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-neutral-700">
-                  <div>
-                    <dt className="inline font-medium">Total: </dt>
-                    <dd className="inline">
-                      {c.total_score} / {c.total_max_score}
+                <dl className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-neutral-700">
+                  <div className="flex items-center gap-2">
+                    <dt className="font-medium">Total:</dt>
+                    <dd className="tabular-nums">{formatScore(c.total_score, c.total_max_score)}</dd>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <dt className="font-medium">Percentage:</dt>
+                    <dd>
+                      <ToneBadge kind="score" value={c.percentage} />
                     </dd>
                   </div>
-                  <div>
-                    <dt className="inline font-medium">Percentage: </dt>
-                    <dd className="inline">{formatPercent(c.percentage)}</dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-medium">Grade: </dt>
-                    <dd className="inline">{c.grade}</dd>
+                  <div className="flex items-center gap-2">
+                    <dt className="font-medium">Grade:</dt>
+                    <dd>
+                      <ToneBadge kind="grade" value={c.grade} />
+                    </dd>
                   </div>
                 </dl>
               </Card>

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ToastProvider } from '../../components/ui/Toast'
 import api from '../../services/api'
 import Announcements from './Announcements'
 
@@ -11,7 +12,11 @@ const rows = [{ id: 1, title: 'Water outage', body: 'Tomorrow 9am', created_at: 
 
 async function renderPage() {
   api.get.mockResolvedValue({ data: rows })
-  render(<Announcements />)
+  render(
+    <ToastProvider>
+      <Announcements />
+    </ToastProvider>,
+  )
   await screen.findByText('Water outage')
 }
 
@@ -21,6 +26,8 @@ describe('Hostel Announcements page', () => {
   it('lists existing announcements', async () => {
     await renderPage()
     expect(screen.getByText('Tomorrow 9am')).toBeInTheDocument()
+    expect(screen.getByText('1 Jan 2024', { exact: false })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Posted' })).toBeInTheDocument()
   })
 
   it('posts an announcement, clears the form and reloads', async () => {

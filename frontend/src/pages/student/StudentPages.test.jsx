@@ -92,8 +92,10 @@ describe('Results page', () => {
     })
     render(<Results />)
     expect(await screen.findByText('CS101 - Intro')).toBeInTheDocument()
-    expect(screen.getByText('80.00%')).toBeInTheDocument()
-    expect(screen.getByText('A')).toBeInTheDocument()
+    expect(screen.getByText('Midterm')).toBeInTheDocument()
+    expect(screen.getAllByText('40 / 50')).toHaveLength(2)
+    expect(screen.getAllByText('80% · Good').length).toBeGreaterThan(0)
+    expect(screen.getByText('A · Good')).toBeInTheDocument()
   })
 })
 
@@ -185,7 +187,7 @@ describe('Complaints page', () => {
     })
     render(<Complaints />)
     expect(await screen.findByText('Leaking tap')).toBeInTheDocument()
-    expect(screen.getByText('In progress')).toBeInTheDocument()
+    expect(screen.getByText('In Progress')).toBeInTheDocument()
   })
 
   it('shows the empty state', async () => {

@@ -3,14 +3,8 @@ import { LogOut } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { displayNameFromEmail, initialsFromName } from '../utils/identity'
+import { formatLabel } from '../utils/formatLabel'
 import Badge from './ui/Badge'
-
-const ROLE_LABELS = {
-  student: 'Student',
-  faculty: 'Faculty',
-  hostel_admin: 'Hostel Admin',
-  system_admin: 'System Admin',
-}
 
 /** Avatar button that opens a menu with identity details and Logout. */
 export default function UserMenu() {
@@ -22,7 +16,8 @@ export default function UserMenu() {
 
   const name = displayNameFromEmail(user?.email)
   const initials = initialsFromName(name)
-  const roleLabel = ROLE_LABELS[role] ?? role
+  // Display only: the raw role stays untouched for logic.
+  const roleLabel = role ? formatLabel(role) : ''
 
   useEffect(() => {
     if (!open) return undefined
@@ -66,7 +61,7 @@ export default function UserMenu() {
         >
           {initials}
         </span>
-        <span className="hidden font-medium text-neutral-900 sm:inline">{name}</span>
+        <span className="hidden max-w-[10rem] truncate font-medium text-neutral-900 sm:inline">{name}</span>
         <Badge tone="primary" data-testid="navbar-role" className="hidden sm:inline-flex">
           {roleLabel}
         </Badge>
@@ -78,11 +73,11 @@ export default function UserMenu() {
           className="absolute right-0 z-30 mt-2 w-64 rounded-xl border border-neutral-200 bg-surface p-2 shadow-lg"
         >
           <div className="px-3 py-2">
-            <p className="text-sm font-semibold text-neutral-900">{name}</p>
-            {user?.email && <p className="truncate text-xs text-neutral-600">{user.email}</p>}
-            <Badge tone="primary" className="mt-2">
+            <p className="truncate text-sm font-semibold text-neutral-900" title={name}>{name}</p>
+            {user?.email && <p className="truncate text-xs text-neutral-600" title={user.email}>{user.email}</p>}
+            {roleLabel && (<Badge tone="primary" className="mt-2" data-testid="menu-role">
               {roleLabel}
-            </Badge>
+            </Badge>)}
           </div>
           <button
             type="button"
@@ -98,3 +93,5 @@ export default function UserMenu() {
     </div>
   )
 }
+
+

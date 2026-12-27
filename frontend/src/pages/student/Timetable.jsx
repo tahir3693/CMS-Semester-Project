@@ -3,12 +3,10 @@ import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
 import useApiResource from '../../hooks/useApiResource'
+import { formatLabel } from '../../utils/formatLabel'
+import { formatTime } from '../../utils/formatNumber'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-
-function formatTime(value) {
-  return String(value ?? '').slice(0, 5)
-}
 
 function dayIndex(slot) {
   return DAYS.findIndex((d) => d.toLowerCase() === String(slot.day_of_week).toLowerCase())
@@ -16,7 +14,11 @@ function dayIndex(slot) {
 
 function dayLabel(slot) {
   const i = dayIndex(slot)
-  return i >= 0 ? DAYS[i] : String(slot.day_of_week ?? '')
+  return formatLabel(i >= 0 ? DAYS[i] : slot.day_of_week)
+}
+
+function timeRange(slot) {
+  return `${formatTime(slot.start_time)} - ${formatTime(slot.end_time)}`
 }
 
 function orderedRows(slots) {
@@ -34,21 +36,20 @@ const columns = [
     render: dayLabel,
     searchValue: dayLabel,
     sortValue: dayIndex,
-    type: 'number',
   },
   {
     key: 'start_time',
     header: 'Time',
     sortable: true,
-    render: (s) => `${formatTime(s.start_time)} - ${formatTime(s.end_time)}`,
-    searchValue: (s) => `${formatTime(s.start_time)} - ${formatTime(s.end_time)}`,
+    render: (s) => <span className="whitespace-nowrap tabular-nums">{timeRange(s)}</span>,
+    searchValue: timeRange,
     sortValue: (s) => String(s.start_time ?? ''),
   },
   {
     key: 'course_code',
     header: 'Course',
     sortable: true,
-    render: (s) => `${s.course_code} - ${s.course_title}`,
+    render: (s) => <span className="break-words">{`${s.course_code} - ${s.course_title}`}</span>,
     searchValue: (s) => `${s.course_code} ${s.course_title}`,
   },
 ]

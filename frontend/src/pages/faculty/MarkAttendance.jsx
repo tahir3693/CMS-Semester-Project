@@ -15,8 +15,21 @@ import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
 import { summarizeSeries, toSeries } from '../../utils/chartData'
 import { getErrorMessage } from '../../utils/errorMessage'
+import { formatLabel } from '../../utils/formatLabel'
+import { EMPTY_VALUE, formatDate } from '../../utils/formatNumber'
+import AttendanceCell, { isBelowAttendanceThreshold } from './AttendanceCell'
+import Badge from '../../components/ui/Badge'
+import { ATTENDANCE_THRESHOLDS } from '../../config/toneThresholds'
 
 const STATUSES = ['present', 'absent', 'leave']
+
+const countColumn = (key, header) => ({
+  key,
+  header,
+  sortable: true,
+  type: 'number',
+  render: (row) => <span className="tabular-nums">{row[key] ?? EMPTY_VALUE}</span>,
+})
 
 function todayString() {
   const now = new Date()
@@ -130,6 +143,7 @@ export default function MarkAttendance() {
     setStatuses((prev) => ({ ...prev, [studentId]: status }))
   }
 
+  const count = (value) => <span className="tabular-nums">{value ?? EMPTY_VALUE}</span>
   const columns = [
     { key: 'roll_number', header: 'Roll number', sortable: true },
     { key: 'full_name', header: 'Name', sortable: true },
@@ -142,7 +156,7 @@ export default function MarkAttendance() {
           {STATUSES.map((status) => (
             <Radio
               key={status}
-              label={status}
+              label={formatLabel(status)}
               name={`status-${row.student_id}`}
               value={status}
               checked={statuses[row.student_id] === status}
@@ -155,17 +169,23 @@ export default function MarkAttendance() {
   ]
 
   const dateColumns = [
-    { key: 'attendance_date', header: 'Date', sortable: true },
-    { key: 'present_count', header: 'Present', sortable: true, type: 'number' },
-    { key: 'absent_count', header: 'Absent', sortable: true, type: 'number' },
-    { key: 'leave_count', header: 'Leave', sortable: true, type: 'number' },
+    {
+      key: 'attendance_date',
+      header: 'Date',
+      sortable: true,
+      render: (row) => formatDate(row.attendance_date),
+      searchValue: (row) => formatDate(row.attendance_date),
+    },
+    countColumn('present_count', 'Present'),
+    countColumn('absent_count', 'Absent'),
+    countColumn('leave_count', 'Leave'),
     {
       key: 'select',
       header: 'Action',
       searchable: false,
       render: (row) => (
         <Button variant="ghost" size="sm" onClick={() => setDate(row.attendance_date)}>
-          Edit {row.attendance_date}
+          Edit {formatDate(row.attendance_date)}
         </Button>
       ),
     },
@@ -174,19 +194,28 @@ export default function MarkAttendance() {
   const summaryColumns = [
     { key: 'roll_number', header: 'Roll number', sortable: true },
     { key: 'full_name', header: 'Name', sortable: true },
-    { key: 'present_count', header: 'Present', sortable: true, type: 'number' },
-    { key: 'absent_count', header: 'Absent', sortable: true, type: 'number' },
-    { key: 'leave_count', header: 'Leave', sortable: true, type: 'number' },
-    { key: 'total_classes', header: 'Total', sortable: true, type: 'number' },
+    countColumn('present_count', 'Present'),
+    countColumn('absent_count', 'Absent'),
+    countColumn('leave_count', 'Leave'),
+    countColumn('total_classes', 'Total'),
     {
       key: 'attendance_percentage',
       header: 'Attendance %',
       sortable: true,
       type: 'number',
-      render: (row) => (row.attendance_percentage == null ? '-' : `${row.attendance_percentage}%`),
+      render: (row) => (
+        <AttendanceCell
+          value={row.attendance_percentage}
+          showBar
+          label={`Attendance for ${row.full_name}`}
+        />
+      ),
     },
   ]
 
+  const belowCount = (summary?.students ?? []).filter((s) =>
+    isBelowAttendanceThreshold(s.attendance_percentage),
+  ).length
   const attendanceSeries = toSeries(summary?.students ?? [], 'full_name', 'attendance_percentage')
 
   return (
@@ -233,9 +262,16 @@ export default function MarkAttendance() {
                 data={dates.map((d) => ({ ...d, id: d.attendance_date }))}
                 emptyMessage="No attendance recorded yet."
               />
-              <h3 className="mb-2 mt-4 text-sm font-medium text-neutral-700">
-                Summary ({summary?.total_classes_held ?? 0} classes held)
-              </h3>
+              <div className="mb-2 mt-4 flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-medium text-neutral-700">
+                  Summary ({summary?.total_classes_held ?? 0} classes held)
+                </h3>
+                {belowCount > 0 && (
+                  <Badge tone="danger">
+                    {belowCount} below {ATTENDANCE_THRESHOLDS.danger}%
+                  </Badge>
+                )}
+              </div>
               <DataList
                 columns={summaryColumns}
                 searchLabel="Search attendance summary"

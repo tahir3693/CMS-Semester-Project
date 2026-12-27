@@ -1,4 +1,4 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import DataList from '../../components/DataList'
 import PageHeader from '../../components/PageHeader'
 import ResourceState from '../../components/ResourceState'
@@ -11,12 +11,15 @@ import Select from '../../components/ui/Select'
 import { useToast } from '../../components/ui/Toast'
 import useApiResource from '../../hooks/useApiResource'
 import api from '../../services/api'
+import { EMPTY_LABEL, formatLabel } from '../../utils/formatLabel'
+import { formatDate } from '../../utils/formatNumber'
+import { isComplaintOverdue } from './overdue'
 
 const FILTERS = [
-  { value: '', label: 'All' },
-  { value: 'open', label: 'Open' },
-  { value: 'in_progress', label: 'In progress' },
-  { value: 'resolved', label: 'Resolved' },
+  { value: '', label: formatLabel('all') },
+  { value: 'open', label: formatLabel('open') },
+  { value: 'in_progress', label: formatLabel('in_progress') },
+  { value: 'resolved', label: formatLabel('resolved') },
 ]
 
 function errorDetail(err) {
@@ -76,24 +79,31 @@ export default function HostelComplaints() {
   }
 
   const columns = [
-    { key: 'student_full_name', header: 'Student', sortable: true },
-    { key: 'student_roll_number', header: 'Roll number', sortable: true },
+    { key: 'student_full_name', header: formatLabel('Student'), sortable: true },
+    { key: 'student_roll_number', header: formatLabel('Roll number'), sortable: true },
     {
       key: 'room',
-      header: 'Room / bed',
-      render: (row) => (row.room_number ? `${row.room_number} / ${row.bed_label ?? '-'}` : '-'),
+      header: formatLabel('Room / bed'),
+      render: (row) => (row.room_number ? `${row.room_number} / ${row.bed_label ?? EMPTY_LABEL}` : EMPTY_LABEL),
       searchValue: (row) => `${row.room_number ?? ''} ${row.bed_label ?? ''}`,
     },
-    { key: 'description', header: 'Description' },
+    {
+      key: 'description',
+      header: formatLabel('Description'),
+      render: (row) => <span className="block min-w-0 max-w-md break-words">{row.description}</span>,
+    },
     {
       key: 'status',
-      header: 'Status',
+      header: formatLabel('Status'),
       sortable: true,
       render: (row) => (
-        <span>
-          <StatusBadge status={row.status} />
+        <span className="block min-w-0">
+          <span className="inline-flex flex-wrap items-center gap-1">
+            <StatusBadge status={row.status} />
+            {isComplaintOverdue(row) && <StatusBadge status="overdue" />}
+          </span>
           {row.status === 'resolved' && row.resolution_note && (
-            <span className="block text-xs text-neutral-600">{row.resolution_note}</span>
+            <span className="block break-words text-xs text-neutral-600">{row.resolution_note}</span>
           )}
         </span>
       ),
@@ -101,19 +111,19 @@ export default function HostelComplaints() {
     },
     {
       key: 'assigned_to',
-      header: 'Assigned to',
+      header: formatLabel('Assigned to'),
       render: (row) => row.assigned_to?.full_name ?? 'Unassigned',
       searchValue: (row) => row.assigned_to?.full_name ?? 'Unassigned',
     },
     {
       key: 'created_at',
-      header: 'Created',
+      header: formatLabel('Created'),
       sortable: true,
-      render: (row) => new Date(row.created_at).toLocaleDateString(),
+      render: (row) => formatDate(row.created_at),
     },
     {
       key: 'actions',
-      header: 'Actions',
+      header: formatLabel('Actions'),
       searchable: false,
       render: (row) => {
         if (row.status === 'resolved') return null

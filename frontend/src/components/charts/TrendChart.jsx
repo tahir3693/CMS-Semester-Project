@@ -2,6 +2,8 @@ import { CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { getChartColors } from '../../lib/chartColors'
 import { useTheme } from '../../context/ThemeContext'
 import useMediaQuery from '../../hooks/useMediaQuery'
+import { formatLabel } from '../../utils/formatLabel'
+import { formatPercent } from '../../utils/formatNumber'
 
 /** Line chart for items shaped { label, value, percentage }. */
 export default function TrendChart({ data, name = 'Percentage', ...chartProps }) {
@@ -23,7 +25,7 @@ export default function TrendChart({ data, name = 'Percentage', ...chartProps })
       <Line
         type="monotone"
         dataKey="value"
-        name={name}
+        name={formatLabel(name)}
         stroke={chartColors.primary}
         strokeWidth={2}
         dot={{ r: 3, fill: chartColors.primary }}
@@ -32,3 +34,4 @@ export default function TrendChart({ data, name = 'Percentage', ...chartProps })
     </LineChart>
   )
 }
+

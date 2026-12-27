@@ -14,7 +14,7 @@ export default function ChartCard({
 
   return (
     <Card>
-      <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+      <h2 className="mb-4 break-words text-lg font-semibold text-neutral-900">{title}</h2>
       {isEmpty ? (
         <EmptyState itemName={emptyTitle} />
       ) : (
@@ -30,3 +30,4 @@ export default function ChartCard({
     </Card>
   )
 }
+

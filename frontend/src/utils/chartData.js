@@ -1,5 +1,23 @@
+import { toNumber } from './getTone'
+
 export const ATTENDANCE_THRESHOLD = 75
 const WARNING_FLOOR = 65
+
+/**
+ * The API sends percentages as two-decimal strings ("75.00"). Returns copies of
+ * ows where each listed key holds a number (or null when it is not numeric), so
+ * the rows can go through toSeries and the chart helpers.
+ */
+export function withNumericFields(rows, keys) {
+  if (!Array.isArray(rows)) return []
+  return rows
+    .filter((row) => row != null)
+    .map((row) => {
+      const copy = { ...row }
+      for (const key of keys) copy[key] = toNumber(row[key])
+      return copy
+    })
+}
 
 /**
  * Converts API rows to chart points. Keeps rows whose label is a string and

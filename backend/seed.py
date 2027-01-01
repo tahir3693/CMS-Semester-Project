@@ -65,6 +65,7 @@ ROOMS = [
 ]
 UNAVAILABLE_BEDS = {("B-202", "Bed-2")}  # under maintenance
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday"]
+TIMETABLE_ROOMS = ["Room C-101", "Room C-102", "Lab L-1", "Room C-201", "Lab L-2"]
 
 
 def student_email(i: int) -> str:
@@ -207,7 +208,7 @@ def seed(db: Session) -> None:
                 db, TimetableSlot,
                 {"course_id": c.id, "day_of_week": day, "start_time": time(9 + ci, 0)},
                 {"end_time": time(10 + ci, 30)},
-            )
+            ).room = TIMETABLE_ROOMS[(ci + DAYS.index(day)) % len(TIMETABLE_ROOMS)]
 
     # Hostel rooms and beds (capacity == number of beds, two buildings).
     beds = {}

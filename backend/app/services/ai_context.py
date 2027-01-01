@@ -7,6 +7,7 @@ Contexts never include emails, password hashes, or tokens.
 """
 
 from collections.abc import Iterable, Sequence
+from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Any
 
@@ -28,14 +29,64 @@ from app.models.student import Student
 from app.models.user import User
 from app.services.ai_calculations import attendance_advice
 from app.services.attendance import summarize
-from app.services.hostel import _count_beds
+from app.services.faculty_courses import list_teaching_timetable
+from app.services.hostel import (
+    _count_beds,
+    build_hostel_dashboard,
+    list_complaints as list_hostel_complaints,
+)
 from app.services.marks import summarize_marks
 from app.services.performance import classify_performance
+from app.services.students import (
+    list_announcements,
+    list_complaints,
+    list_enrolled_courses,
+    list_timetable,
+)
 
 
 def _dec(value: Decimal) -> str:
     """Serialize a Decimal as a fixed two-decimal string."""
     return f"{Decimal(value):.2f}"
+
+
+_SNIPPET_LENGTH = 80
+_STUDENT_ANNOUNCEMENT_LIMIT = 10
+_STUDENT_COMPLAINT_LIMIT = 10
+_HOSTEL_COMPLAINT_LIMIT = 15
+
+
+def _time_12h(value: time) -> str:
+    """12-hour clock text such as ``9:00 AM`` (no platform-specific strftime)."""
+    hour = value.hour % 12 or 12
+    return f"{hour}:{value.minute:02d} {'AM' if value.hour < 12 else 'PM'}"
+
+
+def _snippet(text: str) -> str:
+    text = " ".join(text.split())
+    if len(text) <= _SNIPPET_LENGTH:
+        return text
+    return text[: _SNIPPET_LENGTH - 3].rstrip() + "..."
+
+
+def _today_name(today: date | None) -> str:
+    return (today or datetime.now().date()).strftime("%A")
+
+
+def _timetable_entries(slots: Iterable[Any]) -> list[dict]:
+    """Compact timetable rows in the order the service returned (Mon..Sun)."""
+    entries = []
+    for slot in slots:
+        entry = {
+            "course": slot.course_code,
+            "day": slot.day_of_week.title(),
+            "start": _time_12h(slot.start_time),
+            "end": _time_12h(slot.end_time),
+        }
+        if slot.room:
+            entry["room"] = slot.room
+        entries.append(entry)
+    return entries
 
 
 # ---------------------------------------------------------------------------
@@ -51,6 +102,10 @@ def assemble_student_context(
     published_marks: Iterable[Any],
     latest_application: Any | None,
     active_allocation: dict | None,
+    timetable: Iterable[Any] = (),
+    announcements: Iterable[Any] = (),
+    complaints: Iterable[Any] = (),
+    today: date | None = None,
 ) -> dict:
     """Pure assembly of the student context.
 
@@ -59,7 +114,11 @@ def assemble_student_context(
     ``assessment_type``, ``score``, ``max_score`` and must already be
     published only. ``latest_application`` has ``status`` and
     ``rejection_reason``. ``active_allocation`` is a dict with ``building``,
-    ``room_number``, ``bed_label`` or None.
+    ``room_number``, ``bed_label`` or None. ``courses`` may also carry
+    ``faculty_full_name`` (the instructor). ``timetable`` items have
+    ``course_code``, ``day_of_week``, ``start_time``, ``end_time``, ``room``;
+    ``announcements`` have ``title``, ``created_at``, ``course_code``;
+    ``complaints`` have ``description``, ``status``, ``created_at``.
     """
     attendance_by_course: dict[int, list[Any]] = {}
     for row in attendance_rows:
@@ -73,10 +132,12 @@ def assemble_student_context(
         counts = summarize(attendance_by_course.get(course.id, []))
         marks = marks_by_course.get(course.id, [])
         marks_summary = summarize_marks(marks)
+        instructor = getattr(course, "faculty_full_name", None)
         course_entries.append(
             {
                 "code": course.code,
                 "title": course.title,
+                **({"instructor": instructor} if instructor else {}),
                 "attendance": {
                     "present": counts.present,
                     "absent": counts.absent,
@@ -100,10 +161,27 @@ def assemble_student_context(
             }
         )
 
+    announcement_entries = []
+    for a in announcements:
+        entry = {"title": a.title, "date": a.created_at.date().isoformat()}
+        if getattr(a, "course_code", None):
+            entry["course"] = a.course_code
+        announcement_entries.append(entry)
     return {
         "role": "student",
+        "today": _today_name(today),
         "student": {"name": student_name, "roll_number": roll_number},
         "courses": course_entries,
+        "timetable": _timetable_entries(timetable),
+        "announcements": announcement_entries,
+        "complaints": [
+            {
+                "about": _snippet(c.description),
+                "status": c.status,
+                "date": c.created_at.date().isoformat(),
+            }
+            for c in complaints
+        ],
         "hostel": {
             "application_status": (
                 latest_application.status if latest_application is not None else None
@@ -140,14 +218,8 @@ def build_student_context(db: Session, user: User) -> dict:
             detail="Student profile not found",
         )
 
-    courses = list(
-        db.execute(
-            select(Course.id, Course.code, Course.title)
-            .join(Enrollment, Enrollment.course_id == Course.id)
-            .where(Enrollment.student_id == student.id)
-            .order_by(Course.code, Course.id)
-        )
-    )
+    # Same service functions as the student endpoints, scoped to this student.
+    courses = list_enrolled_courses(db, student)
     course_ids = [c.id for c in courses]
 
     attendance_rows: list[Any] = []
@@ -223,6 +295,11 @@ def build_student_context(db: Session, user: User) -> dict:
         published_marks=published_marks,
         latest_application=latest_application,
         active_allocation=active_allocation,
+        timetable=list_timetable(db, student),
+        announcements=list_announcements(
+            db, student, limit=_STUDENT_ANNOUNCEMENT_LIMIT
+        ),
+        complaints=list_complaints(db, student)[:_STUDENT_COMPLAINT_LIMIT],
     )
 
 
@@ -234,6 +311,8 @@ def build_student_context(db: Session, user: User) -> dict:
 def assemble_faculty_context(
     courses: Sequence[Any],
     per_course_students: dict[int, Sequence[dict]],
+    timetable: Iterable[Any] = (),
+    today: date | None = None,
 ) -> dict:
     """Pure assembly of the faculty context.
 
@@ -265,9 +344,19 @@ def assemble_faculty_context(
                 }
             )
         course_entries.append(
-            {"code": course.code, "title": course.title, "students": students}
+            {
+                "code": course.code,
+                "title": course.title,
+                "enrolled": len(students),
+                "students": students,
+            }
         )
-    return {"role": "faculty", "courses": course_entries}
+    return {
+        "role": "faculty",
+        "today": _today_name(today),
+        "courses": course_entries,
+        "timetable": _timetable_entries(timetable),
+    }
 
 
 def build_faculty_context(db: Session, user: User) -> dict:
@@ -293,8 +382,9 @@ def build_faculty_context(db: Session, user: User) -> dict:
         )
     )
     course_ids = [c.id for c in courses]
+    timetable = list_teaching_timetable(db, faculty)
     if not course_ids:
-        return assemble_faculty_context([], {})
+        return assemble_faculty_context([], {}, timetable)
 
     enrolled = db.execute(
         select(
@@ -336,7 +426,7 @@ def build_faculty_context(db: Session, user: User) -> dict:
                 "mark_rows": marks_by_key.get(key, []),
             }
         )
-    return assemble_faculty_context(courses, per_course)
+    return assemble_faculty_context(courses, per_course, timetable)
 
 
 # ---------------------------------------------------------------------------
@@ -374,8 +464,43 @@ def build_hostel_admin_context(db: Session) -> dict:
         .order_by(HostelApplication.submitted_at, HostelApplication.id)
     ).all()
 
+    dashboard = build_hostel_dashboard(db)
+    total_beds = dashboard.total_beds
+    occupied_percent = (
+        f"{Decimal(dashboard.occupied_beds) * 100 / Decimal(total_beds):.1f}"
+        if total_beds
+        else None
+    )
+    # The portal query can repeat a complaint (one row per application of the
+    # student); keep one row per complaint, preferring the one with a room.
+    unresolved: dict[int, dict] = {}
+    for c in list_hostel_complaints(db):
+        if c["status"] == "resolved":
+            continue
+        kept = unresolved.get(c["id"])
+        if kept is None or (kept["room_number"] is None and c["room_number"]):
+            unresolved[c["id"]] = c
+    open_complaints = [
+        {
+            "about": _snippet(c["description"]),
+            "status": c["status"],
+            "student": c["student_full_name"],
+            "room": c["room_number"],
+        }
+        for c in unresolved.values()
+    ][:_HOSTEL_COMPLAINT_LIMIT]
     return {
         "role": "hostel_admin",
+        "occupancy": {
+            "rooms": dashboard.total_rooms,
+            "beds": total_beds,
+            "occupied": dashboard.occupied_beds,
+            "available": dashboard.available_beds,
+            "unavailable": dashboard.unavailable_beds,
+            "occupied_percent": occupied_percent,
+        },
+        "approved_awaiting_room": dashboard.approved_unallocated_applications,
+        "unresolved_complaints": open_complaints,
         "applications_by_status": _counts_by_status(
             db, HostelApplication.status, _APPLICATION_STATUSES
         ),

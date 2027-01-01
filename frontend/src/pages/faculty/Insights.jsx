@@ -10,7 +10,7 @@ import StatusBadge from '../../components/StatusBadge'
 import Select from '../../components/ui/Select'
 import api from '../../services/api'
 import { ATTENDANCE_THRESHOLDS } from '../../config/toneThresholds'
-import { summarizeSeries, toSeries } from '../../utils/chartData'
+import { summarizeSeries, toSeries, withNumericFields } from '../../utils/chartData'
 import { formatLabel } from '../../utils/formatLabel'
 import { formatPercent } from '../../utils/formatNumber'
 import ToneBadge from '../../components/ToneBadge'
@@ -59,16 +59,16 @@ export default function Insights() {
     .map((s) => ({ ...s, id: s.student_id }))
 
   const lowAttendance = rows.filter((s) => isBelowAttendanceThreshold(s.attendance_percentage))
-  const attendanceSeries = toSeries(rows, 'full_name', 'attendance_percentage')
-  const marksSeries = toSeries(rows, 'full_name', 'average_marks_percentage')
-  const chartRows = rows
-    .filter(
-      (s) => Number.isFinite(s.attendance_percentage) || Number.isFinite(s.average_marks_percentage),
-    )
+  // The API sends percentages as strings ("75.00"); charts need numbers.
+  const numericRows = withNumericFields(rows, ['attendance_percentage', 'average_marks_percentage'])
+  const attendanceSeries = toSeries(numericRows, 'full_name', 'attendance_percentage')
+  const marksSeries = toSeries(numericRows, 'full_name', 'average_marks_percentage')
+  const chartRows = numericRows
+    .filter((s) => s.attendance_percentage !== null || s.average_marks_percentage !== null)
     .map((s) => ({
       name: s.full_name,
-      attendance: Number.isFinite(s.attendance_percentage) ? s.attendance_percentage : undefined,
-      marks: Number.isFinite(s.average_marks_percentage) ? s.average_marks_percentage : undefined,
+      attendance: s.attendance_percentage ?? undefined,
+      marks: s.average_marks_percentage ?? undefined,
     }))
   const chartSummary = `Attendance: ${summarizeSeries(attendanceSeries) || 'no data.'} Average marks: ${summarizeSeries(marksSeries) || 'no data.'}`
 

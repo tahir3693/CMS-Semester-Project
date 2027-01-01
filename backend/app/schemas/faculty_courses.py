@@ -45,6 +45,7 @@ class FacultySlotOut(_Out):
     day_of_week: str
     start_time: time
     end_time: time
+    room: str | None = None
 
 
 class PerformanceStudent(_Out):

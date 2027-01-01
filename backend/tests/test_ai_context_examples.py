@@ -176,7 +176,9 @@ def test_faculty_without_courses_gets_empty_course_list(db_session):
     db_session.flush()
 
     ctx = build_faculty_context(db_session, user)
-    assert ctx == {"role": "faculty", "courses": []}
+    assert ctx["role"] == "faculty"
+    assert ctx["courses"] == []
+    assert ctx["timetable"] == []
 
 
 # ---------------------------------------------------------------------------

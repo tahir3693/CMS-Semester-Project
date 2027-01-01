@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import * as fc from 'fast-check'
-import { toSeries, attendanceColorKey, summarizeSeries } from './chartData'
+import { toSeries, attendanceColorKey, summarizeSeries, withNumericFields } from './chartData'
 
 const RUNS = { numRuns: 100 }
 
@@ -73,5 +73,26 @@ describe('chartData properties', () => {
       }),
       RUNS,
     )
+  })
+})
+
+describe('withNumericFields', () => {
+  it('turns API percentage strings into numbers so toSeries keeps them', () => {
+    const rows = [
+      { name: 'A', pct: '75.00' },
+      { name: 'B', pct: 60 },
+      { name: 'C', pct: null },
+    ]
+    expect(toSeries(rows, 'name', 'pct')).toHaveLength(1)
+    expect(toSeries(withNumericFields(rows, ['pct']), 'name', 'pct')).toEqual([
+      { label: 'A', value: 75 },
+      { label: 'B', value: 60 },
+    ])
+  })
+  it('does not change the input rows and ignores non-arrays', () => {
+    const rows = [{ pct: '1.50' }]
+    withNumericFields(rows, ['pct'])
+    expect(rows[0].pct).toBe('1.50')
+    expect(withNumericFields(undefined, ['pct'])).toEqual([])
   })
 })

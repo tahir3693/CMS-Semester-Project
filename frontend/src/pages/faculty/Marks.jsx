@@ -13,7 +13,7 @@ import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
 import { useToast } from '../../components/ui/Toast'
 import api from '../../services/api'
-import { summarizeSeries, toSeries } from '../../utils/chartData'
+import { summarizeSeries, toSeries, withNumericFields } from '../../utils/chartData'
 import { getErrorMessage } from '../../utils/errorMessage'
 import { formatLabel } from '../../utils/formatLabel'
 import { EMPTY_VALUE, formatPercent, formatScore } from '../../utils/formatNumber'
@@ -243,7 +243,12 @@ export default function Marks() {
     },
   ]
 
-  const percentageSeries = toSeries(students, 'full_name', 'percentage')
+  // Percentages arrive as strings ("80.00"); students with no marks are left out of the chart.
+  const percentageSeries = toSeries(
+    withNumericFields(students.filter(hasMarks), ['percentage']),
+    'full_name',
+    'percentage',
+  )
   const busy = saving || publishing
 
   return (

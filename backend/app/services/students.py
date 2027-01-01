@@ -90,6 +90,7 @@ def list_timetable(db: Session, student: Student) -> list[TimetableSlotOut]:
             day_of_week=slot.day_of_week,
             start_time=slot.start_time,
             end_time=slot.end_time,
+            room=slot.room,
             course_code=code,
             course_title=title,
         )

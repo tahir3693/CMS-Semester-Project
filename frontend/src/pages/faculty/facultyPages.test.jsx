@@ -140,6 +140,14 @@ describe('Marks page', () => {
     ],
   }
   const routes = { '/faculty/me/courses': COURSES, '/courses/5/marks': marksData }
+  it('draws the percentage chart from strings, leaving out students without marks', async () => {
+    mockGet(routes)
+    render(<Marks />, { wrapper: ToastProvider })
+    await pickCourse()
+    await screen.findByText('Ali Khan')
+    expect(screen.getByText('Ali Khan: 80%.')).toBeInTheDocument()
+    expect(screen.queryByText('No marks yet.')).not.toBeInTheDocument()
+  })
 
   async function openMarks() {
     mockGet(routes)
@@ -396,6 +404,15 @@ describe('Insights page', () => {
     expect(screen.getAllByText(`Below ${ATTENDANCE_THRESHOLDS.danger}%`)).toHaveLength(1)
   })
 
+  it('draws the chart from percentage strings sent by the API', async () => {
+    mockGet(routes)
+    render(<Insights />)
+    await pickCourse()
+    await screen.findByText('Ali Khan')
+    expect(screen.getByText(/Attendance: Ali Khan: 90%, Sara Ahmed: 60%\./)).toBeInTheDocument()
+    expect(screen.getByText(/Average marks: Ali Khan: 85%, Sara Ahmed: 30%\./)).toBeInTheDocument()
+    expect(screen.queryByText('No performance data yet.')).not.toBeInTheDocument()
+  })
   it('filters rows by status', async () => {
     mockGet(routes)
     render(<Insights />)

@@ -16,3 +16,4 @@ class TimetableSlot(Base):
     day_of_week: Mapped[str] = mapped_column(String(10), nullable=False)
     start_time: Mapped[time] = mapped_column(Time, nullable=False)
     end_time: Mapped[time] = mapped_column(Time, nullable=False)
+    room: Mapped[str | None] = mapped_column(String(50), nullable=True)

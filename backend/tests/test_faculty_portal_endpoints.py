@@ -51,7 +51,7 @@ PUBLISH_KEYS = {"course_id", "published_count"}
 ANNOUNCEMENT_KEYS = {"id", "course_id", "title", "body", "created_at", "posted_by_user_id"}
 SLOT_KEYS = {
     "slot_id", "course_id", "course_code", "course_title", "day_of_week",
-    "start_time", "end_time",
+    "start_time", "end_time", "room",
 }
 
 

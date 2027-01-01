@@ -148,6 +148,7 @@ def test_property_5_timetable_exact_shaped_ordered(
                             "day_of_week": DAYS[di],
                             "start_time": start.isoformat(),
                             "end_time": end.isoformat(),
+                            "room": None,
                             "course_code": courses[ci].code,
                             "course_title": courses[ci].title,
                         },
@@ -162,7 +163,7 @@ def test_property_5_timetable_exact_shaped_ordered(
         assert body == expected
         for item in body:
             assert set(item) == {
-                "day_of_week", "start_time", "end_time", "course_code", "course_title"
+                "day_of_week", "start_time", "end_time", "room", "course_code", "course_title"
             }
     finally:
         nested.rollback()
